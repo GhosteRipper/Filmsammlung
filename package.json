@@ -1,0 +1,6 @@
+{
+  "name": "filmsammlung",
+  "private": true,
+  "type": "module",
+  "description": "Filmsammlung – FSK-Kategorisierer mit DoesTheDogDie-Triggerwarnungen (de-CH) und Cloudflare-Worker-Anbindung"
+}

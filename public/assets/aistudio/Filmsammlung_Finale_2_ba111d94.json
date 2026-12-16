@@ -1,0 +1,6363 @@
+[
+  {
+    "id": 63,
+    "title": "12 Monkeys",
+    "originalTitle": "Twelve Monkeys",
+    "year": 1995,
+    "genres": [
+      "Science Fiction",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/l872D4V4sl13A8UOZRUk5TMSRV6.jpg",
+    "fsk": 16,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 16996,
+    "title": "17 Again - Back to High School",
+    "originalTitle": "17 Again",
+    "year": 2009,
+    "genres": [
+      "Komödie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lo0LbbWGiXUS59YfmsmkvzDP7x9.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 535292,
+    "title": "21 Bridges",
+    "originalTitle": "21 Bridges",
+    "year": 2019,
+    "genres": [
+      "Krimi",
+      "Action",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zj1MSLgUPmHzqcHSx0eds33fBsS.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 1824,
+    "title": "50 erste Dates",
+    "originalTitle": "50 First Dates",
+    "year": 2004,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 99,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4cUlK00jO6SvyLz0EtWwtMhzSLj.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 7461,
+    "title": "8 Blickwinkel",
+    "originalTitle": "Vantage Point",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Action",
+      "Thriller",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/po4mRX9ED3NOFOD7rNPxdjiImzI.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 188161,
+    "title": "A Million Ways to Die in the West",
+    "originalTitle": "A Million Ways to Die in the West",
+    "year": 2014,
+    "genres": [
+      "Komödie",
+      "Western"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hyAlNkgjUn7dSCVmfdCpOaKv3Bt.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Western"
+  },
+  {
+    "id": 245,
+    "title": "About a Boy oder: Der Tag der toten Ente",
+    "originalTitle": "About a Boy",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5GxorcCulCJhcOjNGRUdkZWY2qN.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 374191,
+    "title": "Ajin: Demi-Human",
+    "originalTitle": "亜人 -衝突-",
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Action",
+      "Thriller",
+      "Horror"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/du83WNa2QYKZKuI4UkhEAnSMzx7.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 19899,
+    "title": "All Inclusive",
+    "originalTitle": "Couples Retreat",
+    "year": 2009,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zG1dFe9OZl2ojyrKXiYYI0VPLIi.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 122906,
+    "title": "Alles eine Frage der Zeit",
+    "originalTitle": "About Time",
+    "year": 2013,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 123,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/1tFBS69meDFqQCb6ztPPcXFlft2.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 340,
+    "title": "Alles ist erleuchtet",
+    "originalTitle": "Everything Is Illuminated",
+    "year": 2005,
+    "genres": [
+      "Komödie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5MCSLcO58NcLBwvYiJc1fXkOhqE.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 150540,
+    "title": "Alles steht Kopf",
+    "originalTitle": "Inside Out",
+    "year": 2015,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 95,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3VIIECdikqFTMCkcZey8gt1xegx.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 279,
+    "title": "Amadeus",
+    "originalTitle": "Amadeus",
+    "year": 1984,
+    "genres": [
+      "Drama",
+      "Historie",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 160,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rUGSw6Yw22pDoUAcLPWM53d1J6i.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 4982,
+    "title": "American Gangster",
+    "originalTitle": "American Gangster",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 157,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7VQBJP5hr7wXrZM0yUPL7LSQrlY.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1439,
+    "title": "Anna und der König",
+    "originalTitle": "Anna and the King",
+    "year": 1999,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 148,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/obMi5eq43x7gVBwtzk2GI51WHXM.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 14191,
+    "title": "Aquamarin - Die vernixte erste Liebe",
+    "originalTitle": "Aquamarine",
+    "year": 2006,
+    "genres": [
+      "Fantasy",
+      "Liebesfilm",
+      "Familie",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 104,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jAjc98PwfpEHRmyx8XMrHZr9lkC.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 68734,
+    "title": "Argo",
+    "originalTitle": "Argo",
+    "year": 2012,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rLneZNaulvXFfCJeJMy8gN2VvhQ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 13676,
+    "title": "Arielle, die Meerjungfrau - Wie alles begann",
+    "originalTitle": "The Little Mermaid: Ariel's Beginning",
+    "year": 2008,
+    "genres": [
+      "Familie",
+      "Animation"
+    ],
+    "director": "",
+    "runtime": 77,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vlZf7a1YIco1E7rij21Ng7ojEbk.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 11625,
+    "title": "Asterix - Operation Hinkelstein",
+    "originalTitle": "Astérix et le Coup du menhir",
+    "year": 1989,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Abenteuer",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 81,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7w9Rd5hkPXoQQoTxhNor3GyxrXh.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 9369,
+    "title": "Asterix in Amerika",
+    "originalTitle": "Asterix in Amerika",
+    "year": 1994,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Abenteuer",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 85,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qWvIXXyYIsdOAf1kQnVvrUsST7o.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 6972,
+    "title": "Australia",
+    "originalTitle": "Australia",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Liebesfilm",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 166,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/t2ooeVpqRjiHKPXdAwBkEyKA4iO.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 19995,
+    "title": "Avatar - Aufbruch nach Pandora",
+    "originalTitle": "Avatar",
+    "year": 2009,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 162,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8VV4YUwOGxgolFZTo2SgNwsfznR.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 2567,
+    "title": "Aviator",
+    "originalTitle": "The Aviator",
+    "year": 2004,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 170,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ljELFOYQdSZ61J0mkyQQcpeAxc3.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1164,
+    "title": "Babel",
+    "originalTitle": "Babel",
+    "year": 2006,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fCHqcBl1LFDIGurUDEdFCpkYTnH.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 339403,
+    "title": "Baby Driver",
+    "originalTitle": "Baby Driver",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9HREtuwIVnCdwfIrIyhm98t86AS.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 10009,
+    "title": "Bärenbrüder",
+    "originalTitle": "Brother Bear",
+    "year": 2003,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 85,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/v9iXDpxCQY61HjKN0SBgkBmsgzw.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 272,
+    "title": "Batman Begins",
+    "originalTitle": "Batman Begins",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Krimi",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/b3UIToGx8JIpRqUTGkaoyaNLuU3.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 76,
+    "title": "Before Sunrise",
+    "originalTitle": "Before Sunrise",
+    "year": 1995,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lRir6BLq4W1ThA8SFfkU4aBA4s8.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 71,
+    "title": "Billy Elliot - I Will Dance",
+    "originalTitle": "Billy Elliot",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/yvvDDdxNy1aYzG5OPVEVTsfCqdq.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 855,
+    "title": "Black Hawk Down",
+    "originalTitle": "Black Hawk Down",
+    "year": 2001,
+    "genres": [
+      "Action",
+      "Kriegsfilm",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 142,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rwXXaAEgMK08wq3ZHfgdAcGma7c.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 284054,
+    "title": "Black Panther",
+    "originalTitle": "Black Panther",
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 134,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/l6y476RPWK35Y7zmiMPcih4uU7A.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 1372,
+    "title": "Blood Diamond",
+    "originalTitle": "Blood Diamond",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tnLxPpajkbVdbQl5B9CuD7sSpz9.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 525,
+    "title": "Blues Brothers",
+    "originalTitle": "The Blues Brothers",
+    "year": 1980,
+    "genres": [
+      "Musik",
+      "Komödie",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 133,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jnP40KmNtF1PIdujkB6BUDrDDsI.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 619,
+    "title": "Bodyguard",
+    "originalTitle": "The Bodyguard",
+    "year": 1992,
+    "genres": [
+      "Action",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qABLrwRotUfYz2Mm8vBU8n6YtM2.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 424694,
+    "title": "Bohemian Rhapsody",
+    "originalTitle": "Bohemian Rhapsody",
+    "year": 2018,
+    "genres": [
+      "Musik",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 135,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mHHv4xeh1iBA8P41aEwZVRJchlP.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 85350,
+    "title": "Boyhood",
+    "originalTitle": "Boyhood",
+    "year": 2014,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 165,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2BvtvDUyxiMJ4dmKfiQf4qdOHQN.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 10521,
+    "title": "Bride Wars - Beste Feindinnen",
+    "originalTitle": "Bride Wars",
+    "year": 2009,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7Q6ETe1GErNwRsGGFx4R5oXEkmh.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 634,
+    "title": "Bridget Jones - Schokolade zum Frühstück",
+    "originalTitle": "Bridget Jones's Diary",
+    "year": 2001,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pQW8oUZ6prwG0hD3UUQ4FEyFfqg.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 142,
+    "title": "Brokeback Mountain",
+    "originalTitle": "Brokeback Mountain",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/aByfQOQBNa4CMFwIgq3QrqY2ZHh.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 310,
+    "title": "Bruce Allmächtig",
+    "originalTitle": "Bruce Almighty",
+    "year": 2003,
+    "genres": [
+      "Fantasy",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/e1Xdqpk3dtfjLUlKL9z7m9TEHjz.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 398818,
+    "title": "Call Me by Your Name",
+    "originalTitle": "Call Me by Your Name",
+    "year": 2017,
+    "genres": [
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 131,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/96P9eErvoIWdi1eOAilUF09Vqe.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 1771,
+    "title": "Captain America: The First Avenger",
+    "originalTitle": "Captain America: The First Avenger",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/osELOHV9IVKCIflUpJ60cN7mgP8.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 289,
+    "title": "Casablanca",
+    "originalTitle": "Casablanca",
+    "year": 1943,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9qxNdrySV2fb0BBNSPIg0NVtjuf.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 8358,
+    "title": "Cast Away - Verschollen",
+    "originalTitle": "Cast Away",
+    "year": 2000,
+    "genres": [
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4GHtillFPlz9DApJov5P5WMz6r4.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 1574,
+    "title": "Chicago",
+    "originalTitle": "Chicago",
+    "year": 2002,
+    "genres": [
+      "Komödie",
+      "Krimi",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3ED8cWCXY9zkx77Sd0N5qMbsdDP.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Krimi"
+  },
+  {
+    "id": 129,
+    "title": "Chihiros Reise ins Zauberland",
+    "originalTitle": "千と千尋の神隠し",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Fantasy",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 125,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wWNLsGvKqhi6cNWul0uvhqbQ4kl.jpg",
+    "fsk": 0,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 392,
+    "title": "Chocolat",
+    "originalTitle": "Chocolat",
+    "year": 2000,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 121,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/meGDfWXgwbN63RJ5mhaogqLQiM8.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 11156,
+    "title": "Coco Chanel - Der Beginn einer Leidenschaft",
+    "originalTitle": "Coco avant Chanel",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/1xSl73eZjLQJf8CZJaitdI5hKLp.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 3933,
+    "title": "Corpse Bride - Hochzeit mit einer Leiche",
+    "originalTitle": "Corpse Bride",
+    "year": 2005,
+    "genres": [
+      "Liebesfilm",
+      "Fantasy",
+      "Animation"
+    ],
+    "director": "",
+    "runtime": 77,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/13UIDZZHB9igu8e6lu2aPJ1D6QZ.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 49849,
+    "title": "Cowboys & Aliens",
+    "originalTitle": "Cowboys & Aliens",
+    "year": 2011,
+    "genres": [
+      "Science Fiction",
+      "Western"
+    ],
+    "director": "",
+    "runtime": 119,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3nYvH6q0adiU1P9po7bzSocKFMr.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 25196,
+    "title": "Crazy Heart",
+    "originalTitle": "Crazy Heart",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Musik",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 107,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zwao2YMsqf27IzNEtDNWSe0W9jH.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 49517,
+    "title": "Dame, König, As, Spion",
+    "originalTitle": "Tinker Tailor Soldier Spy",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "",
+    "runtime": 127,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/cSozX0LxbGStFv6Ekwz3m0aYMci.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 62213,
+    "title": "Dark Shadows",
+    "originalTitle": "Dark Shadows",
+    "year": 2012,
+    "genres": [
+      "Komödie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fd9Ck4cxVlmtXsbeGtQW7WFuUFI.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 9325,
+    "title": "Das Dschungelbuch",
+    "originalTitle": "The Jungle Book",
+    "year": 1967,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 78,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/x9hMtM8ZNwtR0N5YjyA31Cq6Mon.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 2259,
+    "title": "Das Geisterhaus",
+    "originalTitle": "The House of the Spirits",
+    "year": 1993,
+    "genres": [
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 141,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/i9QeJoZCt5tfSx2JJdklSaSvnNZ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 1891,
+    "title": "Das Imperium schlägt zurück",
+    "originalTitle": "The Empire Strikes Back",
+    "year": 1980,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mi08uIh7ZqYlJEMrc5l2986geSU.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 13101,
+    "title": "Das kalte Herz",
+    "originalTitle": "Das kalte Herz",
+    "year": 1950,
+    "genres": [
+      "Familie",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hz2cqcWpqlgfjUqGCWGKoaMaz0i.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 4935,
+    "title": "Das wandelnde Schloss",
+    "originalTitle": "ハウルの動く城",
+    "year": 2004,
+    "genres": [
+      "Fantasy",
+      "Animation",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tXB5bdKfLI3XGrmJqaEh0kTKmH6.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 1422,
+    "title": "Departed - Unter Feinden",
+    "originalTitle": "The Departed",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 151,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zqGdG5pcK7WZFgP9ynXd8jM7Bic.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 207,
+    "title": "Der Club der toten Dichter",
+    "originalTitle": "Dead Poets Society",
+    "year": 1989,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 128,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qUV8UUGa1596hbOWzJ8AfppjpGd.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 10315,
+    "title": "Der fantastische Mr. Fox",
+    "originalTitle": "Fantastic Mr. Fox",
+    "year": 2009,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 87,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/HiI7vGAq3lDcPLbMkDGNzSTPzT.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 3580,
+    "title": "Der fremde Sohn",
+    "originalTitle": "Changeling",
+    "year": 2008,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "",
+    "runtime": 141,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jNVXCzqHX8LFK4ReYvONbCMDc7k.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 120,
+    "title": "Der Herr der Ringe - Die Gefährten",
+    "year": 2001,
+    "fsk": 12,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 179,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/k6lw7hhaMDzJ170bfZfBbnipxcW.jpg",
+    "source": "tmdb",
+    "originalTitle": "The Lord of the Rings: The Fellowship of the Ring",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 122,
+    "title": "Der Herr der Ringe - Die Rückkehr des Königs",
+    "originalTitle": "The Lord of the Rings: The Return of the King",
+    "year": 2003,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 201,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uFjlP9U9UOZAzGB25HUtmlEpXbc.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 121,
+    "title": "Der Herr der Ringe - Die zwei Türme",
+    "originalTitle": "The Lord of the Rings: The Two Towers",
+    "year": 2002,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 179,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tgBCeAjPwXeUaf8LsRL0LzBIcdR.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 122917,
+    "title": "Der Hobbit - Die Schlacht der fünf Heere",
+    "originalTitle": "The Hobbit: The Battle of the Five Armies",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 144,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mNZ4MxL0KdW9VBMXSAhiiGFDYaa.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 49051,
+    "title": "Der Hobbit - Eine unerwartete Reise",
+    "originalTitle": "The Hobbit: An Unexpected Journey",
+    "year": 2012,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 166,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bPYCAzOB3M3PZ91BpQzJeReKkP8.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 57158,
+    "title": "Der Hobbit - Smaugs Einöde",
+    "originalTitle": "The Hobbit: The Desolation of Smaug",
+    "year": 2013,
+    "genres": [
+      "Fantasy",
+      "Abenteuer",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 170,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/60O2sdzZcPX8vXyDOYHi7exrnil.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 14560,
+    "title": "Der Kaufhaus Cop",
+    "originalTitle": "Paul Blart: Mall Cop",
+    "year": 2009,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/sEtrcjPV7bctPEADlYZNwwiEW3l.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 27573,
+    "title": "Der Kautions-Cop",
+    "originalTitle": "The Bounty Hunter",
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/yHWOIzCjCA4KlyZRPVESBlSOFcD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 8587,
+    "title": "Der König der Löwen",
+    "originalTitle": "The Lion King",
+    "year": 1994,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 89,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2yiOlsfujLV3uiMd0VbbT8QBHFX.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 169881,
+    "title": "Der Medicus",
+    "originalTitle": "The Physician",
+    "year": 2013,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 155,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pMT4cSa0q9suGDnAhzpZMvJvu5F.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 308187,
+    "title": "Der Nanny",
+    "originalTitle": "Der Nanny",
+    "year": 2015,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/p2a4Qzbj4bbqgro1MN3eITsDMm4.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 857,
+    "title": "Der Soldat James Ryan",
+    "originalTitle": "Saving Private Ryan",
+    "year": 1998,
+    "genres": [
+      "Kriegsfilm",
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 169,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/g0QGqHG2fjaIyWLtKWMqleGD27o.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 350,
+    "title": "Der Teufel trägt Prada",
+    "originalTitle": "The Devil Wears Prada",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 109,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zOfv8xqNVuwW9Ip15uL84i1fn6S.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 4806,
+    "title": "Die Braut, die sich nicht traut",
+    "originalTitle": "Runaway Bride",
+    "year": 1999,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5vKNZIMLYsaQI0OaF51QTf72M8i.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 411,
+    "title": "Die Chroniken von Narnia: Der König von Narnia",
+    "originalTitle": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/diM4McqGuH4ig1Dboysozja6xzM.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 10140,
+    "title": "Die Chroniken von Narnia: Die Reise auf der Morgenröte",
+    "originalTitle": "The Chronicles of Narnia: The Voyage of the Dawn Treader",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/acTxrky2zmHt2UOsYWFHJcpIVsu.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 2454,
+    "title": "Die Chroniken von Narnia: Prinz Kaspian von Narnia",
+    "originalTitle": "The Chronicles of Narnia: Prince Caspian",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8ZnkZFyrhT2biqz0f95VHjV6z3E.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 109445,
+    "title": "Die Eiskönigin - Völlig unverfroren",
+    "originalTitle": "Frozen",
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 102,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/1PoFoMOVPdOveqdpS1fx8JQnw8U.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 194,
+    "title": "Die fabelhafte Welt der Amélie",
+    "originalTitle": "Le Fabuleux Destin d'Amélie Poulain",
+    "year": 2001,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/cIfC19f4puvpBDyVS7AK8W31zGj.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 1904,
+    "title": "Die Geisha",
+    "originalTitle": "Memoirs of a Geisha",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 145,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/92jEUL6nAyYqWn2rqFdrHFQeHJR.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 6278,
+    "title": "Die Herrschaft des Feuers",
+    "originalTitle": "Reign of Fire",
+    "year": 2002,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/buqlKbbUssJvPG5DoRQ3WV4O7aL.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 12783,
+    "title": "Die Herzogin",
+    "originalTitle": "The Duchess",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Historie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qJUkjXssQ6OuLazhg9aGXZ9LDZZ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 81188,
+    "title": "Die Hüter des Lichts",
+    "originalTitle": "Rise of the Guardians",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Animation",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 93,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9kCitasZ9M8qJSDSLvc718mrJLN.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 87045,
+    "title": "Die Insel der Pferde",
+    "originalTitle": "The Dark Horse",
+    "year": 2008,
+    "genres": [
+      "Familie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ne1SpZzeCDwis87meqZnuOOSuCG.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 5528,
+    "title": "Die Kinder des Monsieur Mathieu",
+    "originalTitle": "Les Choristes",
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/d2PnrEEPEECB3p69Zl3xnhSSg31.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 41216,
+    "title": "Die Legende der Wächter",
+    "originalTitle": "Legend of the Guardians: The Owls of Ga'Hoole",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 93,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/32O14OBNdVn76dM3YVsMpjDYEQj.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 2310,
+    "title": "Die Legende von Beowulf",
+    "originalTitle": "Beowulf",
+    "year": 2007,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Animation"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uAyiCbEaHkr4sWxmhVrpyZt12XU.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 6639,
+    "title": "Die Liebe in den Zeiten der Cholera",
+    "originalTitle": "Love in the Time of Cholera",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/onZUzmMmlKe2AvJYVJVEzyIrUK7.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 192729,
+    "title": "Die Pinguine aus Madagascar - Operation: Impossible Possible",
+    "originalTitle": "The Penguins of Madagascar – Operation: Impossible Possible",
+    "year": 2008,
+    "genres": [
+      "Animation"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5gwrqoClU6lsFOKRqPIFIq7QM53.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 37247,
+    "title": "Die Reifeprüfung",
+    "originalTitle": "The Graduate",
+    "year": 1967,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 102,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/d5yfstpRHhnZi0v6JO5qgHHhmkB.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1892,
+    "title": "Die Rückkehr der Jedi-Ritter",
+    "originalTitle": "Return of the Jedi",
+    "year": 1983,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 134,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xwwbeCWW1jMSDPfRPJp8X4oySPr.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 12184,
+    "title": "Die Schwester der Königin",
+    "originalTitle": "The Other Boleyn Girl",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uOuS4fow9CqYmGCp9tlWBCqXJdt.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 35,
+    "title": "Die Simpsons - Der Film",
+    "originalTitle": "The Simpsons Movie",
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 87,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7Pi8egnTOvXJqCkottfzJsm3j4E.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 101299,
+    "title": "Die Tribute von Panem – Catching Fire",
+    "originalTitle": "The Hunger Games: Catching Fire",
+    "year": 2013,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 146,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/goLUaKDwTip1fikpCHDA6oCIfkV.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 131634,
+    "title": "Die Tribute von Panem – Mockingjay Teil 2",
+    "originalTitle": "The Hunger Games: Mockingjay - Part 2",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 137,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gGkGiNZ98aztaHtKxuvtWpNOwoD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 75656,
+    "title": "Die Unfassbaren",
+    "originalTitle": "Now You See Me",
+    "year": 2013,
+    "genres": [
+      "Thriller",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/h2yCowprPEfvaecfP9kXtHI9a6v.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 9806,
+    "title": "Die Unglaublichen",
+    "originalTitle": "The Incredibles",
+    "year": 2004,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Animation",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rM9eb5DI4T3JKqSn83jWl3f1sZo.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 278,
+    "title": "Die Verurteilten",
+    "originalTitle": "The Shawshank Redemption",
+    "year": 1994,
+    "genres": [
+      "Drama",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 142,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/78Pb6FMLMfpm1jUOKTniwREYgAN.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 10677,
+    "title": "Dirty Dancing 2",
+    "originalTitle": "Dirty Dancing: Havana Nights",
+    "year": 2004,
+    "genres": [
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 86,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/k1G8s7RwNeg8sYzLwxeujKKoKg0.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 17654,
+    "title": "District 9",
+    "originalTitle": "District 9",
+    "year": 2009,
+    "genres": [
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/x4PVikCbtYJX1pglNlSMY7l96Y9.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 9366,
+    "title": "Donnie Brasco",
+    "originalTitle": "Donnie Brasco",
+    "year": 1997,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 127,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8Y5VZg6i4MWrC12bmhjQxVRCgEZ.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 10191,
+    "title": "Drachenzähmen leicht gemacht",
+    "originalTitle": "How to Train Your Dragon",
+    "year": 2010,
+    "genres": [
+      "Fantasy",
+      "Abenteuer",
+      "Animation",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fHqXIQsntmf1zZwtLnsTxRLXg92.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 82702,
+    "title": "Drachenzähmen leicht gemacht 2",
+    "originalTitle": "How to Train Your Dragon 2",
+    "year": 2014,
+    "genres": [
+      "Fantasy",
+      "Action",
+      "Abenteuer",
+      "Animation",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 102,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vVGTrxtE7LpmsWr3dUHVMZXrBXX.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 8703,
+    "title": "Drei Haselnüsse für Aschenbrödel",
+    "originalTitle": "Tři oříšky pro Popelku",
+    "year": 1973,
+    "genres": [
+      "Fantasy",
+      "Familie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 75,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gGkFCd2Efk48sp9qWpQ77DiyZpE.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 24021,
+    "title": "Eclipse – Bis(s) zum Abendrot",
+    "originalTitle": "The Twilight Saga: Eclipse",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/46I70Hf5lPToeaZyTK7fUj5eWNn.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 162,
+    "title": "Edward mit den Scherenhänden",
+    "originalTitle": "Edward Scissorhands",
+    "year": 1990,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tIBPewcePmv3AxL5cdabt2H9Kn0.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 623,
+    "title": "Ein Fisch namens Wanda",
+    "originalTitle": "A Fish Called Wanda",
+    "year": 1988,
+    "genres": [
+      "Komödie",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/aGecKl9WbzVMwKcpmlCIFH9gfxM.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 296096,
+    "title": "Ein ganzes halbes Jahr",
+    "originalTitle": "Me Before You",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ooahCHmimwANyf6PsHEzSlgVW19.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 9726,
+    "title": "Ein gutes Jahr",
+    "originalTitle": "A Good Year",
+    "year": 2006,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tzuYViXCc3PjECUsNKacj41nomt.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 36811,
+    "title": "Ein russischer Sommer",
+    "originalTitle": "The Last Station",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6OPUbJcjPwJKPzmTJ9Q5mjX9rWA.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 1544,
+    "title": "Eine Hochzeit zu dritt",
+    "originalTitle": "Imagine Me & You",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/w7MBI6lT9yVHuV6U8uISIezp9ms.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 556678,
+    "title": "Emma",
+    "originalTitle": "Emma.",
+    "year": 2020,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 125,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kWioAe4LflDdZNOs3HnSfcD1wr9.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 264660,
+    "title": "Ex Machina",
+    "originalTitle": "Ex Machina",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3w5SKDygaRrZDivTeYhPKa2L0Ru.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 11527,
+    "title": "Excalibur",
+    "originalTitle": "Excalibur",
+    "year": 1981,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mr9ckLn8b7lites7Ca2PXfDOitO.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 12,
+    "title": "Findet Nemo",
+    "originalTitle": "Finding Nemo",
+    "year": 2003,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/39h2Zr5j4E6VWlm1enBGba25FFU.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 22,
+    "title": "Fluch der Karibik",
+    "originalTitle": "Pirates of the Caribbean: The Curse of the Black Pearl",
+    "year": 2003,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/k150viTPWY84dvtw2GgWE6K1CNV.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 13,
+    "title": "Forrest Gump",
+    "originalTitle": "Forrest Gump",
+    "year": 1994,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 142,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2rNjLWhb9hjv2ZmKAZVItjuJsCP.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1360,
+    "title": "Frida",
+    "originalTitle": "Frida",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/a4hgR6aKoohB6MHni171jbi9BkU.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 391,
+    "title": "Für eine Handvoll Dollar",
+    "originalTitle": "Per un pugno di dollari",
+    "year": 1964,
+    "genres": [
+      "Western"
+    ],
+    "director": "",
+    "runtime": 99,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zz6TyEpT5kcepvo2SFSsisy95io.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Western"
+  },
+  {
+    "id": 98,
+    "title": "Gladiator",
+    "originalTitle": "Gladiator",
+    "year": 2000,
+    "genres": [
+      "Action",
+      "Drama",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 154,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/32wJunadteAxUkXnbQ1lHjjp5pa.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 124905,
+    "title": "Godzilla",
+    "originalTitle": "Godzilla",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Drama",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 123,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tHQkVS0U2gClPkaYwtJwAvsqQmw.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 52475,
+    "title": "Goethe!",
+    "originalTitle": "Goethe!",
+    "year": 2010,
+    "genres": [
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/m3nmwZxgS4xoaMQFqrrbpLmQFDR.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 338,
+    "title": "Good Bye, Lenin!",
+    "originalTitle": "Good Bye, Lenin!",
+    "year": 2003,
+    "genres": [
+      "Komödie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 121,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nxKe04OP2GOpVsGneqFiBg7h0bS.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 3291,
+    "title": "Good Night, and Good Luck.",
+    "originalTitle": "Good Night, and Good Luck.",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 93,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vkXL9YZTubOMkKbNJl7QbltCbCv.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 769,
+    "title": "GoodFellas",
+    "originalTitle": "GoodFellas",
+    "year": 1990,
+    "genres": [
+      "Drama",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 146,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9HJ5o6PYEa03UwnJhQ2thO8CFPW.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 49047,
+    "title": "Gravity",
+    "originalTitle": "Gravity",
+    "year": 2013,
+    "genres": [
+      "Science Fiction",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4h7YZtlvjXijWkvorbirHzJRlyh.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 118340,
+    "title": "Guardians of the Galaxy",
+    "originalTitle": "Guardians of the Galaxy",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Science Fiction",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lb7orbQVX3tKY5elSpG7PJj64Ah.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 18785,
+    "title": "Hangover",
+    "originalTitle": "The Hangover",
+    "year": 2009,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/cwoVDVzJuGAD3OAji9OkHENrUB0.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 45243,
+    "title": "Hangover 2",
+    "originalTitle": "The Hangover Part II",
+    "year": 2011,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 102,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lNNK5OzjD8Vz4MfN9jcSwlUoP3d.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 674,
+    "title": "Harry Potter und der Feuerkelch",
+    "originalTitle": "Harry Potter and the Goblet of Fire",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 157,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/y3n0fN5uL417gd6LVtReKbYowIt.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 673,
+    "title": "Harry Potter und der Gefangene von Askaban",
+    "originalTitle": "Harry Potter and the Prisoner of Azkaban",
+    "year": 2004,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 141,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ea3aGUyIFhvd4EqZKX5TkWzd9ml.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 767,
+    "title": "Harry Potter und der Halbblutprinz",
+    "originalTitle": "Harry Potter and the Half-Blood Prince",
+    "year": 2009,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 153,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bQNaLipvCgPvbXnyrJcGVOQyifD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 675,
+    "title": "Harry Potter und der Orden des Phönix",
+    "originalTitle": "Harry Potter and the Order of the Phoenix",
+    "year": 2007,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4Hg0ut5IcaTVGa4OR5Rhjak6R7H.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 671,
+    "title": "Harry Potter und der Stein der Weisen",
+    "originalTitle": "Harry Potter and the Philosopher's Stone",
+    "year": 2001,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 152,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nKspzM3rVJASkT4CvZvuj9KDT7l.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 12444,
+    "title": "Harry Potter und die Heiligtümer des Todes - Teil 1",
+    "originalTitle": "Harry Potter and the Deathly Hallows: Part 1",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 146,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lwkSGuc2A6G69UtGotpADTaK6vQ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 12445,
+    "title": "Harry Potter und die Heiligtümer des Todes - Teil 2",
+    "originalTitle": "Harry Potter and the Deathly Hallows: Part 2",
+    "year": 2011,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 130,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/AmcYjc7HtNGnelhCU2YYbbVdtBH.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 672,
+    "title": "Harry Potter und die Kammer des Schreckens",
+    "originalTitle": "Harry Potter and the Chamber of Secrets",
+    "year": 2002,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 161,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eZy8E8F85DXZX3yFk2bYzMNYJKG.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 639,
+    "title": "Harry und Sally",
+    "originalTitle": "When Harry Met Sally...",
+    "year": 1989,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 96,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/i6L2FanSxToy4OxGDUYxzST4FwR.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 949,
+    "title": "Heat",
+    "originalTitle": "Heat",
+    "year": 1995,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 170,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9fMjOLFXGGRcrazhstY8VzpFPm5.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 10705,
+    "title": "Henry V",
+    "originalTitle": "Henry V",
+    "year": 1989,
+    "genres": [
+      "Kriegsfilm",
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 137,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/w9R2HsYNnfF3m9uEo2UAmPNJr8a.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 152601,
+    "title": "Her",
+    "originalTitle": "Her",
+    "year": 2013,
+    "genres": [
+      "Liebesfilm",
+      "Science Fiction",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 79,
+    "title": "Hero",
+    "originalTitle": "英雄",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "Abenteuer",
+      "Action",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 99,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/x0hOpOMQ8bKp3JASmNKuUarnIzt.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 10028,
+    "title": "Honey",
+    "originalTitle": "Honey",
+    "year": 2003,
+    "genres": [
+      "Musik",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gnY6d7BoddAAQ8s42fxCJK8lL1A.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 76492,
+    "title": "Hotel Transsilvanien",
+    "originalTitle": "Hotel Transylvania",
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vWviFez4BinGRXWiXWJkzC2qmsZ.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 9550,
+    "title": "House of Flying Daggers",
+    "originalTitle": "十面埋伏",
+    "year": 2004,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 119,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/unwvBq1MjoT1wbVqu8hpIt3B2iZ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 44826,
+    "title": "Hugo Cabret",
+    "originalTitle": "Hugo",
+    "year": 2011,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 126,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/d0VXQNpvxJqwoTauTF3DeP5bsjC.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 227156,
+    "title": "Hüter der Erinnerung - The Giver",
+    "originalTitle": "The Giver",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rZjDABrfiWZXYDDQeKgriZqrXfd.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Utopia"
+  },
+  {
+    "id": 2048,
+    "title": "I, Robot",
+    "originalTitle": "I, Robot",
+    "year": 2004,
+    "genres": [
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nFTQkC8COaEthQRfeOCqIhKHk67.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 11777,
+    "title": "I.Q. - Liebe ist relativ",
+    "originalTitle": "I.Q.",
+    "year": 1994,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eAKTbKTWJRBppBh3qanOfIslSnP.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 425,
+    "title": "Ice Age",
+    "originalTitle": "Ice Age",
+    "year": 2002,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 81,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6Y4s2peunteEMU9OpBEsmzZCHdR.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 950,
+    "title": "Ice Age 2 - Jetzt taut's",
+    "originalTitle": "Ice Age: The Meltdown",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Komödie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5eJmKYyYIhJgwUo8YkVe6kiY5h6.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 8355,
+    "title": "Ice Age 3 - Die Dinosaurier sind los",
+    "originalTitle": "Ice Age: Dawn of the Dinosaurs",
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lIbYpUjwGTk0FZOSB3UfGZtNsJc.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 20352,
+    "title": "Ich - Einfach unverbesserlich",
+    "originalTitle": "Despicable Me",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Krimi",
+      "Science Fiction",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 95,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tgQAiavJYM1vGcNVeKZHr35F4WB.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 93456,
+    "title": "Ich - Einfach unverbesserlich 2",
+    "originalTitle": "Despicable Me 2",
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/e9uMneUxEN8vb3lS2wU9Pie597B.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 13448,
+    "title": "Illuminati",
+    "originalTitle": "Angels & Demons",
+    "year": 2009,
+    "genres": [
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/yGVoQ7nFCDE1uuqiZL6ZVSLOZKf.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 2058,
+    "title": "In Sachen Liebe",
+    "originalTitle": "Addicted to Love",
+    "year": 1997,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uiuV7eVy3dJWKBWqykiTEA4ORgQ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 843,
+    "title": "In The Mood For Love",
+    "originalTitle": "花樣年華",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/h4h70SqysinjJLjg3mqhh7lIJqI.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 27205,
+    "title": "Inception",
+    "originalTitle": "Inception",
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Science Fiction",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 148,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/t5WUY5ZSxwVIVExaMZmmIj88BKA.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 602,
+    "title": "Independence Day",
+    "originalTitle": "Independence Day",
+    "year": 1996,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 145,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xCTFGyQksFAvcmUMCc2hZG4hmdr.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 388,
+    "title": "Inside Man",
+    "originalTitle": "Inside Man",
+    "year": 2006,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/c60Gc8ueoYLeo5h55VJg6f9JQvV.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 157336,
+    "title": "Interstellar",
+    "originalTitle": "Interstellar",
+    "year": 2014,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 169,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hHdhfkkzt0Mwec33Ux177Z7CO8w.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 5915,
+    "title": "Into the Wild",
+    "originalTitle": "Into the Wild",
+    "year": 2007,
+    "genres": [
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 148,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8T3CCV6sot8atyf4wjKjpkGmAFb.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 88794,
+    "title": "J. Edgar",
+    "originalTitle": "J. Edgar",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Krimi",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 137,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/odOzqKxsseVNpWeiOLwjnRyRq36.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 7484,
+    "title": "Jagdfieber",
+    "originalTitle": "Open Season",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 86,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nkxlYMT1EWVCSdUn3ZVow2W89sK.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 13690,
+    "title": "Jagdfieber 2",
+    "originalTitle": "Open Season 2",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Komödie",
+      "Familie",
+      "TV-Film"
+    ],
+    "director": "",
+    "runtime": 71,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zbY4w22UPzRQOzYIOejgytDGNTr.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 36557,
+    "title": "James Bond 007 - Casino Royale",
+    "originalTitle": "Casino Royale",
+    "year": 2006,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 144,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uvigE215SzXdsEFPN0XRFR9RPiA.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 10764,
+    "title": "James Bond 007 - Ein Quantum Trost",
+    "originalTitle": "Quantum of Solace",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5aFAFIQrB4uHfuEByUknFGRvLOE.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 657,
+    "title": "James Bond 007 - Liebesgrüße aus Moskau",
+    "originalTitle": "From Russia with Love",
+    "year": 1963,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vmrQOory7HiGII0cZqZLMGpbsUD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 37724,
+    "title": "James Bond 007 - Skyfall",
+    "originalTitle": "Skyfall",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/AkpcDSA2NQb0tlNyOs2h00qX0K0.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 206647,
+    "title": "James Bond 007 - Spectre",
+    "originalTitle": "Spectre",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 150,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zmSO6LBHJdVAnlgRHlBmIyVfm6L.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 7326,
+    "title": "Juno",
+    "originalTitle": "Juno",
+    "year": 2007,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 96,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jNIn2tVhpvFD6P9IojldI3mNYcn.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 18823,
+    "title": "Kampf der Titanen",
+    "originalTitle": "Clash of the Titans",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bXGQg3RVzdlj9OXgwsyArXuQPrP.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 38575,
+    "title": "Karate Kid",
+    "originalTitle": "The Karate Kid",
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hXfjdVgzdpYKG0QWVlbC47SA5XB.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 11232,
+    "title": "Kate & Leopold",
+    "originalTitle": "Kate & Leopold",
+    "year": 2001,
+    "genres": [
+      "Liebesfilm",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 121,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fbWYmlGvQXmmZEr4bMeJFjWfFXZ.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 343668,
+    "title": "Kingsman: The Golden Circle",
+    "originalTitle": "Kingsman: The Golden Circle",
+    "year": 2017,
+    "genres": [
+      "Krimi",
+      "Komödie",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 141,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wL3OgsLdYNRRtRqLw10Roiz7sBQ.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 50135,
+    "title": "Konferenz der Tiere",
+    "originalTitle": "Konferenz der Tiere",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 93,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lFKP0GZX3oKqwNra23RFDBj0YSU.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 1495,
+    "title": "Königreich der Himmel",
+    "originalTitle": "Kingdom of Heaven",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Action",
+      "Abenteuer",
+      "Historie",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 144,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lyeFekq31iz0R3kElS0gNdYmfjz.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 11,
+    "title": "Krieg der Sterne",
+    "originalTitle": "Star Wars",
+    "year": 1977,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 121,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/crUUE14AROxNWsMdmyyqZNcUB6L.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 455575,
+    "title": "Kung Fu Panda",
+    "originalTitle": "Kung Fu Panda",
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 0,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mZEx58GIKIFXzYVy9txEgObKA8X.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 1407,
+    "title": "La Vie en Rose",
+    "originalTitle": "La Môme",
+    "year": 2007,
+    "genres": [
+      "Musik",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wKOS1TbcirDiZYa1IgB2u3hTCK9.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 258489,
+    "title": "Legend of Tarzan",
+    "originalTitle": "The Legend of Tarzan",
+    "year": 2016,
+    "genres": [
+      "Fantasy",
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5i6NWKPTJxpbjS3K4pWvsccZWxL.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 11976,
+    "title": "Legende",
+    "originalTitle": "Legend",
+    "year": 1985,
+    "genres": [
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tjFRz3P6JWCSr6iF5fvZkpzDILe.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 6691,
+    "title": "Liebe um jeden Preis",
+    "originalTitle": "Hors de prix",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wA8ZMGGCZU2ZK3P8oNchYuScoWD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 87827,
+    "title": "Life of Pi - Schiffbruch mit Tiger",
+    "originalTitle": "Life of Pi",
+    "year": 2012,
+    "genres": [
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 127,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eeLve6g5O99vIPXhhAxY6QE2v6r.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 72976,
+    "title": "Lincoln",
+    "originalTitle": "Lincoln",
+    "year": 2012,
+    "genres": [
+      "Historie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 144,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wEKdL4qGvfsbLiDHor0cyaqVUCx.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 334543,
+    "title": "Lion - Der lange Weg nach Hause",
+    "originalTitle": "Lion",
+    "year": 2016,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xqcmelCn1FqjUj8v5DUAtlAIqYJ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 773,
+    "title": "Little Miss Sunshine",
+    "originalTitle": "Little Miss Sunshine",
+    "year": 2006,
+    "genres": [
+      "Komödie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 103,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7ZLfmBsxiXqlAemvbmvoBumR3GT.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 267860,
+    "title": "London Has Fallen",
+    "originalTitle": "London Has Fallen",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lnY5UEfMZZphFTBTn82PLg2K38T.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 153,
+    "title": "Lost in Translation",
+    "originalTitle": "Lost in Translation",
+    "year": 2003,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/r1v1W6yxdkan87xN0AoRjn5B3s4.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 6641,
+    "title": "Love and Other Disasters",
+    "originalTitle": "Love and Other Disasters",
+    "year": 2006,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 86,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/A0bXqv83sOVBnDyFGQCDeEWb0Os.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 953,
+    "title": "Madagascar",
+    "originalTitle": "Madagascar",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 86,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7azuPQyGH4LMPBV4b2ZBkp0Tq5Q.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 10527,
+    "title": "Madagascar 2",
+    "originalTitle": "Madagascar: Escape 2 Africa",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 89,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iIgt1IlXacoBJDrfze5DlvV7szf.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 80321,
+    "title": "Madagascar 3 - Flucht durch Europa",
+    "originalTitle": "Madagascar 3: Europe's Most Wanted",
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Komödie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 95,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jW87nEdYMpYxLk65bToll6KExbW.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 102651,
+    "title": "Maleficent - Die dunkle Fee",
+    "originalTitle": "Maleficent",
+    "year": 2014,
+    "genres": [
+      "Fantasy",
+      "Abenteuer",
+      "Action",
+      "Familie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/node7cUndlYvyo7BsZUzuet8Xal.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 11631,
+    "title": "Mamma Mia!",
+    "originalTitle": "Mamma Mia!",
+    "year": 2008,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9pfEut8SNEJX7N4xez65bXF1rcq.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 14306,
+    "title": "Marley & Ich",
+    "originalTitle": "Marley & Me",
+    "year": 2008,
+    "genres": [
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/w5o7Y2zRimfOCFbLDDfMzALtzqD.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 24428,
+    "title": "Marvel's The Avengers",
+    "originalTitle": "The Avengers",
+    "year": 2012,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hGTqvK9WaI74szUDPMHXrrHfiH3.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 8619,
+    "title": "Master and Commander - Bis ans Ende der Welt",
+    "originalTitle": "Master and Commander: The Far Side of the World",
+    "year": 2003,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wCaEKGKV8DMnAWAApWYdFN1ZpY7.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 2841,
+    "title": "Mathilde - Eine große Liebe",
+    "originalTitle": "Un long dimanche de fiançailles",
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 133,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/69m5GOAEpfysUfX7ND4DI9sFPQK.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 603,
+    "title": "Matrix",
+    "originalTitle": "The Matrix",
+    "year": 1999,
+    "genres": [
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 136,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iVmDLujHcV1zaMnaahKWn4TcCS6.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 604,
+    "title": "Matrix Reloaded",
+    "originalTitle": "The Matrix Reloaded",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eq7GAThE7piM4SsUIgRJQzU4lLB.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 605,
+    "title": "Matrix Revolutions",
+    "originalTitle": "The Matrix Revolutions",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8lVaiIfbyZ5Oe3nLJoeAVRUXKAb.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 198663,
+    "title": "Maze Runner - Die Auserwählten im Labyrinth",
+    "originalTitle": "The Maze Runner",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Mystery",
+      "Science Fiction",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/woPphYJaomvv4LNsouKxACkff08.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 294254,
+    "title": "Maze Runner - Die Auserwählten in der Brandwüste",
+    "originalTitle": "Maze Runner: The Scorch Trials",
+    "year": 2015,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Thriller",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iA1CmBogQ5WXyPKHNLav2Jie51C.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 336843,
+    "title": "Maze Runner - Die Auserwählten in der Todeszone",
+    "originalTitle": "Maze Runner: The Death Cure",
+    "year": 2018,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 144,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/f1cy6Mf8bGJGEMbe86i1K8DYFYg.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 1597,
+    "title": "Meine Braut, ihr Vater und ich",
+    "originalTitle": "Meet the Parents",
+    "year": 2000,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hbTnBCzB0fqskEgbUUrMosz4vci.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 62177,
+    "title": "Merida - Legende der Highlands",
+    "originalTitle": "Brave",
+    "year": 2012,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 93,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/1f78fee0gxFWcEjR0QhrxUczlSW.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 9078,
+    "title": "Die Hexe und der Zauberer",
+    "originalTitle": "The Sword in the Stone",
+    "year": 1963,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 79,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5mqdSjOEIDclGpjz386OBOJSg50.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 10139,
+    "title": "Milk",
+    "originalTitle": "Milk",
+    "year": 2008,
+    "genres": [
+      "Historie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 128,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ot4ImF4b7QbS6XsTdMH3pWxNmX2.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 2067,
+    "title": "Mission to Mars",
+    "originalTitle": "Mission to Mars",
+    "year": 2000,
+    "genres": [
+      "Science Fiction",
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 114,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/us6C40Mkzmf45uPYvM3IeRhMf7h.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 11172,
+    "title": "Mitten ins Herz",
+    "originalTitle": "Music and Lyrics",
+    "year": 2007,
+    "genres": [
+      "Komödie",
+      "Musik",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 104,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pUUVt4FBAX9GbRzMq7eYxX3d548.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 787,
+    "title": "Mr. & Mrs. Smith",
+    "originalTitle": "Mr. & Mrs. Smith",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Komödie",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kjD700RtyhveN3ZbOnSvUSne0Qj.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 612,
+    "title": "München",
+    "originalTitle": "Munich",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Historie",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 164,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rxzP6wJYqhALbXOuzrupILRpsft.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 26022,
+    "title": "My Name Is Khan",
+    "originalTitle": "My Name Is Khan",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 165,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/a0eABtjnlAOdx08pNN8Z4yFlS3t.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 18239,
+    "title": "New Moon – Bis(s) zur Mittagsstunde",
+    "originalTitle": "The Twilight Saga: New Moon",
+    "year": 2009,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 130,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kU3ykN1gVctU12QqBv1RdpuDHpr.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 9479,
+    "title": "Nightmare Before Christmas",
+    "originalTitle": "The Nightmare Before Christmas",
+    "year": 1993,
+    "genres": [
+      "Fantasy",
+      "Animation",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 76,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/n0kzTGsWhaN5yE2ybQ9BY4MqDdE.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 509,
+    "title": "Notting Hill",
+    "originalTitle": "Notting Hill",
+    "year": 1999,
+    "genres": [
+      "Liebesfilm",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ugUaJeBzX3TPu9b7YAL6Xjn7PKC.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 5723,
+    "title": "Once",
+    "originalTitle": "Once",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Musik",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 84,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wh2RqEA48Bkn9xJatax90aeI6bq.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 68726,
+    "title": "Pacific Rim",
+    "originalTitle": "Pacific Rim",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Science Fiction",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 131,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7ZyU6OMqtDxgLLYrUgjUh5u5DC7.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 5924,
+    "title": "Papillon",
+    "originalTitle": "Papillon",
+    "year": 1973,
+    "genres": [
+      "Krimi",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 151,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vZxqKwHkCM1MEF2XJTXY5b3Csou.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 7453,
+    "title": "Per Anhalter durch die Galaxis",
+    "originalTitle": "The Hitchhiker's Guide to the Galaxy",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 109,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8ygkIUfpV2reFXvIYDrifYoYYWM.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 32657,
+    "title": "Percy Jackson - Diebe im Olymp",
+    "originalTitle": "Percy Jackson & the Olympians: The Lightning Thief",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9r5PWglAFpQfj8Wkryk0wAnkPFh.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 76285,
+    "title": "Percy Jackson - Im Bann des Zyklopen",
+    "originalTitle": "Percy Jackson: Sea of Monsters",
+    "year": 2013,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9pMbp7Ramc2CU4wXQ3TVmgRWfUv.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 10693,
+    "title": "Peter Pan: Special Edition",
+    "originalTitle": "Peter Pan",
+    "year": 2002,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 74,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iofKz3B6JPAGfyMc6zVgFig9kKP.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 12097,
+    "title": "Pippi Langstrumpf",
+    "originalTitle": "Pippi Långstrump",
+    "year": 1969,
+    "genres": [
+      "Abenteuer",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6Bk6owLZ6BRPwqxdRTdFN3CQbJ7.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 285,
+    "title": "Pirates of the Caribbean - Am Ende der Welt",
+    "originalTitle": "Pirates of the Caribbean: At World's End",
+    "year": 2007,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 169,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ynZqp6JiraskebRAsd9FgJCT9ww.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 58,
+    "title": "Pirates of the Caribbean - Fluch der Karibik 2",
+    "originalTitle": "Pirates of the Caribbean: Dead Man's Chest",
+    "year": 2006,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 151,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zvfiQaOqNYvy6qVgWuvK71lv91c.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 1865,
+    "title": "Pirates of the Caribbean - Fremde Gezeiten",
+    "originalTitle": "Pirates of the Caribbean: On Stranger Tides",
+    "year": 2011,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 137,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8jhWZt5N0ZuDS9b4g9NYxq13S9R.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 166426,
+    "title": "Pirates of the Caribbean - Salazars Rache",
+    "originalTitle": "Pirates of the Caribbean: Dead Men Tell No Tales",
+    "year": 2017,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 135,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qTyT5kSJ7Jw0iJy7lxyA695XBK8.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 61791,
+    "title": "Planet der Affen - Prevolution",
+    "originalTitle": "Rise of the Planet of the Apes",
+    "year": 2011,
+    "genres": [
+      "Thriller",
+      "Action",
+      "Drama",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/AoFISS9r2HTQZ0xQGyHIxBNLbuZ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 119450,
+    "title": "Planet der Affen - Revolution",
+    "originalTitle": "Dawn of the Planet of the Apes",
+    "year": 2014,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 130,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/f8e7mtltqN351KeFjOgefnhXER3.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 281338,
+    "title": "Planet der Affen - Survival",
+    "originalTitle": "War for the Planet of the Apes",
+    "year": 2017,
+    "genres": [
+      "Drama",
+      "Science Fiction",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eEbZMVKugNBaosXOfKpsVscMLxV.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 59860,
+    "title": "Plötzlich Star",
+    "originalTitle": "Monte Carlo",
+    "year": 2011,
+    "genres": [
+      "Abenteuer",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 109,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rbTt0jxtLE46yL7jkKjz0JHzzRF.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 25961,
+    "title": "Pokémon 10: Der Aufstieg von Darkrai",
+    "originalTitle": "劇場版ポケットモンスター ダイヤモンド&パール ディアルガVSパルキアVSダークライ",
+    "year": 2007,
+    "genres": [
+      "Familie",
+      "Abenteuer",
+      "Animation",
+      "Fantasy",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 95,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pB9JpuBGXw61h1I9ydjSi8KLjUU.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 47292,
+    "title": "Pokémon 11: Giratina und der Himmelsritter",
+    "originalTitle": "劇場版ポケットモンスター ダイヤモンド&パール ギラティナと氷空（そら）の花束 シェイミ",
+    "year": 2008,
+    "genres": [
+      "Familie",
+      "Abenteuer",
+      "Animation",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vKWOR5pDZh9oj726bwRc4SzWfda.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 39057,
+    "title": "Pokémon 12: Arceus und das Juwel des Lebens",
+    "originalTitle": "劇場版ポケットモンスター ダイヤモンド&パール アルセウス 超克の時空へ",
+    "year": 2009,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 94,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lw6gMcbdMDYhWpobqXV0tayURwt.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 50087,
+    "title": "Pokémon 13: Zoroark - Meister der Illusionen",
+    "originalTitle": "劇場版ポケットモンスター ダイヤモンド&パール 幻影の覇者 ゾロアーク",
+    "year": 2010,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Abenteuer",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 96,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/z9UPPiHeLwjXP6VdEgp3ThBncd9.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 115223,
+    "title": "Pokémon 14: Schwarz - Victini und Reshiram",
+    "originalTitle": "劇場版ポケットモンスター ベストウイッシュ ビクティニと白き英雄 レシラム",
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 88,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/357LocCMWCR9oL9agNuXSPLWZr6.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 88557,
+    "title": "Pokémon 14: Weiß - Victini und Zekrom",
+    "originalTitle": "劇場版ポケットモンスター ベストウイッシュ ビクティニと黒き英雄 ゼクロム",
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/x1lQ4d4LZtEx05afKL085JNi8Io.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Anime"
+  },
+  {
+    "id": 76649,
+    "title": "Pompeii",
+    "originalTitle": "Pompeii",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gItVNZirZHGBtJ2uu28HNZQsB3U.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 114,
+    "title": "Pretty Woman",
+    "originalTitle": "Pretty Woman",
+    "year": 1990,
+    "genres": [
+      "Liebesfilm",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bPmMtOhywC8reIMNajAptfpjMZ4.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 9543,
+    "title": "Prince of Persia - Der Sand der Zeit",
+    "originalTitle": "Prince of Persia: The Sands of Time",
+    "year": 2010,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jLRObwK783hQdBHc47hbxwwyibV.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 70981,
+    "title": "Prometheus - Dunkle Zeichen",
+    "originalTitle": "Prometheus",
+    "year": 2012,
+    "genres": [
+      "Science Fiction",
+      "Mystery",
+      "Horror"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2xNRe3DXBXEHIr51oc2FsWOyIlJ.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 82690,
+    "title": "Ralph reichts",
+    "originalTitle": "Wreck-It Ralph",
+    "year": 2012,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Komödie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/TI7IZvj006iz24MYu5YwYr6Gj7.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 44896,
+    "title": "Rango",
+    "originalTitle": "Rango",
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Western",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 107,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7lnzK20VTsHqGui8B841Obo3zR1.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 38757,
+    "title": "Rapunzel - Neu verföhnt",
+    "originalTitle": "Tangled",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fZYKRwoMQR2T4PpKEMKPbaGeylF.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 2062,
+    "title": "Ratatouille",
+    "originalTitle": "Ratatouille",
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 110,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/wZJ47VJJPS4dCouXx2M0YU3lvAS.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 1677,
+    "title": "Ray",
+    "originalTitle": "Ray",
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 152,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ya61N10dyjbmZDJQQ8gHIOdisB9.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 3638,
+    "title": "Rezept zum Verlieben",
+    "originalTitle": "No Reservations",
+    "year": 2007,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bw2aDBNNSguYYyrjkoRlPQoODXf.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 4147,
+    "title": "Road to Perdition",
+    "originalTitle": "Road to Perdition",
+    "year": 2002,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ls2XarhY1VxDtuM7WVWROU1B0Kb.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 9928,
+    "title": "Robots",
+    "originalTitle": "Robots",
+    "year": 2005,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/23lGP9GrnkLn2M1G6mfVbHuAdGM.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 1366,
+    "title": "Rocky",
+    "originalTitle": "Rocky",
+    "year": 1976,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/raayaQ9WTUGolsYHPWc2bGonu58.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1246,
+    "title": "Rocky Balboa",
+    "originalTitle": "Rocky Balboa",
+    "year": 2006,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 102,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jUgQTPHKIfLmRUGISKFiuhWGNEZ.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 8195,
+    "title": "Ronin",
+    "originalTitle": "Ronin",
+    "year": 1998,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/it9iwy9SfyTjx9ggxbfycESJn1S.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 175774,
+    "title": "Rubinrot",
+    "originalTitle": "Rubinrot",
+    "year": 2013,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/qCQxMcUScIbx1Dla2sNHEgnGeqo.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 112720,
+    "title": "Salsa & Amor",
+    "originalTitle": "Salsa",
+    "year": 2000,
+    "genres": [
+      "Musik",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pG2idDr0clzRLiMQ8M2pzrNZjrQ.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 424,
+    "title": "Schindlers Liste",
+    "originalTitle": "Schindler's List",
+    "year": 1993,
+    "genres": [
+      "Drama",
+      "Historie",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 195,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lJiLP05Pm72fVEKVH3Z2bNNYHQv.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1075,
+    "title": "Schwarze Katze, weißer Kater",
+    "originalTitle": "Crna mačka, beli mačor",
+    "year": 1998,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 123,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ghUGOvaRPnnGJjSCBP5owsH9rBq.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 4564,
+    "title": "Sex and the City - Der Film",
+    "originalTitle": "Sex and the City",
+    "year": 2008,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 145,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/547dESYGgJznzsggrA3NKFPzPWX.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 37786,
+    "title": "Sex and the City 2",
+    "originalTitle": "Sex and the City 2",
+    "year": 2010,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 146,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6CtFxG3WbeS8khj0Wzshmqg2zLM.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 11826,
+    "title": "Sexy Beast",
+    "originalTitle": "Sexy Beast",
+    "year": 2001,
+    "genres": [
+      "Krimi",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 88,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xTfCZTzhgHNAR1pf5D49WH4buI5.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 1934,
+    "title": "Shakespeare in Love",
+    "originalTitle": "Shakespeare in Love",
+    "year": 1998,
+    "genres": [
+      "Liebesfilm",
+      "Historie",
+      "Komödie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 123,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/otCFH4v1RwHcjDWjDjjI4wICG80.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 399055,
+    "title": "Shape of Water - Das Flüstern des Wassers",
+    "originalTitle": "The Shape of Water",
+    "year": 2017,
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 123,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gBMxp2jpVgyVWAEFDvpqjNjfA4b.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 263109,
+    "title": "Shaun das Schaf - Der Film",
+    "originalTitle": "Shaun the Sheep Movie",
+    "year": 2015,
+    "genres": [
+      "Familie",
+      "Animation",
+      "Komödie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 85,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9jmmgkFQJuCgbWFq3xGU13asRfd.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 7863,
+    "title": "Shine - Der Weg ins Licht",
+    "originalTitle": "Shine",
+    "year": 1996,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6uosW3xgGk2BnQVq84D3ix5FH2j.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 808,
+    "title": "Shrek - Der tollkühne Held",
+    "originalTitle": "Shrek",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Fantasy",
+      "Abenteuer",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tpRAuDh3V7TOMepHlwGsXSgmqlA.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 809,
+    "title": "Shrek 2 - Der tollkühne Held kehrt zurück",
+    "originalTitle": "Shrek 2",
+    "year": 2004,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie",
+      "Fantasy",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 92,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fMriXoADEfCVJw7HTpcIiMOmWhL.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 810,
+    "title": "Shrek der Dritte",
+    "originalTitle": "Shrek the Third",
+    "year": 2007,
+    "genres": [
+      "Fantasy",
+      "Abenteuer",
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 92,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/oiMrsrMqI0RVl6AANhjTeeRtaj7.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 11324,
+    "title": "Shutter Island",
+    "originalTitle": "Shutter Island",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mm07ImVjMcrBFhcepmy63toBfax.jpg",
+    "fsk": 16,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 978,
+    "title": "Sieben Jahre in Tibet",
+    "originalTitle": "Seven Years in Tibet",
+    "year": 1997,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 139,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hbbDbAYnddL91I8cVgOApU71pwT.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 1503762,
+    "title": "Sinn und Sinnlichkeit",
+    "originalTitle": "Sense and Sensibility",
+    "year": 1996,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 132,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/fXY4hMRP2gxFcCqSdtMVLq8xSPz.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 335,
+    "title": "Spiel mir das Lied vom Tod",
+    "originalTitle": "C'era una volta il West",
+    "year": 1968,
+    "genres": [
+      "Drama",
+      "Western"
+    ],
+    "director": "",
+    "runtime": 166,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/BwLUQDesx6GW6FtUrQGUPQtzcg.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Western"
+  },
+  {
+    "id": 9023,
+    "title": "Spirit - Der Wilde Mustang",
+    "originalTitle": "Spirit: Stallion of the Cimarron",
+    "year": 2002,
+    "genres": [
+      "Abenteuer",
+      "Animation",
+      "Drama",
+      "Familie",
+      "Western"
+    ],
+    "director": "",
+    "runtime": 80,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hKQe6jkvMBnRrpy368MyCeJ5WWV.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 795,
+    "title": "Stadt der Engel",
+    "originalTitle": "City of Angels",
+    "year": 1998,
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 114,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2yPMiSuLYcPa20UV8s4ygvtX3Si.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 13475,
+    "title": "Star Trek",
+    "originalTitle": "Star Trek",
+    "year": 2009,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 127,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hbFaX3xicuHbfdW0XpUy6uHS3EN.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 140607,
+    "title": "Star Wars: Das Erwachen der Macht",
+    "originalTitle": "Star Wars: The Force Awakens",
+    "year": 2015,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 136,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6EyJ3fxzjDr0Ly4i4u9VD8sja1N.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 181808,
+    "title": "Star Wars: Die letzten Jedi",
+    "originalTitle": "Star Wars: The Last Jedi",
+    "year": 2017,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 152,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/6LyUrFO0i5AgpWVQlAQyA01Euhy.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 1893,
+    "title": "Star Wars: Episode I - Die dunkle Bedrohung",
+    "originalTitle": "Star Wars: Episode I - The Phantom Menace",
+    "year": 1999,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 136,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4e0X8XDjgLu3H2iKiCz44WEl7dA.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 1894,
+    "title": "Star Wars: Episode II - Angriff der Klonkrieger",
+    "originalTitle": "Star Wars: Episode II - Attack of the Clones",
+    "year": 2002,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 142,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/q090XcaB783cXdRBOU9TfsmGGP8.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 1895,
+    "title": "Star Wars: Episode III - Die Rache der Sith",
+    "originalTitle": "Star Wars: Episode III - Revenge of the Sith",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 140,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kW3v2VS0kRvMTS6atR4MzjrzxAP.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 4348,
+    "title": "Stolz und Vorurteil",
+    "originalTitle": "Pride & Prejudice",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 129,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/pZU7iPU5IfkJjlG1KDkrBCOKoov.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 231,
+    "title": "Syriana",
+    "originalTitle": "Syriana",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 128,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/mO3hWUTOxmLJxihvDU0YFkb0Mb5.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 37135,
+    "title": "Tarzan",
+    "originalTitle": "Tarzan",
+    "year": 1999,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 85,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kiooaH0Qaxn6gUY3zfSddKAdLiw.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 508,
+    "title": "Tatsächlich... Liebe",
+    "originalTitle": "Love Actually",
+    "year": 2003,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 135,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/otWR0kEEMfnBz9C0eXtG7C3R8sv.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 27579,
+    "title": "The American",
+    "originalTitle": "The American",
+    "year": 2010,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/47L99RvWAi9W6VU60PYNsjQcUGz.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 74643,
+    "title": "The Artist",
+    "originalTitle": "The Artist",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3fuaQZxHLkIH3avuHCDvRdcRblf.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 115,
+    "title": "The Big Lebowski",
+    "originalTitle": "The Big Lebowski",
+    "year": 1998,
+    "genres": [
+      "Komödie",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/A5FjOdZ8V8d1eAlBggslIz4qCkn.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 13074,
+    "title": "The Champ",
+    "originalTitle": "Resurrecting the Champ",
+    "year": 2007,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/rsy1RGJosNhidW3Q3h79MFgN1HP.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 155,
+    "title": "The Dark Knight",
+    "originalTitle": "The Dark Knight",
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 152,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/z1DfRQf2CgnROyhVZ6ch8FbWt71.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 49026,
+    "title": "The Dark Knight Rises",
+    "originalTitle": "The Dark Knight Rises",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Krimi",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 165,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9NyCuhyvFKTqGRLcr4r8fWXnu9v.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 1381,
+    "title": "The Fountain",
+    "originalTitle": "The Fountain",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Science Fiction",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 98,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4XTf8GuCVLWolubANaKkpk62YPq.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 182,
+    "title": "The Good German - In den Ruinen von Berlin",
+    "originalTitle": "The Good German",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9uuY4XL6oAp34opyaUnSlxTVTns.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 50014,
+    "title": "The Help",
+    "originalTitle": "The Help",
+    "year": 2011,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 141,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/who7J0KlUWNseZfVFDBSxN234tx.jpg",
+    "fsk": 0,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 290595,
+    "title": "The Huntsman & the Ice Queen",
+    "originalTitle": "The Huntsman: Winter's War",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 114,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/yKF39qr2QhN5amwrBuuRG72bCME.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 9654,
+    "title": "The Italian Job",
+    "originalTitle": "The Italian Job",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 111,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/Ybwpg6HJxrbscjin7wV9MMvM10.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 45269,
+    "title": "The King’s Speech - Die Rede des Königs",
+    "originalTitle": "The King's Speech",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hNlEna4AoDq3pUrklQHrSTXVZrw.jpg",
+    "fsk": 0,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 137106,
+    "title": "The Lego Movie",
+    "originalTitle": "The Lego Movie",
+    "year": 2014,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Komödie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ijBx4ZMkuXor2ktLCZEdTNIjPo4.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 11400,
+    "title": "The New World",
+    "originalTitle": "The New World",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Historie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 135,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vUtwhUfysgHgH1T9dVPazRdBjFg.jpg",
+    "fsk": 12,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 8967,
+    "title": "The Tree of Life",
+    "originalTitle": "The Tree of Life",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/aJQg52POeupfLwHXvaguUqskfCr.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 117,
+    "title": "The Untouchables - Die Unbestechlichen",
+    "originalTitle": "The Untouchables",
+    "year": 1987,
+    "genres": [
+      "Krimi",
+      "Historie",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 119,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tNusbeamCBBAbI9720FDzUrCtt2.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Krimi"
+  },
+  {
+    "id": 284053,
+    "title": "Thor: Tag der Entscheidung",
+    "originalTitle": "Thor: Ragnarok",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 131,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8etFULS6CRN39vvXykQH1mUD1yB.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 146,
+    "title": "Tiger & Dragon",
+    "originalTitle": "卧虎藏龍",
+    "year": 2000,
+    "genres": [
+      "Liebesfilm",
+      "Drama",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/swVLZljd97OYwqswe89MLmDjuoH.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 2309,
+    "title": "Tintenherz",
+    "originalTitle": "Inkheart",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4sDaLQ7UJgZz4vIwCwikYmvucX6.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 597,
+    "title": "Titanic",
+    "originalTitle": "Titanic",
+    "year": 1997,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 194,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/MlnPG3oxhfmuiDwcoeElQWui9m.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 5176,
+    "title": "Todeszug nach Yuma",
+    "originalTitle": "3:10 to Yuma",
+    "year": 2007,
+    "genres": [
+      "Western"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/zPPF4GkbPGRsBVItiJepA608XMr.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Krimi"
+  },
+  {
+    "id": 8373,
+    "title": "Transformers - Die Rache",
+    "originalTitle": "Transformers: Revenge of the Fallen",
+    "year": 2009,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 150,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gTxxxbMc8rnL8AaOcpJzuRVTkpR.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 9767,
+    "title": "Trennung mit Hindernissen",
+    "originalTitle": "The Break-Up",
+    "year": 2006,
+    "genres": [
+      "Liebesfilm",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ytUzKFN6uwBt59JuTYQ6bEFJsW9.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 652,
+    "title": "Troja",
+    "originalTitle": "Troy",
+    "year": 2004,
+    "genres": [
+      "Action",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 163,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3Mt64xsMF88cRz08ysJLLV2Qhws.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 94562,
+    "title": "Türkisch für Anfänger",
+    "originalTitle": "Türkisch für Anfänger",
+    "year": 2012,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/588y9E7gQdqvTUtLIFZ9oK5GudT.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 8966,
+    "title": "Twilight – Biss zum Morgengrauen",
+    "originalTitle": "Twilight",
+    "year": 2008,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lh5yhaG4kXj7KHEywD5lcAruHN2.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 41210,
+    "title": "Umständlich Verliebt",
+    "originalTitle": "The Switch",
+    "year": 2010,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jHFnfBBPmOzMdU7tPlMTsNunPkW.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 2289,
+    "title": "Unterwegs nach Cold Mountain",
+    "originalTitle": "Cold Mountain",
+    "year": 2003,
+    "genres": [
+      "Kriegsfilm",
+      "Historie",
+      "Abenteuer",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 154,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iHWebvSnlB9kxoBmsml2wz4qHCe.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 752,
+    "title": "V wie Vendetta",
+    "originalTitle": "V for Vendetta",
+    "year": 2006,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 132,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hP6eVuYzqwk14YkIJay9rfHYaGt.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 32856,
+    "title": "Valentinstag",
+    "originalTitle": "Valentine's Day",
+    "year": 2010,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 125,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5pWWKe9jK7DQAaY9v8ibzLVfoqA.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 23706,
+    "title": "Verrückt nach Steve",
+    "originalTitle": "All About Steve",
+    "year": 2009,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 99,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/n5k6XmtkGCtIWaLu5GSDkM3N088.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 712,
+    "title": "Vier Hochzeiten und ein Todesfall",
+    "originalTitle": "Four Weddings and a Funeral",
+    "year": 1994,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/br9NQvbBpj5JL1f6oJpx1j9L4q4.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 69,
+    "title": "Walk the Line",
+    "originalTitle": "Walk the Line",
+    "year": 2005,
+    "genres": [
+      "Drama",
+      "Musik",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 136,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kxwuT8F72CfPDDp0UVNVS83URrf.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 9804,
+    "title": "Waterworld",
+    "originalTitle": "Waterworld",
+    "year": 1995,
+    "genres": [
+      "Abenteuer",
+      "Action",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 135,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3aOrelEauDkcqJuiD7VaBGMQ3e2.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Distopia"
+  },
+  {
+    "id": 866,
+    "title": "Wenn Träume fliegen lernen",
+    "originalTitle": "Finding Neverland",
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3ErdhYRrDl7uQ9xFOvP97LzHZ3D.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 244786,
+    "title": "Whiplash",
+    "originalTitle": "Whiplash",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Musik",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 107,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7fn624j5lj3xTme2SgiLCeuedmO.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 9919,
+    "title": "Wie werde ich ihn los - in 10 Tagen?",
+    "originalTitle": "How to Lose a Guy in 10 Days",
+    "year": 2003,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tbItaTxxZ0nLLWZQ6bASc4pYY43.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 8265,
+    "title": "Willkommen bei den Sch'tis",
+    "originalTitle": "Bienvenue chez les Ch'tis",
+    "year": 2008,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 106,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9NN8fZ3Tka96wPgiAmaiZx9TOGI.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 7978,
+    "title": "Wolfman",
+    "originalTitle": "The Wolfman",
+    "year": 2010,
+    "genres": [
+      "Horror"
+    ],
+    "director": "",
+    "runtime": 119,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8XvCedcGgEHS23wHvF41I0Y4I9J.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 22794,
+    "title": "Wolkig mit Aussicht auf Fleischbällchen",
+    "originalTitle": "Cloudy with a Chance of Meatballs",
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Komödie",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/spgRKedpT0vcBtc7kB7ZXA4dDrF.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 72190,
+    "title": "World War Z",
+    "originalTitle": "World War Z",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Horror",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/8FSoyuxvUT2HiomWjWA3qIBjQ6Q.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Thriller"
+  },
+  {
+    "id": 41515,
+    "title": "Yogi Bär",
+    "originalTitle": "Yogi Bear",
+    "year": 2010,
+    "genres": [
+      "Komödie",
+      "Familie",
+      "Animation",
+      "Abenteuer"
+    ],
+    "director": "",
+    "runtime": 80,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/jK1HjbqwR66Z9z0pPQNOjMHwNCE.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 8056,
+    "title": "Zug des Lebens",
+    "originalTitle": "Train de vie",
+    "year": 1998,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 103,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/TxVE7q1VjcYNa5JQ8BYlUpUfD2.jpg",
+    "fsk": 6,
+    "source": "tmdb+wikipedia",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 105,
+    "title": "Zurück in die Zukunft",
+    "originalTitle": "Back to the Future",
+    "year": 1985,
+    "genres": [
+      "Abenteuer",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 116,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/i9cmMivQ8cgTYUjfrzznsFJ0GYg.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 165,
+    "title": "Zurück in die Zukunft II",
+    "originalTitle": "Back to the Future Part II",
+    "year": 1989,
+    "genres": [
+      "Abenteuer",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 108,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9m396LRrW2PwIKAogU19pnGpJCI.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 196,
+    "title": "Zurück in die Zukunft III",
+    "originalTitle": "Back to the Future Part III",
+    "year": 1990,
+    "genres": [
+      "Abenteuer",
+      "Komödie",
+      "Science Fiction"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9VCSpNGyHBwwZRFF8zwgzcoA7tC.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Sci-Fi"
+  },
+  {
+    "id": 271714,
+    "title": "Love & Mercy",
+    "year": 2015,
+    "fsk": 6,
+    "genres": [
+      "Drama",
+      "Musik",
+      "Historie"
+    ],
+    "director": "",
+    "runtime": 121,
+    "posterUrl": "https://media.themoviedb.org/t/p/w600_and_h900_face/4jn0hDsl6lsv4qEc7aiLlgbaIjo.jpg",
+    "source": "tmdb",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 107,
+    "title": "Snatch - Schweine und Diamanten",
+    "originalTitle": "Snatch",
+    "year": 2000,
+    "genres": [
+      "Krimi",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 104,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xHoPeUUI0lveDOyCEjKhxv2BSGo.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 98566,
+    "title": "Teenage Mutant Ninja Turtles",
+    "originalTitle": "Teenage Mutant Ninja Turtles",
+    "year": 2014,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Abenteuer",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/b0Do93IEW8UeIqCbHHztT24bAep.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Hero"
+  },
+  {
+    "id": 914,
+    "title": "Der große Diktator",
+    "originalTitle": "The Great Dictator",
+    "year": 1940,
+    "genres": [
+      "Komödie",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 124,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/v4V885dMlbOmqzxu6Wv8fhYXVOf.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 9595,
+    "title": "Hot Shots! - Die Mutter aller Filme",
+    "originalTitle": "Hot Shots!",
+    "year": 1991,
+    "genres": [
+      "Action",
+      "Komödie",
+      "Kriegsfilm"
+    ],
+    "director": "",
+    "runtime": 84,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iRiwP5WAwJdQx1qps8iNxBEa5ze.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 21062,
+    "title": "Achtung, Fertig, Charlie!",
+    "originalTitle": "Achtung, Fertig, Charlie!",
+    "year": 2003,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 92,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/s3PWCVCQHX7nD9cONb95b9LNpVU.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": null,
+    "title": "Astrid (2014)",
+    "year": 2014,
+    "fsk": 6,
+    "genres": [
+      "Dokumentarfilm"
+    ],
+    "director": "",
+    "runtime": null,
+    "posterUrl": null,
+    "source": "manual",
+    "shelfCategory": "Biographie"
+  },
+  {
+    "id": 1262,
+    "title": "Schräger als Fiktion",
+    "originalTitle": "Stranger Than Fiction",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3NsiEB2PMyV2jDdxF05rxan0Tfc.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 63849,
+    "title": "Almanya - Willkommen in Deutschland",
+    "originalTitle": "Almanya - Willkommen in Deutschland",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uuEWm1r3cfxrnX4NxAXuJhtOmp4.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 1697,
+    "title": "Wer früher stirbt ist länger tot",
+    "originalTitle": "Wer früher stirbt ist länger tot",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/4y0DMk2QEbPJZcNnvBE34DlJoiN.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 22947,
+    "title": "Up in the Air",
+    "originalTitle": "Up in the Air",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 109,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/xYhwp5ooFQZmShxvYb6clfQoMmN.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 243,
+    "title": "High Fidelity",
+    "originalTitle": "High Fidelity",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 113,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/e2LZGB62GMhv3Fo8tDZjY87I81a.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 130739,
+    "title": "Oh Boy",
+    "originalTitle": "Oh Boy",
+    "year": 2012,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 86,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/dIMwFJi6vwUeVIymYy1FkhBNg5R.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1088,
+    "title": "Whale Rider",
+    "originalTitle": "Whale Rider",
+    "year": 2003,
+    "genres": [
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 105,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nPk85pIzVetClUwi1QMKhrYmLud.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 693,
+    "title": "Meine Frau, ihre Schwiegereltern und ich",
+    "originalTitle": "Meet the Fockers",
+    "year": 2004,
+    "genres": [
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 115,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eo2NyYbeDt1Cbmf31XoBQZkdgAt.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 86829,
+    "title": "Inside Llewyn Davis",
+    "originalTitle": "Inside Llewyn Davis",
+    "year": 2013,
+    "genres": [
+      "Drama",
+      "Musik"
+    ],
+    "director": "",
+    "runtime": 104,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hAcSkjJl6t0dJDoGoBIANjR8WyS.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 1555,
+    "title": "L'Auberge Espagnole - Barcelona für ein Jahr",
+    "originalTitle": "L'Auberge espagnole",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "Komödie",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 122,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/5oTUOcusmNVLFoeMhhkU5L4d071.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 587,
+    "title": "Big Fish - Der Zauber, der ein Leben zur Legende macht",
+    "originalTitle": "Big Fish",
+    "year": 2003,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 125,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/3A9b3aGLQ8R7ALWDeQVqPMYCu0Q.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Adventure"
+  },
+  {
+    "id": 267935,
+    "title": "BFG - Big Friendly Giant",
+    "originalTitle": "The BFG",
+    "year": 2016,
+    "genres": [
+      "Abenteuer",
+      "Familie",
+      "Fantasy"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7vIVKg75ygGcTdkdotp8uhII82d.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 5701,
+    "title": "Die rote Zora",
+    "originalTitle": "Die rote Zora",
+    "year": 2008,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 99,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/osynXqoG8YpUaMybdsY2Rw5xRzV.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 115023,
+    "title": "Die Vermessung der Welt",
+    "originalTitle": "Die Vermessung der Welt",
+    "year": 2012,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 119,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/cEzYumB3zmDN5VobhKHVV3jK60y.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 81025,
+    "title": "Lachsfischen im Jemen",
+    "originalTitle": "Salmon Fishing in the Yemen",
+    "year": 2012,
+    "genres": [
+      "Drama",
+      "Liebesfilm",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/PotGKgbja1MSML8v7Dxn6yG3q2.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 1653,
+    "title": "Die Reise des jungen Che",
+    "originalTitle": "Diarios de motocicleta",
+    "year": 2004,
+    "genres": [
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 126,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/lpVJah8b1ekWzl0gGLbRepk9WfA.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 2383,
+    "title": "Der Bär",
+    "originalTitle": "L'Ours",
+    "year": 1988,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 100,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/vmHQcUTwLk2WHhSowdPETZlZ8b5.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 271,
+    "title": "Ronja Räubertochter",
+    "originalTitle": "Ronja Rövardotter",
+    "year": 1984,
+    "genres": [
+      "Abenteuer",
+      "Drama",
+      "Fantasy",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 126,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uwaSjpucMtmrvw45HEUXIIdwMH8.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  },
+  {
+    "id": 12405,
+    "title": "Slumdog Millionär",
+    "originalTitle": "Slumdog Millionaire",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/o82qnDqvlnXwMPh22YO7rXZGVJv.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 70757,
+    "title": "Ein Tick anders",
+    "originalTitle": "Ein Tick anders",
+    "year": 2011,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": 92,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/7WbUDNVIr5q01mtvuh0XqKzHEPp.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 4951,
+    "title": "10 Dinge, die ich an Dir hasse",
+    "originalTitle": "10 Things I Hate About You",
+    "year": 1999,
+    "genres": [
+      "Komödie",
+      "Liebesfilm",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/eKGvcglPR7OBc4CZ96ohrTDzTEE.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 228967,
+    "title": "The Interview",
+    "originalTitle": "The Interview",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/tIDC4xT65l7a8qbgg8GvwD5g8c5.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 50646,
+    "title": "Crazy, Stupid, Love.",
+    "originalTitle": "Crazy, Stupid, Love.",
+    "year": 2011,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/p4RafgAPk558muOjnBMHhMArjS2.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 137,
+    "title": "Und täglich grüßt das Murmeltier",
+    "originalTitle": "Groundhog Day",
+    "year": 1993,
+    "genres": [
+      "Liebesfilm",
+      "Fantasy",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 101,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/gh9voSh4nT9qBFaV6rBDLFAvLAD.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 77338,
+    "title": "Ziemlich beste Freunde",
+    "originalTitle": "Intouchables",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 112,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/2VhCnmycro2ySRHYtaqTWrdSjBt.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 262391,
+    "title": "Monsieur Claude und seine Töchter",
+    "originalTitle": "Qu'est-ce qu'on a fait au Bon Dieu ?",
+    "year": 2014,
+    "genres": [
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 97,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/sFuHQDECRN1xLcYg46zqMxWW3f5.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 2196,
+    "title": "Sterben für Anfänger",
+    "originalTitle": "Death at a Funeral",
+    "year": 2007,
+    "genres": [
+      "Komödie",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9cHsptYwegDXT6oCwCK4AczGQmH.jpg",
+    "fsk": 6,
+    "source": "tmdb",
+    "shelfCategory": "Comedy"
+  },
+  {
+    "id": 238,
+    "title": "Der Pate",
+    "originalTitle": "The Godfather",
+    "year": 1972,
+    "genres": [
+      "Drama",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 175,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/uumEbSnYqeV1oennyVx8DPVjujF.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 240,
+    "title": "Der Pate - Teil II",
+    "originalTitle": "The Godfather Part II",
+    "year": 1974,
+    "genres": [
+      "Drama",
+      "Krimi"
+    ],
+    "director": "",
+    "runtime": 200,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/ydzBlAMJTo9jOG5i8aRpZec0jF3.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 242,
+    "title": "Der Pate - Teil III",
+    "originalTitle": "The Godfather Part III",
+    "year": 1990,
+    "genres": [
+      "Krimi",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 162,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/iVjSuqHFFOqCFM4rdhUyysYWnnj.jpg",
+    "fsk": 16,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 339964,
+    "title": "Valerian - Die Stadt der tausend Planeten",
+    "originalTitle": "Valerian and the City of a Thousand Planets",
+    "year": 2017,
+    "genres": [
+      "Abenteuer",
+      "Science Fiction",
+      "Action"
+    ],
+    "director": "",
+    "runtime": 138,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/nHcYU10WEi2FyYgLdXZgrWSQd4h.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 4442,
+    "title": "Brothers Grimm",
+    "originalTitle": "The Brothers Grimm",
+    "year": 2005,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Action",
+      "Komödie",
+      "Thriller"
+    ],
+    "director": "",
+    "runtime": 118,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/dUJlNpQfvQo31UWSl44Q1LW0GyH.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": null,
+    "title": "Merlin (1998)",
+    "year": null,
+    "fsk": 6,
+    "genres": [
+      "Sci-Fi",
+      "Fantasy",
+      "Action",
+      "Adventure",
+      "Familie"
+    ],
+    "director": "",
+    "runtime": null,
+    "posterUrl": null,
+    "source": "manual",
+    "shelfCategory": "Fantasy"
+  },
+  {
+    "id": 8367,
+    "title": "Robin Hood - König der Diebe",
+    "originalTitle": "Robin Hood: Prince of Thieves",
+    "year": 1991,
+    "genres": [
+      "Action",
+      "Abenteuer",
+      "Drama"
+    ],
+    "director": "",
+    "runtime": 143,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/d48KIeuz1eO56onjHrWx29Oilnr.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Action"
+  },
+  {
+    "id": 50619,
+    "title": "Breaking Dawn – Bis(s) zum Ende der Nacht – Teil 1",
+    "originalTitle": "The Twilight Saga: Breaking Dawn - Part 1",
+    "year": 2011,
+    "genres": [
+      "Abenteuer",
+      "Fantasy",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 117,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/dxmUB0PIz1ErsGdEZXetWhfNFrc.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Romance"
+  },
+  {
+    "id": 13972,
+    "title": "The Women - Von großen und kleinen Affären",
+    "originalTitle": "The Women",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Komödie"
+    ],
+    "director": "",
+    "runtime": 114,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/9m8xucDIoaG2RG3efYxrskluo6R.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 8346,
+    "title": "My Big Fat Greek Wedding",
+    "originalTitle": "My Big Fat Greek Wedding",
+    "year": 2002,
+    "genres": [
+      "Komödie",
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 91,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/bOAppjbfcp2u0pvOh9OcaGVjjq7.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "RomCom"
+  },
+  {
+    "id": 454,
+    "title": "William Shakespeares Romeo + Julia",
+    "originalTitle": "Romeo + Juliet",
+    "year": 1996,
+    "genres": [
+      "Drama",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 120,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/kZdJ8HRL94gsqqpqnP68RgJC5rk.jpg",
+    "fsk": 12,
+    "source": "tmdb",
+    "shelfCategory": "Drama"
+  },
+  {
+    "id": 812,
+    "title": "Aladdin",
+    "originalTitle": "Aladdin",
+    "year": 1992,
+    "genres": [
+      "Animation",
+      "Familie",
+      "Abenteuer",
+      "Fantasy",
+      "Liebesfilm"
+    ],
+    "director": "",
+    "runtime": 90,
+    "posterUrl": "https://image.tmdb.org/t/p/w92/hQYPVTGdpYAVX325fflq41Z4o2X.jpg",
+    "fsk": 0,
+    "source": "tmdb",
+    "shelfCategory": "Kinder"
+  }
+]
