@@ -19,7 +19,56 @@ let syncState = {
 let syncGroupsCache = [];
 let lastGeneratedRecoveryCode = null;
 let lastCreatedInvite = null;
+let pendingInviteCode = null;
 let syncBusy = false;
+
+function parseInviteInput(raw) {
+    let text = String(raw || '').trim();
+    if (!text) return '';
+    try {
+        if (/^[a-z]+:\/\//i.test(text) || text.includes('?')) {
+            const url = new URL(text, 'https://filmsammlung.local');
+            const qp = url.searchParams.get('invite') || url.searchParams.get('code');
+            if (qp) text = qp;
+        }
+    } catch (e) {
+        const m = text.match(/[?&](?:invite|code)=([^&#\s]+)/i);
+        if (m) text = decodeURIComponent(m[1]);
+    }
+    const clean = text.replace(/[^A-Za-z0-9]/g, '');
+    if (/^[a-f0-9]{32}$/i.test(clean)) return clean.toLowerCase();
+    if (/^[A-Za-z0-9]{8}$/.test(clean)) return clean.toUpperCase();
+    return '';
+}
+
+function buildInviteLink(code) {
+    const cleanCode = parseInviteInput(code) || String(code || '').trim();
+    let base = 'https://filmsammlung.local/filmsammlung.html';
+    try {
+        if (window.location && /^https?:$/i.test(window.location.protocol)) {
+            base = `${window.location.origin}${window.location.pathname || '/filmsammlung.html'}`;
+        }
+    } catch (e) {}
+    return `${base}?invite=${encodeURIComponent(cleanCode)}`;
+}
+
+window.handleIncomingInviteCode = async function(raw) {
+    const code = parseInviteInput(raw);
+    if (!code) return;
+    pendingInviteCode = code;
+    toggleSyncSection(true);
+    if (!isSyncAuthenticated()) {
+        openAccountDialog('register');
+        showToast(`Einladung (${code}) erkannt. Bitte zuerst Konto erstellen oder anmelden.`);
+        return;
+    }
+    await openGroupsDialog();
+    const input = document.getElementById('join-invite-code');
+    if (input) input.value = code;
+    if (confirm(`Möchtest du der Gruppe mit Einladungscode „${code}“ beitreten?`)) {
+        await joinSyncGroupByCode(code);
+    }
+};
 
 function loadSyncState() {
     try {
@@ -47,6 +96,10 @@ function saveSyncState() {
     }
 }
 
+const STORAGE_KEY_PENDING_DELETES = 'filmsammlung_sync_pending_deletes_v1';
+let autoSyncListenersBound = false;
+let autoSyncTimer = null;
+
 function isSyncAuthenticated() {
     return !!(syncState.token && syncState.user && syncState.user.userId);
 }
@@ -61,6 +114,69 @@ function isSyncReadOnly() {
 
 function canWriteSyncGroup() {
     return ['head', 'co_head', 'editor'].includes(syncState.activeGroupRole);
+}
+
+function getSyncTarget() {
+    if (!isSyncAuthenticated()) return null;
+    if (syncState.activeGroupId) {
+        return {
+            kind: 'group',
+            id: syncState.activeGroupId,
+            label: syncState.activeGroupName || 'Gruppe',
+            moviesPath: `/groups/${encodeURIComponent(syncState.activeGroupId)}/movies`,
+            scopeKey: `group:${syncState.activeGroupId}`,
+            writable: canWriteSyncGroup()
+        };
+    }
+    return {
+        kind: 'personal',
+        id: syncState.user.userId,
+        label: 'Persönliche Cloud',
+        moviesPath: '/me/movies',
+        scopeKey: `me:${syncState.user.userId}`,
+        writable: true
+    };
+}
+
+function loadPendingDeletesMap() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_DELETES) || '{}');
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function savePendingDeletesMap(map) {
+    try {
+        localStorage.setItem(STORAGE_KEY_PENDING_DELETES, JSON.stringify(map || {}));
+    } catch (e) {}
+}
+
+function getPendingDeletesForScope(scopeKey) {
+    if (!scopeKey) return [];
+    const map = loadPendingDeletesMap();
+    return Array.isArray(map[scopeKey]) ? map[scopeKey] : [];
+}
+
+function addPendingDeletesForScope(scopeKey, keys) {
+    if (!scopeKey || !Array.isArray(keys) || !keys.length) return;
+    const map = loadPendingDeletesMap();
+    const set = new Set(Array.isArray(map[scopeKey]) ? map[scopeKey] : []);
+    keys.filter(Boolean).forEach(k => set.add(k));
+    map[scopeKey] = Array.from(set);
+    savePendingDeletesMap(map);
+}
+
+function removePendingDeletesForScope(scopeKey, keys) {
+    if (!scopeKey || !Array.isArray(keys) || !keys.length) return;
+    const map = loadPendingDeletesMap();
+    if (!Array.isArray(map[scopeKey])) return;
+    const rm = new Set(keys);
+    const next = map[scopeKey].filter(k => !rm.has(k));
+    if (next.length) map[scopeKey] = next;
+    else delete map[scopeKey];
+    savePendingDeletesMap(map);
 }
 
 function guardWriteAction() {
@@ -150,15 +266,35 @@ function toggleSyncSection(force) {
 
 async function initSync() {
     loadSyncState();
+    startAutoSyncListeners();
     try {
         if (localStorage.getItem('filmsammlung_sync_expanded') === '1') {
             toggleSyncSection(true);
         }
     } catch (e) {}
+    try {
+        const params = new URLSearchParams(window.location.search || '');
+        const urlInvite = parseInviteInput(params.get('invite') || params.get('code') || '');
+        if (urlInvite) {
+            pendingInviteCode = urlInvite;
+            params.delete('invite');
+            params.delete('code');
+            const qs = params.toString();
+            const cleanUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash || ''}`;
+            try { window.history.replaceState({}, '', cleanUrl); } catch (e) {}
+        }
+    } catch (e) {}
     renderSyncBar();
     applyRolePermissionsUI();
 
-    if (!isSyncAuthenticated()) return;
+    if (!isSyncAuthenticated()) {
+        if (pendingInviteCode) {
+            toggleSyncSection(true);
+            openAccountDialog('register');
+            showToast(`Einladung (${pendingInviteCode}) erkannt. Bitte zuerst Konto erstellen oder anmelden.`);
+        }
+        return;
+    }
 
     try {
         const me = await syncApi('/auth/me');
@@ -174,9 +310,8 @@ async function initSync() {
                 syncState.activeGroupName = active.name;
                 syncState.activeGroupRole = active.role;
                 saveSyncState();
-                await syncPullFromGroup(active.id, { silent: true });
             } else {
-                // Mitgliedschaft entzogen oder Gruppe geloescht
+                // Mitgliedschaft entzogen oder Gruppe geloescht -> Wechsel zur persoenlichen Cloud
                 syncState.activeGroupId = null;
                 syncState.activeGroupName = null;
                 syncState.activeGroupRole = null;
@@ -184,12 +319,43 @@ async function initSync() {
                 showToast('Hinweis: Du bist nicht mehr Mitglied der zuvor aktiven Gruppe.');
             }
         }
+        await syncCloudNow({ silent: true });
     } catch (e) {
         console.warn('Cloud-Sync beim Start offline/nicht möglich:', e.message);
     } finally {
         renderSyncBar();
         applyRolePermissionsUI();
+        if (pendingInviteCode) {
+            window.handleIncomingInviteCode(pendingInviteCode);
+        }
     }
+}
+
+function startAutoSyncListeners() {
+    if (autoSyncListenersBound) return;
+    autoSyncListenersBound = true;
+
+    window.addEventListener('online', () => {
+        if (isSyncAuthenticated()) {
+            syncCloudNow({ silent: true });
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isSyncAuthenticated() && navigator.onLine !== false) {
+            const elapsed = Date.now() - (syncState.lastSyncedAt || 0);
+            if (elapsed > 20000) {
+                syncCloudNow({ silent: true });
+            }
+        }
+    });
+
+    if (autoSyncTimer) clearInterval(autoSyncTimer);
+    autoSyncTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && isSyncAuthenticated() && navigator.onLine !== false && !syncBusy) {
+            syncCloudNow({ silent: true });
+        }
+    }, 120000);
 }
 
 function renderSyncBar() {
@@ -203,8 +369,9 @@ function renderSyncBar() {
         if (summary) summary.textContent = '· Nur lokal';
         bar.innerHTML = `
             <span class="sync-pill local">💾 Nur lokal</span>
-            <span class="sync-status-text">Nicht angemeldet · Filme werden nur auf diesem Gerät gespeichert</span>`;
+            <span class="sync-status-text">Nicht angemeldet · Melde dich an für automatische Synchronisation zwischen allen Geräten (ohne Gruppe nötig)</span>`;
         actions.innerHTML = `
+            <button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success">🔄 Mit Cloud synchronisieren</button>
             <button type="button" onclick="openAccountDialog('register')" class="btn btn-small btn-primary">👤 Konto erstellen</button>
             <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">🔓 Anmelden</button>`;
         if (roBanner) roBanner.style.display = 'none';
@@ -214,18 +381,18 @@ function renderSyncBar() {
     if (summary) {
         summary.textContent = syncState.activeGroupId
             ? `· ${syncState.user.displayName} (${syncState.activeGroupName || 'Gruppe'})`
-            : `· ${syncState.user.displayName} (Lokal)`;
+            : `· ${syncState.user.displayName} (Cloud)`;
     }
 
     const userLabel = escapeHtml(syncState.user.displayName);
     const unameLabel = syncState.user.username ? ` <span class="sync-meta">(@${escapeHtml(syncState.user.username)})</span>` : '';
+    const syncTime = syncState.lastSyncedAt
+        ? ` · Auto-Sync ${new Date(syncState.lastSyncedAt).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}`
+        : '';
 
-    let groupHtml = '<span class="sync-pill local">💾 Lokaler Modus</span>';
+    let groupHtml = `<span class="sync-pill cloud">☁️ Persönliche Cloud</span><span class="sync-meta">${escapeHtml(syncTime)}</span>`;
     if (syncState.activeGroupId) {
         const roleBadge = ROLE_LABELS[syncState.activeGroupRole] || syncState.activeGroupRole || '';
-        const syncTime = syncState.lastSyncedAt
-            ? ` · Sync ${new Date(syncState.lastSyncedAt).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}`
-            : '';
         groupHtml = `
             <span class="sync-pill cloud">☁️ ${escapeHtml(syncState.activeGroupName || 'Gruppe')}</span>
             <span class="role-badge role-${escapeHtml(syncState.activeGroupRole || 'viewer')}">${escapeHtml(roleBadge)}</span>
@@ -236,9 +403,7 @@ function renderSyncBar() {
         <div class="sync-user-line">👤 <b>${userLabel}</b>${unameLabel}</div>
         <div class="sync-group-line">${groupHtml}</div>`;
 
-    const syncBtn = syncState.activeGroupId
-        ? `<button type="button" onclick="manualSyncNow()" class="btn btn-small btn-outline" ${syncBusy ? 'disabled' : ''}>🔄 Sync</button>`
-        : '';
+    const syncBtn = `<button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success" ${syncBusy ? 'disabled' : ''}>${syncBusy ? '⏳ Synchronisiere…' : '🔄 Mit Cloud synchronisieren'}</button>`;
 
     actions.innerHTML = `
         ${syncBtn}
@@ -314,6 +479,15 @@ function renderAccountDialogBody() {
                 </div>
             </div>` : '';
 
+        const pendingInvHtml = pendingInviteCode ? `
+            <div class="recovery-box">
+                <div><b>🎟️ Offene Gruppeneinladung: <code>${escapeHtml(pendingInviteCode)}</code></b></div>
+                <p class="hint" style="margin-top:2px;">Sichere zuerst deinen Recovery-Code oben und tritt dann der Gruppe bei.</p>
+                <div class="dialog-actions" style="justify-content:flex-start; margin-top:6px;">
+                    <button type="button" onclick="joinPendingInviteFromAccountDialog()" class="btn btn-small btn-primary">👥 Jetzt Gruppe beitreten</button>
+                </div>
+            </div>` : '';
+
         container.innerHTML = `
             <div class="account-summary-box">
                 <div><b>Anzeigename:</b> ${escapeHtml(syncState.user.displayName)}</div>
@@ -321,6 +495,7 @@ function renderAccountDialogBody() {
                 <div class="hint">Konto-ID: <code>${escapeHtml(syncState.user.userId)}</code></div>
             </div>
             ${recHtml}
+            ${pendingInvHtml}
             <form onsubmit="event.preventDefault(); submitUpdateCredentials();" class="sync-form-stack">
                 <fieldset>
                     <legend>Kontodaten &amp; Passwort bearbeiten</legend>
@@ -487,11 +662,34 @@ async function submitRegisterAccount() {
         saveSyncState();
         renderSyncBar();
         renderAccountDialogBody();
-        showToast(`Konto erstellt! Bitte Recovery-Code sichern.${credNotice}`);
+        showToast(pendingInviteCode
+            ? `Konto erstellt! Bitte Recovery-Code sichern und danach der Gruppe (${pendingInviteCode}) beitreten.${credNotice}`
+            : `Konto erstellt! Bitte Recovery-Code sichern.${credNotice}`);
+        if (!pendingInviteCode && movies.length > 0) {
+            await syncCloudNow({ silent: true });
+        }
     } catch (e) {
         showToast(e.message);
     } finally {
         if (btn) btn.disabled = false;
+    }
+}
+
+async function joinPendingInviteFromAccountDialog() {
+    if (!pendingInviteCode || !isSyncAuthenticated()) return;
+    const code = pendingInviteCode;
+    document.getElementById('account-dialog')?.close();
+    await openGroupsDialog();
+    await joinSyncGroupByCode(code);
+}
+
+async function handlePendingInviteAfterAuth() {
+    if (!pendingInviteCode || !isSyncAuthenticated()) return;
+    const code = pendingInviteCode;
+    if (confirm(`Möchtest du jetzt der Gruppe mit Einladungscode „${code}“ beitreten?`)) {
+        document.getElementById('account-dialog')?.close();
+        await openGroupsDialog();
+        await joinSyncGroupByCode(code);
     }
 }
 
@@ -510,6 +708,11 @@ async function finishAuthenticatedLogin(res, toastText) {
     applyRolePermissionsUI();
     renderAccountDialogBody();
     showToast(toastText);
+    if (pendingInviteCode) {
+        await handlePendingInviteAfterAuth();
+    } else {
+        await syncCloudNow({ silent: false });
+    }
 }
 
 async function submitPasswordLogin() {
@@ -767,7 +970,7 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
         : '<p class="hint">Du bist noch in keiner Gruppe. Erstelle eine neue Gruppe (du wirst Group Head) oder tritt mit einem Code bei.</p>';
 
     const localBtn = syncState.activeGroupId
-        ? `<button type="button" onclick="switchToLocalMode()" class="btn btn-small btn-outline" style="margin-top:8px;">💾 Zurück in lokalen Modus (Sync pausieren)</button>`
+        ? `<button type="button" onclick="switchToLocalMode()" class="btn btn-small btn-outline" style="margin-top:8px;">☁️ Zurück zur persönlichen Cloud (ohne Gruppe)</button>`
         : '';
 
     let activeManageHtml = '';
@@ -799,12 +1002,21 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
 
         let adminSection = '';
         if (isAdmin) {
+            const inviteLink = lastCreatedInvite && lastCreatedInvite.groupId === activeGroup.id
+                ? buildInviteLink(lastCreatedInvite.inviteCode)
+                : '';
             const inviteBox = lastCreatedInvite && lastCreatedInvite.groupId === activeGroup.id ? `
                 <div class="recovery-box">
-                    <div><b>Einladungscode erstellt (${escapeHtml(ROLE_LABELS[lastCreatedInvite.defaultRole] || lastCreatedInvite.defaultRole)}):</b></div>
+                    <div><b>Einladung erstellt (${escapeHtml(ROLE_LABELS[lastCreatedInvite.defaultRole] || lastCreatedInvite.defaultRole)}):</b></div>
+                    <div class="hint" style="margin-top:2px;">8-stelliger Code:</div>
                     <div class="code-copy-row">
                         <code>${escapeHtml(lastCreatedInvite.inviteCode)}</code>
-                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastCreatedInvite.inviteCode)}', 'Einladungscode kopiert')" class="btn btn-small btn-primary">📋 Kopieren</button>
+                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastCreatedInvite.inviteCode)}', '8-stelliger Code kopiert')" class="btn btn-small btn-primary">📋 Code</button>
+                    </div>
+                    <div class="hint" style="margin-top:4px;">Einladungs-Link:</div>
+                    <div class="code-copy-row">
+                        <code>${escapeHtml(inviteLink)}</code>
+                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(inviteLink)}', 'Einladungs-Link kopiert')" class="btn btn-small btn-outline">🔗 Link</button>
                     </div>
                 </div>` : '';
 
@@ -870,16 +1082,11 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
             ? `<button type="button" onclick="leaveGroupSelf('${escapeHtml(activeGroup.id)}', '${escapeHtml(activeGroup.name)}')" class="btn btn-small btn-danger" style="margin-top:8px;">🚪 Gruppe verlassen</button>`
             : '';
 
-        const uploadLocalBtn = canWriteSyncGroup() && movies.length > 0
-            ? `<button type="button" onclick="uploadCurrentCollectionToActiveGroup()" class="btn btn-small btn-outline">⬆️ Alle ${movies.length} angezeigten Filme in Gruppe speichern</button>`
-            : '';
-
         activeManageHtml = `
             <fieldset>
                 <legend>Aktive Gruppe: ${escapeHtml(activeGroup.name)}</legend>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                    <button type="button" onclick="manualSyncNow()" class="btn btn-small btn-outline">🔄 Mit Server abgleichen</button>
-                    ${uploadLocalBtn}
+                    <button type="button" onclick="syncCloudNow()" class="btn btn-small btn-success">🔄 Mit Cloud synchronisieren</button>
                 </div>
                 <b style="font-size:0.9rem;">Mitglieder (${members.length}):</b>
                 <div class="members-list">${memberRows}</div>
@@ -912,9 +1119,9 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
             </fieldset>
 
             <fieldset>
-                <legend>🎟️ Gruppe per Code beitreten</legend>
+                <legend>🎟️ Gruppe per Code oder Link beitreten</legend>
                 <form onsubmit="event.preventDefault(); joinSyncGroupByCode();" class="sync-form-stack">
-                    <input type="text" id="join-invite-code" placeholder="32-stelligen Einladungscode einfügen" required>
+                    <input type="text" id="join-invite-code" value="${escapeHtml(pendingInviteCode || '')}" placeholder="8-stelligen Code oder Einladungs-Link einfügen" required>
                     <button type="submit" class="btn btn-small btn-outline">✅ Beitreten</button>
                 </form>
             </fieldset>
@@ -954,11 +1161,18 @@ async function createNewSyncGroup() {
     }
 }
 
-async function joinSyncGroupByCode() {
-    const inviteCode = (document.getElementById('join-invite-code')?.value || '').trim().toLowerCase();
-    if (!inviteCode) return;
+async function joinSyncGroupByCode(rawOverride) {
+    const raw = typeof rawOverride === 'string'
+        ? rawOverride
+        : (document.getElementById('join-invite-code')?.value || '');
+    const inviteCode = parseInviteInput(raw);
+    if (!inviteCode) {
+        showToast('Bitte gültigen 8-stelligen Code oder Einladungs-Link einfügen.');
+        return;
+    }
     try {
         const joined = await syncApi('/groups/join', { method: 'POST', body: { inviteCode } });
+        pendingInviteCode = null;
         await selectSyncGroup(joined.groupId);
         showToast(joined.alreadyMember ? 'Du bist bereits in dieser Gruppe.' : `Gruppe beigetreten (${ROLE_LABELS[joined.role] || joined.role})!`);
         await refreshGroupsDialog();
@@ -1010,7 +1224,8 @@ function switchToLocalMode() {
     renderSyncBar();
     applyRolePermissionsUI();
     refreshGroupsDialog();
-    showToast('Lokaler Modus aktiv. Cloud-Gruppe wird nicht weiter verändert.');
+    showToast('Persönliche Cloud aktiv (Synchronisation ohne Gruppe).');
+    syncCloudNow({ silent: true });
 }
 
 async function createGroupInvite(groupId) {
@@ -1114,27 +1329,274 @@ async function leaveGroupSelf(groupId, name) {
 }
 
 // ===================================================================
-// Film-Synchronisation (Pull / Batch-Upsert / Delete)
+// Film-Synchronisation (Bidirektionaler Abgleich: Persönlich & Gruppen)
 // ===================================================================
 
-async function syncPullFromGroup(groupId = syncState.activeGroupId, opts = {}) {
-    if (!groupId || !isSyncAuthenticated()) return;
+function isMovieFieldEmpty(field, val) {
+    if (val === undefined || val === null) return true;
+    if (field === 'fsk') return val === '' || val === 'unknown';
+    if (typeof val === 'string') return val.trim() === '';
+    if (Array.isArray(val)) return val.length === 0;
+    return false;
+}
+
+function cloneSyncValue(v) {
+    if (v === undefined) return undefined;
+    try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; }
+}
+
+function mergeMovieRecords(localM, cloudM) {
+    const merged = {};
+    const skip = new Set([
+        '_syncKey', '_updatedAt', '_localUpdatedAt',
+        'dtddTriggers', 'dtddMediaId', 'dtddUrl', 'dtddSearchUrl', 'dtddStatus', 'dtddFetchedAt', 'triggersChecked'
+    ]);
+    const allKeys = new Set([...Object.keys(localM || {}), ...Object.keys(cloudM || {})]);
+    const localTs = Number(localM?._localUpdatedAt || 0);
+    const cloudTs = Number(cloudM?._updatedAt || 0);
+
+    let localChanged = false;
+    let cloudChanged = false;
+
+    for (const k of allKeys) {
+        if (skip.has(k)) continue;
+        const a = localM ? localM[k] : undefined;
+        const b = cloudM ? cloudM[k] : undefined;
+        const missA = isMovieFieldEmpty(k, a);
+        const missB = isMovieFieldEmpty(k, b);
+
+        if (missA && !missB) {
+            merged[k] = cloneSyncValue(b);
+            localChanged = true;
+        } else if (!missA && missB) {
+            merged[k] = cloneSyncValue(a);
+            cloudChanged = true;
+        } else if (!missA && !missB) {
+            if (JSON.stringify(a) === JSON.stringify(b)) {
+                merged[k] = cloneSyncValue(a);
+            } else if (localTs > 0 && localTs >= cloudTs) {
+                merged[k] = cloneSyncValue(a);
+                cloudChanged = true;
+            } else {
+                merged[k] = cloneSyncValue(b);
+                localChanged = true;
+            }
+        } else if (a !== undefined) {
+            merged[k] = cloneSyncValue(a);
+        } else if (b !== undefined) {
+            merged[k] = cloneSyncValue(b);
+        }
+    }
+
+    const aTr = Array.isArray(localM?.dtddTriggers) ? localM.dtddTriggers : [];
+    const bTr = Array.isArray(cloudM?.dtddTriggers) ? cloudM.dtddTriggers : [];
+    const aFetch = Number(localM?.dtddFetchedAt || 0);
+    const bFetch = Number(cloudM?.dtddFetchedAt || 0);
+    const aChecked = !!localM?.triggersChecked;
+    const bChecked = !!cloudM?.triggersChecked;
+
+    const dtddFields = ['dtddTriggers', 'dtddMediaId', 'dtddUrl', 'dtddSearchUrl', 'dtddStatus', 'dtddFetchedAt', 'triggersChecked'];
+    const aHasDtddInfo = aTr.length > 0 || !isMovieFieldEmpty('dtddUrl', localM?.dtddUrl) || aChecked;
+    const bHasDtddInfo = bTr.length > 0 || !isMovieFieldEmpty('dtddUrl', cloudM?.dtddUrl) || bChecked;
+
+    const copyDtddFrom = (src) => {
+        for (const df of dtddFields) {
+            if (src && src[df] !== undefined) merged[df] = cloneSyncValue(src[df]);
+        }
+    };
+
+    if (!aHasDtddInfo && bHasDtddInfo) {
+        copyDtddFrom(cloudM);
+        localChanged = true;
+    } else if (aHasDtddInfo && !bHasDtddInfo) {
+        copyDtddFrom(localM);
+        cloudChanged = true;
+    } else if (aTr.length === 0 && bTr.length > 0) {
+        copyDtddFrom(cloudM);
+        localChanged = true;
+    } else if (aTr.length > 0 && bTr.length === 0) {
+        copyDtddFrom(localM);
+        cloudChanged = true;
+    } else {
+        const dtddDiff = dtddFields.some(df => JSON.stringify(localM?.[df]) !== JSON.stringify(cloudM?.[df]));
+        if (!dtddDiff) {
+            copyDtddFrom(localM);
+        } else {
+            const pickLocal = aFetch !== bFetch
+                ? aFetch > bFetch
+                : (localTs > 0 && localTs >= cloudTs);
+            if (pickLocal) {
+                copyDtddFrom(localM);
+                cloudChanged = true;
+            } else {
+                copyDtddFrom(cloudM);
+                localChanged = true;
+            }
+        }
+    }
+
+    return { merged, localChanged, cloudChanged };
+}
+
+async function syncPushMoviesChunkedToPath(moviesPath, list, onProgress) {
+    if (!moviesPath || !Array.isArray(list) || list.length === 0) return;
+    const CHUNK = 100;
+    for (let i = 0; i < list.length; i += CHUNK) {
+        const slice = list.slice(i, i + CHUNK);
+        await syncApi(moviesPath, {
+            method: 'PUT',
+            body: { movies: slice },
+            timeoutMs: 30000
+        });
+        if (onProgress) onProgress(Math.min(i + slice.length, list.length), list.length);
+    }
+}
+
+async function syncPushMoviesChunked(groupId, list, onProgress) {
+    if (!groupId) return;
+    await syncPushMoviesChunkedToPath(`/groups/${encodeURIComponent(groupId)}/movies`, list, onProgress);
+}
+
+async function syncCloudNow(opts = {}) {
+    if (syncBusy) {
+        if (!opts.silent) showToast('Synchronisation läuft bereits…');
+        return;
+    }
+    if (!isSyncAuthenticated()) {
+        if (!opts.silent) {
+            toggleSyncSection(true);
+            openAccountDialog('login');
+            showToast('Bitte zuerst anmelden oder ein Konto erstellen, um automatisch mit der Cloud zu synchronisieren.');
+        }
+        return;
+    }
+
+    const target = getSyncTarget();
+    if (!target) return;
+
     syncBusy = true;
     renderSyncBar();
+
     try {
-        const res = await syncApi(`/groups/${encodeURIComponent(groupId)}/movies`);
-        syncState.activeGroupRole = res.role;
+        // 1. Ausstehende lokale Loeschungen auf Cloud anwenden (ausser Film wurde lokal wieder hinzugefuegt)
+        if (target.writable) {
+            const localKeys = new Set(movies.map(m => m._syncKey || computeMovieSyncKey(m)).filter(Boolean));
+            const pendingDels = getPendingDeletesForScope(target.scopeKey).filter(k => !localKeys.has(k));
+            if (pendingDels.length > 0) {
+                const flushed = [];
+                for (const delKey of pendingDels) {
+                    try {
+                        await syncApi(`${target.moviesPath}/${encodeURIComponent(delKey)}`, { method: 'DELETE' });
+                        flushed.push(delKey);
+                    } catch (e) {
+                        if (e.status === 404) flushed.push(delKey);
+                    }
+                }
+                if (flushed.length > 0) removePendingDeletesForScope(target.scopeKey, flushed);
+            }
+        }
+
+        // 2. Cloud-Bestand abrufen
+        const res = await syncApi(target.moviesPath);
+        if (target.kind === 'group' && res.role) {
+            syncState.activeGroupRole = res.role;
+            target.writable = canWriteSyncGroup();
+        }
+        const cloudMovies = Array.isArray(res.movies) ? res.movies : [];
+
+        const cloudMap = new Map();
+        for (const cm of cloudMovies) {
+            const k = cm._syncKey || computeMovieSyncKey(cm);
+            if (k && !cloudMap.has(k)) cloudMap.set(k, cm);
+        }
+
+        const pendingSkipDownload = new Set(getPendingDeletesForScope(target.scopeKey));
+        const localMap = new Map();
+        const mergedLocal = [];
+        const toUpload = [];
+        let uploadedNew = 0;
+        let downloadedNew = 0;
+        let enrichedLocal = 0;
+        let enrichedCloud = 0;
+
+        // 3. Lokale Filme gegen Cloud abgleichen (fehlende Filme + fehlende Detail-Infos)
+        for (const lm of movies) {
+            const key = lm._syncKey || computeMovieSyncKey(lm);
+            if (!key) {
+                mergedLocal.push(lm);
+                continue;
+            }
+            if (localMap.has(key)) continue;
+            localMap.set(key, true);
+
+            const cm = cloudMap.get(key);
+            if (!cm) {
+                const item = { ...lm, _syncKey: key };
+                mergedLocal.push(item);
+                if (target.writable) {
+                    toUpload.push(item);
+                    uploadedNew++;
+                }
+            } else {
+                const { merged, localChanged, cloudChanged } = mergeMovieRecords(lm, cm);
+                merged._syncKey = key;
+                if (cloudChanged) merged._localUpdatedAt = Math.max(Number(lm._localUpdatedAt || 0), Date.now());
+                else if (cm._updatedAt) merged._updatedAt = cm._updatedAt;
+
+                mergedLocal.push(merged);
+                if (localChanged) enrichedLocal++;
+                if (cloudChanged && target.writable) {
+                    toUpload.push(merged);
+                    enrichedCloud++;
+                }
+            }
+        }
+
+        // 4. Fehlende Filme aus der Cloud herunterladen
+        for (const cm of cloudMovies) {
+            const key = cm._syncKey || computeMovieSyncKey(cm);
+            if (!key || localMap.has(key) || pendingSkipDownload.has(key)) continue;
+            const downloaded = cloneSyncValue(cm);
+            downloaded._syncKey = key;
+            mergedLocal.push(downloaded);
+            downloadedNew++;
+        }
+
+        // 5. Alles Fehlende/Ergänzte in die Cloud hochladen
+        if (target.writable && toUpload.length > 0) {
+            await syncPushMoviesChunkedToPath(target.moviesPath, toUpload, (done, total) => {
+                if (!opts.silent) showToast(`Lade fehlende Daten hoch: ${done}/${total}…`);
+            });
+            const pushedAt = Date.now();
+            for (const item of toUpload) {
+                item._updatedAt = pushedAt;
+                delete item._localUpdatedAt;
+            }
+        }
+
+        // 6. Lokale Liste & UI aktualisieren
+        if (downloadedNew > 0 || enrichedLocal > 0 || uploadedNew > 0 || enrichedCloud > 0) {
+            movies = mergedLocal;
+            saveMovies(movies);
+            if (downloadedNew > 0 || enrichedLocal > 0) {
+                applyFilters();
+                ensureCollectionsLoaded();
+                translateUntranslatedStoredTriggers();
+            }
+        }
+
         syncState.lastSyncedAt = Date.now();
         saveSyncState();
 
-        movies = Array.isArray(res.movies) ? res.movies : [];
-        saveMovies(movies);
-        applyFilters();
-        ensureCollectionsLoaded();
-        translateUntranslatedStoredTriggers();
-
         if (!opts.silent) {
-            showToast(`Synchronisiert: ${movies.length} Filme geladen.`);
+            const parts = [];
+            if (uploadedNew > 0) parts.push(`${uploadedNew} hochgeladen`);
+            if (downloadedNew > 0) parts.push(`${downloadedNew} geladen`);
+            const mergedCount = Math.max(enrichedLocal, enrichedCloud);
+            if (mergedCount > 0) parts.push(`${mergedCount} ergänzt`);
+            showToast(parts.length
+                ? `Synchronisiert: ${parts.join(', ')}.`
+                : 'Alles synchron – keine fehlenden Daten auf Gerät oder Cloud.');
         }
     } catch (e) {
         if (!opts.silent) showToast(e.message);
@@ -1145,97 +1607,103 @@ async function syncPullFromGroup(groupId = syncState.activeGroupId, opts = {}) {
     }
 }
 
-async function manualSyncNow() {
-    if (!isSyncActive()) return;
-    await syncPullFromGroup(syncState.activeGroupId, { silent: false });
+async function syncPullFromGroup(groupId = syncState.activeGroupId, opts = {}) {
+    if (!groupId || !isSyncAuthenticated()) return;
+    await syncCloudNow(opts);
 }
 
-async function syncPushMoviesChunked(groupId, list, onProgress) {
-    if (!groupId || !Array.isArray(list) || list.length === 0) return;
-    const CHUNK = 100;
-    for (let i = 0; i < list.length; i += CHUNK) {
-        const slice = list.slice(i, i + CHUNK);
-        await syncApi(`/groups/${encodeURIComponent(groupId)}/movies`, {
-            method: 'PUT',
-            body: { movies: slice },
-            timeoutMs: 30000
-        });
-        if (onProgress) onProgress(Math.min(i + slice.length, list.length), list.length);
-    }
+async function manualSyncNow() {
+    await syncCloudNow({ silent: false });
 }
 
 async function uploadCurrentCollectionToActiveGroup() {
-    if (!isSyncActive() || !canWriteSyncGroup() || movies.length === 0) return;
-    try {
-        syncBusy = true;
-        renderSyncBar();
-        await syncPushMoviesChunked(syncState.activeGroupId, movies, (done, total) => {
-            showToast(`Synchronisiere ${done}/${total} Filme…`);
-        });
-        syncState.lastSyncedAt = Date.now();
-        saveSyncState();
-        showToast(`${movies.length} Filme in Gruppe gespeichert.`);
-    } catch (e) {
-        showToast(e.message);
-    } finally {
-        syncBusy = false;
-        renderSyncBar();
-    }
+    await syncCloudNow({ silent: false });
 }
 
 function syncOnMoviesUpserted(movieList, previousSyncKey) {
-    if (!isSyncActive() || !canWriteSyncGroup()) return;
+    const target = getSyncTarget();
+    if (!target || !target.writable) return;
     const valid = (movieList || []).filter(m => m && String(m.title || '').trim());
     if (valid.length === 0 && !previousSyncKey) return;
+
+    const now = Date.now();
+    const keysToClear = [];
+    for (const m of valid) {
+        m._localUpdatedAt = now;
+        const k = computeMovieSyncKey(m);
+        if (k) {
+            m._syncKey = k;
+            keysToClear.push(k);
+        }
+    }
+    if (keysToClear.length) removePendingDeletesForScope(target.scopeKey, keysToClear);
+    saveMovies(movies);
 
     (async () => {
         try {
             if (previousSyncKey && valid.length === 1) {
                 const nextKey = computeMovieSyncKey(valid[0]);
                 if (nextKey && previousSyncKey !== nextKey) {
-                    await syncApi(`/groups/${encodeURIComponent(syncState.activeGroupId)}/movies/${encodeURIComponent(previousSyncKey)}`, { method: 'DELETE' });
+                    addPendingDeletesForScope(target.scopeKey, [previousSyncKey]);
+                    await syncApi(`${target.moviesPath}/${encodeURIComponent(previousSyncKey)}`, { method: 'DELETE' });
+                    removePendingDeletesForScope(target.scopeKey, [previousSyncKey]);
                 }
             }
             if (valid.length > 0) {
-                await syncPushMoviesChunked(syncState.activeGroupId, valid);
+                await syncPushMoviesChunkedToPath(target.moviesPath, valid);
+                for (const m of valid) {
+                    m._updatedAt = Date.now();
+                    delete m._localUpdatedAt;
+                }
+                saveMovies(movies);
             }
             syncState.lastSyncedAt = Date.now();
             saveSyncState();
             renderSyncBar();
         } catch (e) {
-            showToast(`Cloud-Sync fehlgeschlagen: ${e.message}`);
+            showToast(`Auto-Sync vorgemerkt (offline): ${e.message}`);
         }
     })();
 }
 
 function syncOnMovieDeleted(movie) {
-    if (!isSyncActive() || !canWriteSyncGroup() || !movie) return;
+    const target = getSyncTarget();
+    if (!target || !target.writable || !movie) return;
     const key = movie._syncKey || computeMovieSyncKey(movie);
     if (!key) return;
 
+    addPendingDeletesForScope(target.scopeKey, [key]);
     (async () => {
         try {
-            await syncApi(`/groups/${encodeURIComponent(syncState.activeGroupId)}/movies/${encodeURIComponent(key)}`, { method: 'DELETE' });
+            await syncApi(`${target.moviesPath}/${encodeURIComponent(key)}`, { method: 'DELETE' });
+            removePendingDeletesForScope(target.scopeKey, [key]);
             syncState.lastSyncedAt = Date.now();
             saveSyncState();
             renderSyncBar();
         } catch (e) {
-            showToast(`Cloud-Löschen fehlgeschlagen: ${e.message}`);
+            showToast(`Cloud-Löschen vorgemerkt (offline): ${e.message}`);
         }
     })();
 }
 
 async function syncOnCollectionReplaced(removedMovies, currentMovies) {
-    if (!isSyncActive() || !canWriteSyncGroup()) return;
+    const target = getSyncTarget();
+    if (!target || !target.writable) return;
+    const delKeys = (removedMovies || []).map(m => m._syncKey || computeMovieSyncKey(m)).filter(Boolean);
+    if (delKeys.length) addPendingDeletesForScope(target.scopeKey, delKeys);
+    const now = Date.now();
+    for (const m of currentMovies || []) {
+        m._localUpdatedAt = now;
+        const k = computeMovieSyncKey(m);
+        if (k) m._syncKey = k;
+    }
     try {
-        for (const m of removedMovies || []) {
-            const k = m._syncKey || computeMovieSyncKey(m);
-            if (k) {
-                await syncApi(`/groups/${encodeURIComponent(syncState.activeGroupId)}/movies/${encodeURIComponent(k)}`, { method: 'DELETE' });
-            }
+        for (const k of delKeys) {
+            await syncApi(`${target.moviesPath}/${encodeURIComponent(k)}`, { method: 'DELETE' });
+            removePendingDeletesForScope(target.scopeKey, [k]);
         }
         if (currentMovies && currentMovies.length > 0) {
-            await syncPushMoviesChunked(syncState.activeGroupId, currentMovies);
+            await syncPushMoviesChunkedToPath(target.moviesPath, currentMovies);
         }
         syncState.lastSyncedAt = Date.now();
         saveSyncState();

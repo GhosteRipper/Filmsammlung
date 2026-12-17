@@ -10,6 +10,8 @@ const SQL=[
 "CREATE TABLE IF NOT EXISTS group_members(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN('head','co_head','editor','viewer')),joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))",
 "CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL CHECK(default_role IN('co_head','editor','viewer')) DEFAULT 'viewer',created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS group_movies(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_by TEXT NOT NULL REFERENCES users(id),updated_at INTEGER NOT NULL,PRIMARY KEY(group_id,movie_key))",
+"CREATE TABLE IF NOT EXISTS user_movies(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(user_id,movie_key))",
+"CREATE INDEX IF NOT EXISTS idx_user_movies_user_updated ON user_movies(user_id,updated_at)",
 "CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id)",
 "CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id)",
 "CREATE INDEX IF NOT EXISTS idx_group_movies_group_updated ON group_movies(group_id,updated_at)"
@@ -44,6 +46,10 @@ if(p==='/auth/me'&&m==='GET')return res({userId:u.id,displayName:u.display_name,
 if(p==='/auth/me'&&m==='DELETE')return await delAcc(d,u,c);
 if(p==='/auth/credentials'&&m==='PATCH')return await updCreds(req,d,u,k,c);
 if(p==='/auth/refresh'&&m==='POST')return res({token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
+if(p==='/me/movies'&&m==='GET'){const{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM user_movies WHERE user_id=?',u.id);return res({movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,c);}
+if(p==='/me/movies'&&m==='PUT')return await putMeM(req,d,u,c);
+const mmdel=p.match(/^\/me\/movies\/([^/]+)$/);
+if(mmdel&&m==='DELETE'){await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key=?',u.id,dUrl(mmdel[1]));return res({ok:true},200,c);}
 if(p==='/groups'&&m==='GET')return res({groups:(await all(d,'SELECT g.id,g.name,g.head_user_id AS headUserId,gm.role,g.created_at AS createdAt FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=? ORDER BY g.created_at DESC',u.id)).results},200,c);
 if(p==='/groups'&&m==='POST')return await mkG(req,d,u,c);
 if(p==='/groups/join'&&m==='POST')return await joinG(req,d,u,c);
@@ -62,7 +68,7 @@ if(mem&&m==='DELETE')return await rmM(d,u,g,mem[1],c);
 if(s==='movies'&&m==='GET'){const role=await reqR(d,g,u.id,ROLES),{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM group_movies WHERE group_id=?',g);return res({role,movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,c);}
 if(s==='movies'&&m==='PUT')return await putM(req,d,u,g,c);
 const mdel=s.match(/^movies\/([^/]+)$/);
-if(mdel&&m==='DELETE'){await reqR(d,g,u.id,WRITE);await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key=?',g,decodeURIComponent(mdel[1]));return res({ok:true},200,c);}
+if(mdel&&m==='DELETE'){await reqR(d,g,u.id,WRITE);await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key=?',g,dUrl(mdel[1]));return res({ok:true},200,c);}
 return err('Nicht gefunden',404,c);
 }catch(e){return e instanceof E?err(e.message,e.s,c):err('DB_ERROR: '+String(e&&e.message||e||'Serverfehler').slice(0,180),500,c);}
 }};
@@ -121,7 +127,7 @@ if(!u.username_lookup||(u.username&&!String(u.username).startsWith('enc:v1:')))a
 return res({userId:u.id,displayName:dn,username:dun,token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
 }
 async function delAcc(d,u,c){
-await d.batch([prep(d,'DELETE FROM group_invites WHERE created_by=?',[u.id]),prep(d,'UPDATE group_movies SET updated_by=(SELECT head_user_id FROM groups WHERE groups.id=group_movies.group_id) WHERE updated_by=? AND group_id IN(SELECT id FROM groups WHERE head_user_id<>?)',[u.id,u.id]),prep(d,'DELETE FROM groups WHERE head_user_id=?',[u.id]),prep(d,'DELETE FROM users WHERE id=?',[u.id])]);
+await d.batch([prep(d,'DELETE FROM group_invites WHERE created_by=?',[u.id]),prep(d,'DELETE FROM user_movies WHERE user_id=?',[u.id]),prep(d,'UPDATE group_movies SET updated_by=(SELECT head_user_id FROM groups WHERE groups.id=group_movies.group_id) WHERE updated_by=? AND group_id IN(SELECT id FROM groups WHERE head_user_id<>?)',[u.id,u.id]),prep(d,'DELETE FROM groups WHERE head_user_id=?',[u.id]),prep(d,'DELETE FROM users WHERE id=?',[u.id])]);
 return res({ok:true},200,c);
 }
 async function mkG(req,d,u,c){
@@ -134,12 +140,16 @@ async function mkInv(req,d,u,g,c){
 const ar=await reqR(d,g,u.id,ADMIN),b=await rj(req,2048),dr=ASSIGN.has(b.defaultRole)?b.defaultRole:'viewer';
 if(dr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head-Einladungen erstellen.',403);
 const hrs=Math.min(Math.max(Number(b.expiresHours||168),1),2160),max=b.maxUses?Math.min(Math.max(parseInt(b.maxUses,10),1),100):null;
-const id=crypto.randomUUID(),cd=hex(crypto.getRandomValues(new Uint8Array(16))),now=Date.now(),exp=now+hrs*36e5;
+const id=crypto.randomUUID(),cd=gCode(8,0),now=Date.now(),exp=now+hrs*36e5;
 await run(d,'INSERT INTO group_invites(id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses)VALUES(?,?,?,?,?,?,?,?,0)',id,await s256(cd),g,dr,u.id,now,exp,max);
 return res({inviteId:id,inviteCode:cd,defaultRole:dr,expiresAt:exp,maxUses:max},201,c);
 }
 async function joinG(req,d,u,c){
-const cd=String((await rj(req,2048)).inviteCode||'').trim().toLowerCase();if(!/^[a-f0-9]{32}$/.test(cd))H('Ungültiger Einladungscode.');
+let raw=String((await rj(req,2048)).inviteCode||'').trim();
+const m=raw.match(/[?&](?:invite|code)=([^&#\s]+)/i);if(m){try{raw=decodeURIComponent(m[1]);}catch{raw=m[1];}}
+const cleanCd=raw.replace(/[^A-Za-z0-9]/g,'');
+const cd=/^[a-f0-9]{32}$/i.test(cleanCd)?cleanCd.toLowerCase():(/^[A-Z0-9]{8}$/i.test(cleanCd)?cleanCd.toUpperCase():'');
+if(!cd)H('Ungültiger Einladungscode (8 Zeichen oder Link).');
 const inv=await one(d,'SELECT id,group_id,default_role,expires_at,max_uses,uses FROM group_invites WHERE code_hash=?',await s256(cd)),now=Date.now();
 if(!inv||(inv.expires_at&&inv.expires_at<=now))H('Einladungscode ungültig oder abgelaufen.',404);
 if(inv.max_uses&&inv.uses>=inv.max_uses)H('Nutzungslimit erreicht.',410);
@@ -166,9 +176,16 @@ if(t===u.id){if(cr==='head')H('Group Head muss die Gruppe löschen.');}
 else{if(!ADMIN.has(cr))H('Keine Admin-Berechtigung.',403);const tr=await getR(d,g,t);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head'||(cr==='co_head'&&tr==='co_head'))H('Mitglied nicht entfernbar.',403);}
 await run(d,'DELETE FROM group_members WHERE group_id=? AND user_id=?',g,t);return res({ok:true},200,c);
 }
+function mKey(mv){return mv.id!=null?`tmdb:${mv.id}`:`manual:${String(mv.title).trim().toLowerCase()}:${mv.year||''}`;}
+function mPay(mv){if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())H('Ungültiges Filmobjekt.');const o={...mv};delete o._syncKey;delete o._updatedAt;delete o._localUpdatedAt;return JSON.stringify(o);}
+async function putMeM(req,d,u,c){
+const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
+const now=Date.now(),st=list.map(mv=>prep(d,'INSERT INTO user_movies(user_id,movie_key,payload_json,updated_at)VALUES(?,?,?,?)ON CONFLICT(user_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_at=excluded.updated_at',[u.id,mKey(mv),mPay(mv),now]));
+await d.batch(st);return res({ok:true,count:st.length,updatedAt:now},200,c);
+}
 async function putM(req,d,u,g,c){
 await reqR(d,g,u.id,WRITE);const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
-const now=Date.now(),st=list.map(mv=>{if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())H('Ungültiges Filmobjekt.');const o={...mv};delete o._syncKey;delete o._updatedAt;const k=mv.id!=null?`tmdb:${mv.id}`:`manual:${String(mv.title).trim().toLowerCase()}:${mv.year||''}`;return prep(d,'INSERT INTO group_movies(group_id,movie_key,payload_json,updated_by,updated_at)VALUES(?,?,?,?,?)ON CONFLICT(group_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at',[g,k,JSON.stringify(o),u.id,now]);});
+const now=Date.now(),st=list.map(mv=>prep(d,'INSERT INTO group_movies(group_id,movie_key,payload_json,updated_by,updated_at)VALUES(?,?,?,?,?)ON CONFLICT(group_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at',[g,mKey(mv),mPay(mv),u.id,now]));
 await d.batch(st);return res({ok:true,count:st.length,updatedAt:now},200,c);
 }
 async function auth(req,d,sec,k){
@@ -183,7 +200,7 @@ async function gEnc(s){const x=p=>cs.digest('SHA-256',te.encode(p+':'+s));const[
 async function hLook(v,k){return hex(new Uint8Array(await cs.sign('HMAC',k.lk,te.encode(String(v||'').trim().toLowerCase()))));}
 async function enc(v,k){if(v==null)return null;const iv=crypto.getRandomValues(new Uint8Array(12));return`enc:v1:${b64e(iv)}:${b64e(new Uint8Array(await cs.encrypt({name:'AES-GCM',iv},k.ek,te.encode(String(v)))))}`;}
 async function dec(v,k){if(v==null)return null;const s=String(v);if(!s.startsWith('enc:v1:'))return s;const p=s.split(':');if(p.length!==4)H('Entschlüsselungsfehler.',500);try{return td.decode(await cs.decrypt({name:'AES-GCM',iv:b64d(p[2])},k.ek,b64d(p[3])));}catch{H('Entschlüsselungsfehler (DATA_ENC_KEY prüfen).',500);}}
-function gCode(){const a='23456789ABCDEFGHJKMNPQRSTUVWXYZ',b=crypto.getRandomValues(new Uint8Array(20));let o='';for(let i=0;i<b.length;i++){if(i>0&&i%4===0)o+='-';o+=a[b[i]%a.length];}return o;}
+function gCode(n=20,sep=4){const a='23456789ABCDEFGHJKMNPQRSTUVWXYZ',b=crypto.getRandomValues(new Uint8Array(n));let o='';for(let i=0;i<n;i++){if(sep&&i>0&&i%sep===0)o+='-';o+=a[b[i]%a.length];}return o;}
 const nSec=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),clean=(s,n)=>String(s||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n)||'Unbenannt',s256=async t=>hex(new Uint8Array(await cs.digest('SHA-256',te.encode(t))));
 async function hPw(s){const st=crypto.getRandomValues(new Uint8Array(16)),k=await cs.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);return`pbkdf2$${hex(st)}$${hex(new Uint8Array(await cs.deriveBits({name:'PBKDF2',salt:st,iterations:ITER,hash:'SHA-256'},k,256)))}`;}
 async function vPw(s,v){const p=String(v||'').split('$');if(p.length!==3||p[0]!=='pbkdf2')return false;const k=await cs.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);return tsEq(new Uint8Array(await cs.deriveBits({name:'PBKDF2',salt:unhex(p[1]),iterations:ITER,hash:'SHA-256'},k,256)),unhex(p[2]));}
@@ -192,6 +209,7 @@ async function vTok(t,s){const p=String(t||'').split('.');if(p.length!==2)return
 const okO=(o,e)=>!o||String(e.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(o);
 function mkC(o,e){const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Vary':'Origin'};if(o&&okO(o,e))h['Access-Control-Allow-Origin']=o;return h;}
 async function rj(r,m){const raw=await r.text();if(raw.length>m)H('Anfrage zu gross.',413);if(!raw)return{};try{return JSON.parse(raw);}catch{H('Ungültiges JSON.');}}
+const dUrl=x=>{try{return decodeURIComponent(x);}catch{return x;}};
 const res=(d,s,c)=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Type':'application/json; charset=utf-8',...c}}),err=(m,s,c)=>res({error:m},s,c);
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>{const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.slice(i*2,i*2+2),16);return o;};
 const b64e=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},b64d=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};

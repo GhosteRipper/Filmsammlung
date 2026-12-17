@@ -47,15 +47,38 @@ import java.io.ByteArrayInputStream
 private const val LOCAL_ORIGIN = "https://filmsammlung.local"
 
 class MainActivity : ComponentActivity() {
+  private var initialInviteCode: String? = null
+  private var newIntentInviteCode by mutableStateOf<String?>(null)
+
+  private fun extractInviteCode(intent: Intent?): String? {
+    val data = intent?.data ?: return null
+    val raw = data.getQueryParameter("invite") ?: data.getQueryParameter("code") ?: return null
+    val clean = raw.replace(Regex("[^A-Za-z0-9]"), "")
+    return if (clean.length in 8..32) clean else null
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    initialInviteCode = extractInviteCode(intent)
     enableEdgeToEdge()
     setContent {
       MyApplicationTheme {
         Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-          FilmsammlungWebViewScreen()
+          FilmsammlungWebViewScreen(
+            initialInviteCode = initialInviteCode,
+            newIntentInviteCode = newIntentInviteCode,
+            onNewInviteDispatched = { newIntentInviteCode = null }
+          )
         }
       }
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    extractInviteCode(intent)?.let { code ->
+      newIntentInviteCode = code
     }
   }
 }
@@ -107,8 +130,13 @@ private class AndroidDownloadBridge(private val context: Context) {
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun FilmsammlungWebViewScreen() {
+fun FilmsammlungWebViewScreen(
+  initialInviteCode: String? = null,
+  newIntentInviteCode: String? = null,
+  onNewInviteDispatched: () -> Unit = {}
+) {
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
+  val initialInvite = remember { initialInviteCode }
   val callbackHolder = remember { object { var pending: ValueCallback<Array<Uri>>? = null } }
 
   val filePickerLauncher = rememberLauncherForActivityResult(
@@ -334,8 +362,20 @@ fun FilmsammlungWebViewScreen() {
           }
         }
 
-        loadUrl("$LOCAL_ORIGIN/filmsammlung.html")
+        val startUrl = if (!initialInvite.isNullOrBlank()) {
+          "$LOCAL_ORIGIN/filmsammlung.html?invite=${Uri.encode(initialInvite)}"
+        } else {
+          "$LOCAL_ORIGIN/filmsammlung.html"
+        }
+        loadUrl(startUrl)
         webViewRef = this
+      }
+    },
+    update = { view ->
+      if (!newIntentInviteCode.isNullOrBlank()) {
+        val quoted = org.json.JSONObject.quote(newIntentInviteCode)
+        view.evaluateJavascript("window.handleIncomingInviteCode && window.handleIncomingInviteCode($quoted);", null)
+        onNewInviteDispatched()
       }
     }
   )

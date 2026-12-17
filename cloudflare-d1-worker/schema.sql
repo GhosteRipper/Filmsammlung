@@ -50,7 +50,16 @@ CREATE TABLE IF NOT EXISTS group_movies (
     PRIMARY KEY (group_id, movie_key)
 );
 
+CREATE TABLE IF NOT EXISTS user_movies (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    movie_key TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, movie_key)
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup);
+CREATE INDEX IF NOT EXISTS idx_user_movies_user_updated ON user_movies(user_id, updated_at);
 CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id);
 CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id);
 CREATE INDEX IF NOT EXISTS idx_group_movies_group_updated ON group_movies(group_id, updated_at);
