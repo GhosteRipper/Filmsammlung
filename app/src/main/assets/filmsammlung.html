@@ -61,6 +61,9 @@
                 <select id="genre-filter" onchange="applyFilters()">
                     <option value="">Alle Genres</option>
                 </select>
+                <select id="shelf-filter" onchange="applyFilters()">
+                    <option value="">Alle Regal-Fächer</option>
+                </select>
                 <select id="group-by" onchange="applyFilters()">
                     <option value="">Nicht gruppieren</option>
                     <option value="fsk">Nach FSK gruppieren</option>
@@ -93,6 +96,8 @@
                     <option value="triggers-asc">Triggerwarnungen (wenigste zuerst)</option>
                     <option value="triggers-desc">Triggerwarnungen (meiste zuerst)</option>
                 </select>
+                <button id="btn-random-movie" onclick="pickRandomMovie()" class="btn btn-small btn-outline" title="Zufälligen Film aus den aktuellen Filtern wählen">🎲 Zufallsfilm</button>
+                <button id="btn-print-list" onclick="window.print()" class="btn btn-small btn-outline" title="Gefilterte Filmliste drucken oder als PDF speichern">🖨️ Drucken / PDF</button>
                 <button id="btn-refetch-missing" onclick="refetchMissing()" class="btn btn-small">🔄 Fehlende Infos neu suchen</button>
                 <button id="btn-remove-duplicates" onclick="removeDuplicates()" class="btn btn-small">🔍 Duplikate entfernen</button>
                 <button id="btn-clear-all" onclick="clearAll()" class="btn btn-small btn-danger">🗑️ Liste leeren</button>
@@ -122,6 +127,7 @@
                     <table id="movie-table">
                         <thead>
                             <tr>
+                                <th class="select-col" style="width:40px;"><input type="checkbox" id="select-all-visible" onchange="toggleSelectAllVisible(this.checked)" aria-label="Alle sichtbaren Filme auswählen" title="Alle sichtbaren Filme auswählen"></th>
                                 <th style="width:50px;">Bild</th>
                                 <th onclick="setSort('title-asc')">Titel ↕</th>
                                 <th onclick="setSort('year-desc')" style="width:80px;">Jahr ↕</th>
@@ -136,7 +142,7 @@
                         </thead>
                         <tbody id="movie-tbody">
                             <tr class="empty-row">
-                                <td colspan="10">Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.</td>
+                                <td colspan="11">Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -594,8 +600,65 @@
         </div>
     </div>
 
+    <!-- Random Movie Dialog -->
+    <div id="random-movie-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+        <div class="modal-card">
+            <div class="dialog-body">
+                <h2>🎲 Zufallsfilm</h2>
+                <div id="random-movie-content"></div>
+                <div class="dialog-actions">
+                    <button type="button" onclick="rerollRandomMovie()" class="btn btn-outline">🎲 Neu würfeln</button>
+                    <button type="button" id="random-movie-edit-btn" onclick="editRandomMovie()" class="btn btn-primary">✏️ Bearbeiten / Details</button>
+                    <button type="button" onclick="document.getElementById('random-movie-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contextual Bulk Action Bar -->
+    <div id="bulk-action-bar" class="bulk-action-bar" style="display:none;" role="region" aria-label="Stapelbearbeitung">
+        <div class="bulk-bar-header">
+            <span id="bulk-selected-count" class="bulk-count-pill"><b>0</b> ausgewählt</span>
+            <button type="button" onclick="clearMovieSelection()" class="btn btn-small btn-outline" title="Auswahl aufheben">✕ Auswahl aufheben</button>
+        </div>
+        <div class="bulk-bar-controls">
+            <div class="bulk-control-group">
+                <label for="bulk-shelf-select">Regal-Fach:</label>
+                <select id="bulk-shelf-select" onchange="onBulkShelfSelectChange()">
+                    <option value="__unchanged__">Unverändert</option>
+                </select>
+                <input type="text" id="bulk-shelf-custom" placeholder="Neues Fach..." style="display:none;">
+            </div>
+            <div class="bulk-control-group">
+                <label for="bulk-fsk-select">FSK:</label>
+                <select id="bulk-fsk-select">
+                    <option value="__unchanged__">Unverändert</option>
+                    <option value="0">FSK 0</option>
+                    <option value="6">FSK 6</option>
+                    <option value="12">FSK 12</option>
+                    <option value="16">FSK 16</option>
+                    <option value="18">FSK 18</option>
+                    <option value="unknown">Unbekannt</option>
+                </select>
+            </div>
+            <div class="bulk-control-group">
+                <label for="bulk-note-mode">Notiz:</label>
+                <select id="bulk-note-mode" onchange="onBulkNoteModeChange()">
+                    <option value="__unchanged__">Unverändert</option>
+                    <option value="append">Anhängen</option>
+                    <option value="replace">Ersetzen</option>
+                </select>
+                <input type="text" id="bulk-note-input" placeholder="Notiztext..." style="display:none;">
+            </div>
+        </div>
+        <div class="bulk-bar-actions">
+            <button type="button" id="btn-bulk-apply" onclick="applyBulkEdits()" class="btn btn-small btn-primary">✓ Änderungen anwenden</button>
+            <button type="button" id="btn-bulk-dtdd" onclick="bulkReloadTriggers()" class="btn btn-small btn-outline">🔄 Trigger neu laden</button>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- JavaScript Modules -->
     <script src="js/config.js"></script>

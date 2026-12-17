@@ -1178,17 +1178,44 @@ function saveMovies(movies) {
 }
 
 let toastTimeout;
-function showToast(message) {
+function showToast(message, options = {}) {
     const toast = document.getElementById('toast');
     if (!toast) return;
 
-    toast.textContent = toSwissGerman(message);
+    const opts = (options && typeof options === 'object') ? options : {};
+    const actionLabel = opts.label || opts.actionLabel || '';
+    const onAction = typeof opts.onClick === 'function'
+        ? opts.onClick
+        : (typeof opts.onAction === 'function' ? opts.onAction : null);
+    const defaultDuration = actionLabel && onAction ? 5000 : 3000;
+    const durationMs = Math.max(1000, parseInt(opts.durationMs, 10) || defaultDuration);
+
+    toast.innerHTML = '';
+    const textSpan = document.createElement('span');
+    textSpan.className = 'toast-message';
+    textSpan.textContent = toSwissGerman(message);
+    toast.appendChild(textSpan);
+
+    if (actionLabel && onAction) {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.className = 'toast-action-btn';
+        actionBtn.textContent = toSwissGerman(actionLabel);
+        actionBtn.onclick = () => {
+            clearTimeout(toastTimeout);
+            actionBtn.disabled = true;
+            toast.classList.remove('show');
+            onAction();
+        };
+        toast.appendChild(actionBtn);
+    }
+
     toast.classList.add('show');
 
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
         toast.classList.remove('show');
-    }, 3000);
+    }, durationMs);
 }
 
 function applyTheme(theme) {

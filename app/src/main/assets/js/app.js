@@ -7,11 +7,15 @@ let currentSort = { key: 'title', dir: 1 };
 let editingMovieIndex = -1;
 let excludedTriggers = new Set();
 let editDtddDraft = null;
+let selectedMovies = new Set();
+let currentRandomMovie = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
     movies = loadMovies();
     populateGenreFilter();
+    populateShelfFilter();
+    populateBulkShelfSelect();
     renderShelfCategories();
     applyFilters();
 
@@ -46,6 +50,7 @@ async function translateUntranslatedStoredTriggers() {
 
 function populateGenreFilter() {
     const select = document.getElementById('genre-filter');
+    if (!select) return;
     const genres = getAllGenres().sort((a, b) => a.localeCompare(b, 'de-CH'));
 
     for (const genre of genres) {
@@ -53,6 +58,28 @@ function populateGenreFilter() {
         option.value = genre;
         option.textContent = genre;
         select.appendChild(option);
+    }
+}
+
+function populateShelfFilter() {
+    const select = document.getElementById('shelf-filter');
+    if (!select) return;
+    const currentValue = select.value;
+    const categorySet = new Set(getShelfCategories());
+    for (const m of movies) {
+        if (m && m.shelfCategory) categorySet.add(m.shelfCategory);
+    }
+    const sorted = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'de-CH'));
+
+    select.innerHTML = '<option value="">Alle Regal-Fächer</option><option value="__none__">Nicht zugeordnet</option>';
+    for (const cat of sorted) {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = toSwissGerman(cat);
+        select.appendChild(option);
+    }
+    if (Array.from(select.options).some(opt => opt.value === currentValue)) {
+        select.value = currentValue;
     }
 }
 
@@ -451,9 +478,12 @@ function matchesMovieSearch(movie, parsedQuery) {
 }
 
 function applyFilters() {
+    populateShelfFilter();
     const rawSearchQuery = document.getElementById('search-input').value.trim();
     const parsedQuery = rawSearchQuery ? buildQueryTokenPairs(rawSearchQuery) : null;
     const genreFilter = document.getElementById('genre-filter').value;
+    const shelfFilterEl = document.getElementById('shelf-filter');
+    const shelfFilter = shelfFilterEl ? shelfFilterEl.value : '';
     const groupBy = document.getElementById('group-by').value;
 
     filteredMovies = movies.filter(movie => {
@@ -467,6 +497,12 @@ function applyFilters() {
         }
 
         if (genreFilter && !(movie.genres || []).includes(genreFilter)) {
+            return false;
+        }
+
+        if (shelfFilter === '__none__') {
+            if (movie.shelfCategory) return false;
+        } else if (shelfFilter && movie.shelfCategory !== shelfFilter) {
             return false;
         }
 
@@ -488,6 +524,7 @@ function applyFilters() {
     updateStats();
     populateTriggerFilter();
     renderSeriesSection();
+    updateBulkSelectionUI();
 }
 
 function renderTable() {
@@ -497,7 +534,8 @@ function renderTable() {
     countEl.textContent = movies.length;
 
     if (filteredMovies.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="10">Keine Filme entsprechen den Filtern.</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Keine Filme entsprechen den Filtern.</td></tr>';
+        updateBulkSelectionUI();
         return;
     }
 
@@ -509,6 +547,7 @@ function renderTable() {
     }
 
     tbody.innerHTML = html;
+    updateBulkSelectionUI();
     if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI();
 }
 
@@ -519,7 +558,8 @@ function renderGroupedTable(groupBy) {
     countEl.textContent = movies.length;
 
     if (filteredMovies.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="10">Keine Filme entsprechen den Filtern.</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Keine Filme entsprechen den Filtern.</td></tr>';
+        updateBulkSelectionUI();
         return;
     }
 
@@ -540,7 +580,7 @@ function renderGroupedTable(groupBy) {
 
     let html = '';
     for (const [groupKey, groupMovies] of Object.entries(groups)) {
-        html += `<tr class="group-row"><td colspan="10">${escapeHtml(groupKey)} (${groupMovies.length})</td></tr>`;
+        html += `<tr class="group-row"><td colspan="11">${escapeHtml(groupKey)} (${groupMovies.length})</td></tr>`;
 
         for (let j = 0; j < groupMovies.length; j++) {
             const movie = groupMovies[j];
@@ -550,10 +590,12 @@ function renderGroupedTable(groupBy) {
     }
 
     tbody.innerHTML = html;
+    updateBulkSelectionUI();
     if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI();
 }
 
 function renderMovieRow(movie, index) {
+    const isSelected = selectedMovies.has(movie);
     const posterHtml = movie.posterUrl
         ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)}" loading="lazy">`
         : '<div class="no-poster">🎬</div>';
@@ -580,7 +622,10 @@ function renderMovieRow(movie, index) {
         : '<span>-</span>';
 
     return `
-        <tr data-id="${movie.id || ''}">
+        <tr data-id="${movie.id || ''}" data-index="${index}" class="${isSelected ? 'row-selected' : ''}">
+            <td class="select-col">
+                <input type="checkbox" class="row-select-cb" data-index="${index}" ${isSelected ? 'checked' : ''} onchange="toggleMovieSelection(${index}, this.checked)" aria-label="${escapeHtml(movie.title)} auswählen">
+            </td>
             <td class="poster-cell">${posterHtml}</td>
             <td><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}</td>
             <td>${movie.year || '-'}</td>
@@ -699,15 +744,28 @@ function handleEditSubmit(event) {
 
 function deleteMovie(index) {
     if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
-    if (!confirm('Diesen Film wirklich löschen?')) return;
-
     const removed = movies[index];
+    if (!removed) return;
+
     movies.splice(index, 1);
+    selectedMovies.delete(removed);
     saveMovies(movies);
     if (typeof syncOnMovieDeleted === 'function') syncOnMovieDeleted(removed);
     applyFilters();
 
-    showToast('Film gelöscht.');
+    showToast(`"${removed.title}" gelöscht.`, {
+        label: 'Rückgängig',
+        durationMs: 5000,
+        onClick: () => {
+            if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+            const insertAt = Math.min(Math.max(0, index), movies.length);
+            movies.splice(insertAt, 0, removed);
+            saveMovies(movies);
+            if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted([removed]);
+            applyFilters();
+            showToast(`"${removed.title}" wiederhergestellt.`);
+        }
+    });
 }
 
 async function refetchMissingImpl() {
@@ -754,6 +812,7 @@ function removeDuplicates() {
     if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
     if (movies.length === 0) return;
 
+    const prevSnapshot = movies.slice();
     const seen = new Set();
     let duplicatesFound = 0;
     const removedDups = [];
@@ -774,6 +833,7 @@ function removeDuplicates() {
         return;
     }
 
+    for (const dup of removedDups) selectedMovies.delete(dup);
     movies = uniqueMovies;
     saveMovies(movies);
     if (typeof syncOnCollectionReplaced === 'function' && typeof computeMovieSyncKey === 'function') {
@@ -783,7 +843,18 @@ function removeDuplicates() {
     }
     applyFilters();
 
-    showToast(`${duplicatesFound} Duplikat(e) entfernt.`);
+    showToast(`${duplicatesFound} Duplikat(e) entfernt.`, {
+        label: 'Rückgängig',
+        durationMs: 5000,
+        onClick: () => {
+            if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+            movies = prevSnapshot.slice();
+            saveMovies(movies);
+            if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(removedDups);
+            applyFilters();
+            showToast('Entfernte Duplikate wiederhergestellt.');
+        }
+    });
 }
 
 function clearAll() {
@@ -794,11 +865,383 @@ function clearAll() {
 
     const prev = movies.slice();
     movies = [];
+    selectedMovies.clear();
     saveMovies(movies);
     if (typeof syncOnCollectionReplaced === 'function') syncOnCollectionReplaced(prev, []);
     applyFilters();
 
-    showToast('Alle Filme gelöscht.');
+    showToast('Alle Filme gelöscht.', {
+        label: 'Rückgängig',
+        durationMs: 5000,
+        onClick: () => {
+            if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+            movies = prev.slice();
+            saveMovies(movies);
+            if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(movies);
+            applyFilters();
+            showToast(`${movies.length} Filme wiederhergestellt.`);
+        }
+    });
+}
+
+// ===================================================================
+// Zufallsfilm ("Pick a Movie" Randomizer)
+// ===================================================================
+
+function pickRandomMovie() {
+    if (!Array.isArray(filteredMovies) || filteredMovies.length === 0) {
+        showToast('Keine Filme in der aktuellen Auswahl gefunden.');
+        return;
+    }
+
+    let pool = filteredMovies;
+    if (filteredMovies.length > 1 && currentRandomMovie) {
+        const withoutCurrent = filteredMovies.filter(m => m !== currentRandomMovie);
+        if (withoutCurrent.length > 0) pool = withoutCurrent;
+    }
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    currentRandomMovie = chosen;
+    renderRandomMovieDialog(chosen);
+
+    const dialog = document.getElementById('random-movie-dialog');
+    if (dialog) dialog.showModal();
+}
+
+function rerollRandomMovie() {
+    pickRandomMovie();
+}
+
+function renderRandomMovieDialog(movie) {
+    const container = document.getElementById('random-movie-content');
+    if (!container || !movie) return;
+
+    const posterHtml = movie.posterUrl
+        ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)}" class="random-movie-poster">`
+        : '<div class="random-movie-poster random-movie-poster-empty">🎬</div>';
+
+    let fskClass = '';
+    let fskText = 'FSK unbekannt';
+    if (movie.fsk !== 'unknown' && movie.fsk != null && movie.fsk !== '') {
+        fskClass = `fsk-${movie.fsk}`;
+        fskText = `FSK ${movie.fsk}`;
+    }
+
+    const shelfHtml = movie.shelfCategory
+        ? `<span class="shelf-badge">📁 ${escapeHtml(toSwissGerman(movie.shelfCategory))}</span>`
+        : '<span class="hint">Kein Regal-Fach</span>';
+
+    const genresHtml = (movie.genres || []).map(g =>
+        `<span class="genre-tag">${escapeHtml(toSwissGerman(g))}</span>`
+    ).join('');
+
+    const consolidated = typeof getConsolidatedTriggers === 'function' ? getConsolidatedTriggers(movie) : [];
+    const customTriggers = movie.customTriggers || [];
+    let triggersHtml = '';
+    if (consolidated.length === 0 && customTriggers.length === 0) {
+        const statusText = movie.dtddStatus === 'ok'
+            ? 'Keine bestätigten Triggerwarnungen auf DoesTheDogDie.'
+            : (DTDD_STATUS_TEXT[movie.dtddStatus] || 'Keine Triggerwarnungen erfasst.');
+        triggersHtml = `<span class="hint">${escapeHtml(toSwissGerman(statusText))}</span>`;
+    } else {
+        triggersHtml = `<div class="trigger-badges">${
+            consolidated.map(g => `<span class="trigger-badge" title="${escapeHtml(consolidatedTooltip(g))}">⚠ ${escapeHtml(g.parent)}${g.items.length > 1 ? ` (${g.items.length})` : ''}</span>`).join('')
+        }${
+            customTriggers.map(ct => `<span class="trigger-badge custom">📝 ${escapeHtml(toSwissGerman(ct))}</span>`).join('')
+        }</div>`;
+    }
+
+    const subtitleParts = [];
+    if (movie.originalTitle && movie.originalTitle !== movie.title) subtitleParts.push(movie.originalTitle);
+    if (movie.director) subtitleParts.push(`Regie: ${movie.director}`);
+    if (movie.runtime) subtitleParts.push(`${movie.runtime} Min.`);
+
+    container.innerHTML = `
+        <div class="random-movie-card">
+            ${posterHtml}
+            <div class="random-movie-info">
+                <div class="random-movie-title">${escapeHtml(movie.title)}${movie.year ? ` (${movie.year})` : ''}</div>
+                ${subtitleParts.length ? `<div class="random-movie-subtitle">${escapeHtml(toSwissGerman(subtitleParts.join(' · ')))}</div>` : ''}
+                <div class="random-movie-badges">
+                    <span class="fsk-badge ${fskClass}">${escapeHtml(fskText)}</span>
+                    ${shelfHtml}
+                    ${genresHtml}
+                </div>
+                ${movie.note ? `<div class="random-movie-meta"><b>Notiz:</b> ${escapeHtml(toSwissGerman(movie.note))}</div>` : ''}
+                <div class="random-movie-triggers">
+                    <div class="random-movie-triggers-label">Triggerwarnungen (Auswahl aus ${filteredMovies.length} passenden Filmen):</div>
+                    ${triggersHtml}
+                </div>
+            </div>
+        </div>
+    `;
+
+    const editBtn = document.getElementById('random-movie-edit-btn');
+    if (editBtn) {
+        editBtn.disabled = typeof isSyncReadOnly === 'function' && isSyncReadOnly();
+    }
+}
+
+function editRandomMovie() {
+    if (!currentRandomMovie) return;
+    if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+    const idx = movies.indexOf(currentRandomMovie);
+    const dialog = document.getElementById('random-movie-dialog');
+    if (dialog) dialog.close();
+    if (idx >= 0) editMovie(idx);
+}
+
+// ===================================================================
+// Multi-Select & Stapelbearbeitung (Bulk Edit)
+// ===================================================================
+
+function pruneMovieSelection() {
+    const valid = new Set(movies);
+    for (const m of Array.from(selectedMovies)) {
+        if (!valid.has(m)) selectedMovies.delete(m);
+    }
+}
+
+function toggleMovieSelection(index, checked) {
+    const movie = movies[index];
+    if (!movie) return;
+    if (checked) {
+        selectedMovies.add(movie);
+    } else {
+        selectedMovies.delete(movie);
+    }
+    const row = document.querySelector(`#movie-tbody tr[data-index="${index}"]`);
+    if (row) row.classList.toggle('row-selected', !!checked);
+    updateBulkSelectionUI();
+}
+
+function toggleSelectAllVisible(checked) {
+    for (const movie of filteredMovies) {
+        if (checked) {
+            selectedMovies.add(movie);
+        } else {
+            selectedMovies.delete(movie);
+        }
+    }
+    document.querySelectorAll('#movie-tbody .row-select-cb').forEach(cb => {
+        const idx = parseInt(cb.dataset.index, 10);
+        const m = movies[idx];
+        const isSel = !!(m && selectedMovies.has(m));
+        cb.checked = isSel;
+        const row = cb.closest('tr');
+        if (row) row.classList.toggle('row-selected', isSel);
+    });
+    updateBulkSelectionUI();
+}
+
+function clearMovieSelection() {
+    selectedMovies.clear();
+    document.querySelectorAll('#movie-tbody .row-select-cb').forEach(cb => {
+        cb.checked = false;
+        const row = cb.closest('tr');
+        if (row) row.classList.remove('row-selected');
+    });
+    updateBulkSelectionUI();
+}
+
+function populateBulkShelfSelect() {
+    const select = document.getElementById('bulk-shelf-select');
+    if (!select) return;
+    const prevValue = select.value || '__unchanged__';
+    select.innerHTML = '<option value="__unchanged__">Unverändert</option><option value="__clear__">Nicht zugeordnet</option>';
+    for (const cat of getShelfCategories()) {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = toSwissGerman(cat);
+        select.appendChild(opt);
+    }
+    const customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = '+ Eigenes Fach eingeben...';
+    select.appendChild(customOpt);
+
+    if (Array.from(select.options).some(opt => opt.value === prevValue)) {
+        select.value = prevValue;
+    }
+}
+
+function onBulkShelfSelectChange() {
+    const select = document.getElementById('bulk-shelf-select');
+    const customInput = document.getElementById('bulk-shelf-custom');
+    if (!select || !customInput) return;
+    customInput.style.display = select.value === '__custom__' ? '' : 'none';
+    if (select.value === '__custom__') customInput.focus();
+}
+
+function onBulkNoteModeChange() {
+    const mode = document.getElementById('bulk-note-mode');
+    const input = document.getElementById('bulk-note-input');
+    if (!mode || !input) return;
+    input.style.display = mode.value === '__unchanged__' ? 'none' : '';
+    if (mode.value !== '__unchanged__') input.focus();
+}
+
+function updateBulkSelectionUI() {
+    pruneMovieSelection();
+    const selectAllCb = document.getElementById('select-all-visible');
+    if (selectAllCb) {
+        const visibleCount = filteredMovies.length;
+        const selectedVisibleCount = filteredMovies.filter(m => selectedMovies.has(m)).length;
+        selectAllCb.checked = visibleCount > 0 && selectedVisibleCount === visibleCount;
+        selectAllCb.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visibleCount;
+    }
+
+    const bar = document.getElementById('bulk-action-bar');
+    const countEl = document.getElementById('bulk-selected-count');
+    if (countEl) {
+        countEl.innerHTML = `<b>${selectedMovies.size}</b> ausgewählt`;
+    }
+    if (bar) {
+        bar.style.display = selectedMovies.size > 0 ? 'flex' : 'none';
+    }
+}
+
+function applyBulkEdits() {
+    if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+    pruneMovieSelection();
+    const targets = Array.from(selectedMovies);
+    if (targets.length === 0) {
+        showToast('Keine Filme ausgewählt.');
+        return;
+    }
+
+    const shelfVal = document.getElementById('bulk-shelf-select')?.value || '__unchanged__';
+    const customShelfRaw = document.getElementById('bulk-shelf-custom')?.value || '';
+    const fskVal = document.getElementById('bulk-fsk-select')?.value || '__unchanged__';
+    const noteMode = document.getElementById('bulk-note-mode')?.value || '__unchanged__';
+    const noteRaw = toSwissGerman((document.getElementById('bulk-note-input')?.value || '').trim());
+
+    let resolvedShelf;
+    let changeShelf = false;
+    if (shelfVal === '__clear__') {
+        changeShelf = true;
+        resolvedShelf = null;
+    } else if (shelfVal === '__custom__') {
+        const trimmed = toSwissGerman(customShelfRaw.trim());
+        if (!trimmed) {
+            showToast('Bitte einen Namen für das eigene Regal-Fach eingeben.');
+            return;
+        }
+        changeShelf = true;
+        resolvedShelf = trimmed;
+        const existingCats = getShelfCategories();
+        if (!existingCats.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
+            existingCats.push(trimmed);
+            setShelfCategories(existingCats);
+        }
+    } else if (shelfVal !== '__unchanged__') {
+        changeShelf = true;
+        resolvedShelf = shelfVal;
+    }
+
+    const changeFsk = fskVal !== '__unchanged__';
+    const resolvedFsk = fskVal === 'unknown' ? 'unknown' : parseInt(fskVal, 10);
+
+    const changeNote = noteMode !== '__unchanged__';
+    if (noteMode === 'append' && !noteRaw) {
+        showToast('Bitte einen Notiztext zum Anhängen eingeben.');
+        return;
+    }
+
+    if (!changeShelf && !changeFsk && !changeNote) {
+        showToast('Bitte mindestens eine Änderung auswählen.');
+        return;
+    }
+
+    for (const movie of targets) {
+        if (changeShelf) {
+            movie.shelfCategory = resolvedShelf;
+        }
+        if (changeFsk) {
+            movie.fsk = resolvedFsk;
+        }
+        if (changeNote) {
+            if (noteMode === 'replace') {
+                movie.note = noteRaw;
+            } else if (noteMode === 'append') {
+                movie.note = movie.note && movie.note.trim()
+                    ? `${movie.note.trim()} | ${noteRaw}`
+                    : noteRaw;
+            }
+        }
+        delete movie._syncKey;
+    }
+
+    saveMovies(movies);
+    if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(targets);
+    renderShelfCategories();
+    clearMovieSelection();
+
+    const shelfSel = document.getElementById('bulk-shelf-select');
+    const customShelfInput = document.getElementById('bulk-shelf-custom');
+    const fskSel = document.getElementById('bulk-fsk-select');
+    const noteSel = document.getElementById('bulk-note-mode');
+    const noteInput = document.getElementById('bulk-note-input');
+    if (shelfSel) shelfSel.value = '__unchanged__';
+    if (customShelfInput) { customShelfInput.value = ''; customShelfInput.style.display = 'none'; }
+    if (fskSel) fskSel.value = '__unchanged__';
+    if (noteSel) noteSel.value = '__unchanged__';
+    if (noteInput) { noteInput.value = ''; noteInput.style.display = 'none'; }
+
+    applyFilters();
+    showToast(`${targets.length} Film(e) aktualisiert.`);
+}
+
+async function bulkReloadTriggers() {
+    if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+    pruneMovieSelection();
+    const targets = Array.from(selectedMovies);
+    if (targets.length === 0) {
+        showToast('Keine Filme ausgewählt.');
+        return;
+    }
+
+    const dtddBtn = document.getElementById('btn-bulk-dtdd');
+    const applyBtn = document.getElementById('btn-bulk-apply');
+    if (dtddBtn) dtddBtn.disabled = true;
+    if (applyBtn) applyBtn.disabled = true;
+
+    let loaded = 0;
+    const updatedList = [];
+
+    try {
+        for (let i = 0; i < targets.length; i++) {
+            const movie = targets[i];
+            updateProgress((i + 1) / targets.length);
+            const result = await fetchDtddTriggers(movie);
+            if ((i === 0 && ['no_api_key', 'invalid_api_key', 'proxy_unavailable'].includes(result.reason))
+                || result.reason === 'monthly_limit' || result.reason === 'rate_limited') {
+                applyDtddResult(movie, result);
+                updatedList.push(movie);
+                saveMovies(movies);
+                if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(updatedList);
+                applyFilters();
+                showToast(`${DTDD_STATUS_TEXT[result.reason]} – Abbruch.`);
+                return;
+            }
+            applyDtddResult(movie, result);
+            updatedList.push(movie);
+            if (result.found) loaded++;
+            showToast(`Trigger ${i + 1}/${targets.length}: ${movie.title}`);
+            if (i < targets.length - 1) {
+                await new Promise(r => setTimeout(r, parseInt(settings.requestDelayMs, 10) || 300));
+            }
+        }
+        saveMovies(movies);
+        if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(updatedList);
+        applyFilters();
+        showToast(`Trigger für ${loaded} von ${targets.length} ausgewählten Filmen geladen.`);
+    } finally {
+        hideProgress();
+        if (dtddBtn) dtddBtn.disabled = false;
+        if (applyBtn) applyBtn.disabled = false;
+        if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI();
+    }
 }
 
 function updateStats() {
@@ -981,6 +1424,8 @@ function renderShelfCategories() {
 
         container.appendChild(chip);
     }
+    populateShelfFilter();
+    populateBulkShelfSelect();
 }
 
 function addShelfCategory() {
