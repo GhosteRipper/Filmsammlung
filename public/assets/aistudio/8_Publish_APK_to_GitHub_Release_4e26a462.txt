@@ -1,0 +1,13 @@
+﻿2026-12-16T23:30:47.5138417Z ##[debug]Evaluating: secrets.GITHUB_TOKEN
+2026-12-16T23:30:47.5138797Z ##[debug]Evaluating Index:
+2026-12-16T23:30:47.5139066Z ##[debug]..Evaluating secrets:
+2026-12-16T23:30:47.5139356Z ##[debug]..=> Object
+2026-12-16T23:30:47.5139616Z ##[debug]..Evaluating String:
+2026-12-16T23:30:47.5139906Z ##[debug]..=> 'GITHUB_TOKEN'
+2026-12-16T23:30:47.5142549Z ##[debug]=> '***'
+2026-12-16T23:30:47.5144677Z ##[debug]Result: '***'
+2026-12-16T23:30:47.5147634Z ##[debug]Evaluating condition for step: 'Publish APK to GitHub Release'
+2026-12-16T23:30:47.5148899Z ##[debug]Evaluating: success()
+2026-12-16T23:30:47.5149280Z ##[debug]Evaluating success:
+2026-12-16T23:30:47.5149657Z ##[debug]=> false
+2026-12-16T23:30:47.5150033Z ##[debug]Result: false

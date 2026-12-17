@@ -1,0 +1,834 @@
+﻿2026-12-16T23:30:05.0541623Z ##[debug]Evaluating condition for step: 'Build Debug APK'
+2026-12-16T23:30:05.0543618Z ##[debug]Evaluating: success()
+2026-12-16T23:30:05.0544025Z ##[debug]Evaluating success:
+2026-12-16T23:30:05.0544473Z ##[debug]=> true
+2026-12-16T23:30:05.0544832Z ##[debug]Result: true
+2026-12-16T23:30:05.0545415Z ##[debug]Starting: Build Debug APK
+2026-12-16T23:30:05.1425850Z ##[debug]Loading inputs
+2026-12-16T23:30:05.1427583Z ##[debug]Loading env
+2026-12-16T23:30:05.1436624Z ##[group]Run chmod +x gradlew
+2026-12-16T23:30:05.1436919Z [36;1mchmod +x gradlew[0m
+2026-12-16T23:30:05.1437173Z [36;1m./gradlew :app:assembleDebug[0m
+2026-12-16T23:30:05.1437537Z [36;1mcp app/build/outputs/apk/debug/app-debug.apk Filmsammlung.apk[0m
+2026-12-16T23:30:05.1467294Z shell: /usr/bin/bash -e {0}
+2026-12-16T23:30:05.1467546Z env:
+2026-12-16T23:30:05.1467844Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-16T23:30:05.1468290Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-16T23:30:05.1468747Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-16T23:30:05.1469048Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-16T23:30:05.1469341Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-16T23:30:05.1469642Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-16T23:30:05.1470046Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-16T23:30:05.1470466Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-16T23:30:05.1470764Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-16T23:30:05.1471039Z ##[endgroup]
+2026-12-16T23:30:05.1784348Z ##[debug]/usr/bin/bash -e /home/runner/work/_temp/bec88378-3243-4f0b-b464-9422926a60cb.sh
+2026-12-16T23:30:07.0953208Z Initialized native services in: /home/runner/.gradle/native
+2026-12-16T23:30:07.1073104Z Initialized jansi services in: /home/runner/.gradle/native
+2026-12-16T23:30:07.8393806Z Removing 0 daemon stop events from registry
+2026-12-16T23:30:07.8402854Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-12-16T23:30:07.9449257Z Starting process 'Gradle build daemon'. Working directory: /home/runner/.gradle/daemon/9.3.1 Command: /usr/lib/jvm/temurin-17-jdk-amd64/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED -Xmx4g -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -cp /home/runner/.gradle/wrapper/dists/gradle-9.3.1-bin/23ovyewtku6u96viwx3xl3oks/gradle-9.3.1/lib/gradle-daemon-main-9.3.1.jar -javaagent:/home/runner/.gradle/wrapper/dists/gradle-9.3.1-bin/23ovyewtku6u96viwx3xl3oks/gradle-9.3.1/lib/agents/gradle-instrumentation-agent-9.3.1.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.3.1
+2026-12-16T23:30:07.9502853Z Successfully started process 'Gradle build daemon'
+2026-12-16T23:30:09.8403242Z An attempt to start the daemon took 1.94 secs.
+2026-12-16T23:30:10.0394195Z The client will now receive all logging from the daemon (pid: 2204). The daemon log file: /home/runner/.gradle/daemon/9.3.1/daemon-2204.out.log
+2026-12-16T23:30:10.0402956Z Starting build in new daemon [memory: 4 GiB]
+2026-12-16T23:30:10.7403129Z Using 4 worker leases.
+2026-12-16T23:30:10.7428957Z Operational build model parameters: {requiresToolingModels=false, parallelProjectExecution=true, configureOnDemand=false, configurationCache=true, configurationCacheParallelStore=false, configurationCacheParallelLoad=true, isolatedProjects=false, parallelProjectConfiguration=false, intermediateModelCache=false, parallelToolingApiActions=true, invalidateCoupledProjects=false, modelAsProjectDependency=false, resilientModelBuilding=false}
+2026-12-16T23:30:11.0398668Z Received JVM installation metadata from '/usr/lib/jvm/temurin-17-jdk-amd64': {JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64, JAVA_VERSION=17.0.21.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.21.1+2, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.21.1+2, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+2026-12-16T23:30:11.4389255Z Encryption key source: default Gradle keystore (pkcs12)
+2026-12-16T23:30:12.1438320Z Calculating task graph as no cached configuration is available for tasks: :app:assembleDebug
+2026-12-16T23:30:12.1442699Z Watching the file system is configured to be enabled if available
+2026-12-16T23:30:12.2393767Z Now considering [/home/runner/work/Filmsammlung/Filmsammlung] as hierarchies to watch
+2026-12-16T23:30:12.2398678Z File system watching is active
+2026-12-16T23:30:14.0403215Z Starting Build
+2026-12-16T23:30:14.6390684Z Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+2026-12-16T23:30:15.0391136Z Settings evaluated using settings file '/home/runner/work/Filmsammlung/Filmsammlung/settings.gradle.kts'.
+2026-12-16T23:30:15.3433468Z Using local directory build cache for the root build (location = /home/runner/.gradle/caches/build-cache-1, remove unused entries = after 7 days).
+2026-12-16T23:30:15.7393814Z Projects loaded. Root project using build file '/home/runner/work/Filmsammlung/Filmsammlung/build.gradle.kts'.
+2026-12-16T23:30:15.7415299Z Included projects: [root project 'Filmsammlung', project ':app']
+2026-12-16T23:30:17.7402503Z 
+2026-12-16T23:30:17.7422941Z > Configure project :
+2026-12-16T23:30:17.7432894Z Evaluating root project 'Filmsammlung' using build file '/home/runner/work/Filmsammlung/Filmsammlung/build.gradle.kts'.
+2026-12-16T23:30:17.7457291Z Resolved plugin [id: 'com.android.application', version: '9.1.1', apply: false]
+2026-12-16T23:30:17.7472745Z Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.21', apply: false]
+2026-12-16T23:30:17.7492550Z Resolved plugin [id: 'com.google.devtools.ksp', version: '2.3.14', apply: false]
+2026-12-16T23:30:17.7512813Z Resolved plugin [id: 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin', version: '2.0.1', apply: false]
+2026-12-16T23:30:17.7522750Z Resolved plugin [id: 'com.google.gms.google-services', version: '4.5.0', apply: false]
+2026-12-16T23:30:19.7618196Z 
+2026-12-16T23:30:19.7625502Z > Configure project :app
+2026-12-16T23:30:19.7853672Z Evaluating project ':app' using build file '/home/runner/work/Filmsammlung/Filmsammlung/app/build.gradle.kts'.
+2026-12-16T23:30:19.7865667Z Resolved plugin [id: 'com.android.application', version: '9.1.1']
+2026-12-16T23:30:19.7935746Z Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.21']
+2026-12-16T23:30:19.7962791Z Resolved plugin [id: 'com.google.devtools.ksp', version: '2.3.14']
+2026-12-16T23:30:19.7967152Z Resolved plugin [id: 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin', version: '2.0.1']
+2026-12-16T23:30:19.7969718Z Resolved plugin [id: 'com.google.gms.google-services', version: '4.5.0']
+2026-12-16T23:30:19.8583567Z Using default execution profile
+2026-12-16T23:30:20.8403024Z Detected Android Gradle Plugin compose compiler configuration
+2026-12-16T23:30:20.9401825Z Detected Android Gradle Plugin compose compiler configuration
+2026-12-16T23:30:21.0403108Z Detected Android Gradle Plugin compose compiler configuration
+2026-12-16T23:30:21.1393091Z Detected Android Gradle Plugin compose compiler configuration
+2026-12-16T23:30:21.3411015Z All projects evaluated.
+2026-12-16T23:30:21.4400042Z Task path ':app:assembleDebug' matched project ':app'
+2026-12-16T23:30:21.4440592Z Task name matched 'assembleDebug'
+2026-12-16T23:30:21.4472575Z Selected primary task 'assembleDebug' from project :app
+2026-12-16T23:30:21.7403269Z Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :app:compileDebugKotlin
+2026-12-16T23:30:22.8411435Z Tasks to be executed: [task ':app:preBuild', task ':app:preDebugBuild', task ':app:mergeDebugNativeDebugMetadata', task ':app:generateDebugBuildConfig', task ':app:generateDebugResources', task ':app:processDebugGoogleServices', task ':app:packageDebugResources', task ':app:processDebugNavigationResources', task ':app:parseDebugLocalResources', task ':app:generateDebugRFile', task ':app:kspDebugKotlin', task ':app:compileDebugKotlin', task ':app:javaPreCompileDebug', task ':app:compileDebugJavaWithJavac', task ':app:generateDebugAssets', task ':app:mergeDebugAssets', task ':app:compressDebugAssets', task ':app:processDebugJavaRes', task ':app:mergeDebugJavaResource', task ':app:checkDebugDuplicateClasses', task ':app:desugarDebugFileDependencies', task ':app:mergeExtDexDebug', task ':app:mergeLibDexDebug', task ':app:checkDebugAarMetadata', task ':app:mapDebugSourceSetPaths', task ':app:compileDebugNavigationResources', task ':app:mergeDebugResources', task ':app:createDebugCompatibleScreenManifests', task ':app:extractDeepLinksDebug', task ':app:processDebugMainManifest', task ':app:processDebugManifest', task ':app:processDebugManifestForPackage', task ':app:processDebugResources', task ':app:dexBuilderDebug', task ':app:mergeProjectDexDebug', task ':app:mergeDebugJniLibFolders', task ':app:mergeDebugNativeLibs', task ':app:stripDebugDebugSymbols', task ':app:validateSigningDebug', task ':app:writeDebugAppMetadata', task ':app:writeDebugSigningConfigVersions', task ':app:packageDebug', task ':app:createDebugApkListingFileRedirect', task ':app:assembleDebug']
+2026-12-16T23:30:22.8442574Z Tasks that were excluded: []
+2026-12-16T23:30:23.3422984Z Registered task dependencies: app:debugCompileClasspath
+2026-12-16T23:30:23.4423334Z Skipping misunderstood TO dep string: androidx.compose.ui:ui-test-manifest
+2026-12-16T23:30:23.4432856Z Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+2026-12-16T23:30:23.4473019Z Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+2026-12-16T23:30:23.4512732Z Skipping misunderstood TO dep string: androidx.compose.ui:ui-tooling
+2026-12-16T23:30:23.4532759Z Skipping misunderstood TO dep string: androidx.compose.material:material-icons-core
+2026-12-16T23:30:23.4572826Z Skipping misunderstood TO dep string: androidx.compose.material:material-icons-extended
+2026-12-16T23:30:23.4589388Z Skipping misunderstood TO dep string: androidx.compose.material3:material3
+2026-12-16T23:30:23.4628079Z Skipping misunderstood TO dep string: androidx.compose.ui:ui
+2026-12-16T23:30:23.4652733Z Skipping misunderstood TO dep string: androidx.compose.ui:ui-graphics
+2026-12-16T23:30:23.4653943Z Skipping misunderstood TO dep string: androidx.compose.ui:ui-tooling-preview
+2026-12-16T23:30:23.4672672Z Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+2026-12-16T23:30:23.4691312Z Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+2026-12-16T23:30:23.4712530Z Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+2026-12-16T23:30:23.4713525Z Skipping misunderstood TO dep string: com.google.firebase:firebase-ai
+2026-12-16T23:30:23.4732712Z Skipping misunderstood TO dep string: com.google.firebase:firebase-appcheck-recaptcha
+2026-12-16T23:30:23.4740936Z Skipping misunderstood TO dep string: com.google.firebase:firebase-appcheck-debug
+2026-12-16T23:30:23.4741866Z Starting dependency analysis
+2026-12-16T23:30:23.5399200Z Registered task dependencies: app:kotlinCompilerPluginClasspath
+2026-12-16T23:30:23.5407504Z Starting dependency analysis
+2026-12-16T23:30:23.5408331Z Registered task dependencies: app:kotlinCompilerPluginClasspathDebug
+2026-12-16T23:30:23.5408952Z Starting dependency analysis
+2026-12-16T23:30:24.0393554Z Using local directory build cache for the root build (location = /home/runner/.gradle/caches/build-cache-1, remove unused entries = after 7 days).
+2026-12-16T23:30:24.3453249Z Ignoring listeners of task graph ready event, as this build (:) has already executed work.
+2026-12-16T23:30:24.3472729Z Resolve mutations for :app:preBuild (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.3523403Z Resolve mutations for :app:processDebugGoogleServices (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.3552692Z Resolve mutations for :app:generateDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.3600413Z :app:preBuild (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:24.3601355Z :app:generateDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.3602452Z :app:processDebugGoogleServices (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.3603064Z 
+2026-12-16T23:30:24.3603373Z > Task :app:preBuild UP-TO-DATE
+2026-12-16T23:30:24.3603959Z Skipping task ':app:preBuild' as it has no actions.
+2026-12-16T23:30:24.3604430Z 
+2026-12-16T23:30:24.3604728Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-16T23:30:24.3605434Z Skipping task ':app:generateDebugAssets' as it has no actions.
+2026-12-16T23:30:24.3606273Z Resolve mutations for :app:preDebugBuild (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.3607131Z :app:preDebugBuild (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.3607629Z 
+2026-12-16T23:30:24.3607922Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-16T23:30:24.3608555Z Skipping task ':app:preDebugBuild' as it has no actions.
+2026-12-16T23:30:24.3609484Z Resolve mutations for :app:mergeDebugNativeDebugMetadata (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:24.3610727Z Resolve mutations for :app:generateDebugBuildConfig (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.3611800Z :app:generateDebugBuildConfig (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.3612774Z :app:mergeDebugNativeDebugMetadata (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:24.3613694Z Resolve mutations for :app:generateDebugResources (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.3673004Z :app:generateDebugResources (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.4455460Z 
+2026-12-16T23:30:24.4488543Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-16T23:30:24.4533290Z Skipping task ':app:mergeDebugNativeDebugMetadata' as it has no source files and no previous output files.
+2026-12-16T23:30:24.4554618Z Resolve mutations for :app:processDebugNavigationResources (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:24.4571839Z :app:processDebugNavigationResources (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:24.5412430Z 
+2026-12-16T23:30:24.5436850Z > Task :app:generateDebugResources FROM-CACHE
+2026-12-16T23:30:24.5469157Z Build cache key for task ':app:generateDebugResources' is 5bd799fd9293ee1c0b8fe8d29f7bde98
+2026-12-16T23:30:24.5509047Z Task ':app:generateDebugResources' is not up-to-date because:
+2026-12-16T23:30:24.5543990Z   No history is available.
+2026-12-16T23:30:24.5576484Z Loaded cache entry for task ':app:generateDebugResources' with cache key 5bd799fd9293ee1c0b8fe8d29f7bde98
+2026-12-16T23:30:24.5596186Z Resolve mutations for :app:javaPreCompileDebug (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.5623591Z :app:javaPreCompileDebug (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.5657354Z 
+2026-12-16T23:30:24.5681087Z > Task :app:processDebugGoogleServices FROM-CACHE
+2026-12-16T23:30:24.5719716Z Build cache key for task ':app:processDebugGoogleServices' is aeb05d3ae3473a0960de8d7cb61eeedc
+2026-12-16T23:30:24.5737557Z Task ':app:processDebugGoogleServices' is not up-to-date because:
+2026-12-16T23:30:24.5780057Z   No history is available.
+2026-12-16T23:30:24.5789885Z Loaded cache entry for task ':app:processDebugGoogleServices' with cache key aeb05d3ae3473a0960de8d7cb61eeedc
+2026-12-16T23:30:24.5820986Z 
+2026-12-16T23:30:24.5853138Z > Task :app:generateDebugBuildConfig FROM-CACHE
+2026-12-16T23:30:24.5856342Z Build cache key for task ':app:generateDebugBuildConfig' is 1b39b7a729fdd79f511db4ae66b4dfa0
+2026-12-16T23:30:24.5857332Z Task ':app:generateDebugBuildConfig' is not up-to-date because:
+2026-12-16T23:30:24.5858024Z   No history is available.
+2026-12-16T23:30:24.5858884Z Loaded cache entry for task ':app:generateDebugBuildConfig' with cache key 1b39b7a729fdd79f511db4ae66b4dfa0
+2026-12-16T23:30:24.5859989Z Resolve mutations for :app:packageDebugResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.5860951Z :app:packageDebugResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.5862032Z Resolve mutations for :app:mergeDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.5863006Z :app:mergeDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:24.6428103Z 
+2026-12-16T23:30:24.6458632Z > Task :app:javaPreCompileDebug FROM-CACHE
+2026-12-16T23:30:24.6476747Z Build cache key for task ':app:javaPreCompileDebug' is d9edd36318ab0c92defd77fad80d83b9
+2026-12-16T23:30:24.6492402Z Task ':app:javaPreCompileDebug' is not up-to-date because:
+2026-12-16T23:30:24.6512883Z   No history is available.
+2026-12-16T23:30:24.6533221Z Loaded cache entry for task ':app:javaPreCompileDebug' with cache key d9edd36318ab0c92defd77fad80d83b9
+2026-12-16T23:30:24.6552696Z Resolve mutations for :app:checkDebugDuplicateClasses (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.6572601Z :app:checkDebugDuplicateClasses (Thread[included builds,5,main]) started.
+2026-12-16T23:30:24.6573253Z 
+2026-12-16T23:30:24.6592189Z > Task :app:packageDebugResources FROM-CACHE
+2026-12-16T23:30:24.6612676Z Build cache key for task ':app:packageDebugResources' is f681736b7accad74306a1badc78085a4
+2026-12-16T23:30:24.6627757Z Task ':app:packageDebugResources' is not up-to-date because:
+2026-12-16T23:30:24.6632283Z   No history is available.
+2026-12-16T23:30:24.6649127Z Loaded cache entry for task ':app:packageDebugResources' with cache key f681736b7accad74306a1badc78085a4
+2026-12-16T23:30:24.6673252Z Resolve mutations for :app:desugarDebugFileDependencies (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.6684926Z :app:desugarDebugFileDependencies (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.6702103Z 
+2026-12-16T23:30:24.6723538Z > Task :app:desugarDebugFileDependencies FROM-CACHE
+2026-12-16T23:30:24.6737081Z Build cache key for task ':app:desugarDebugFileDependencies' is ec1aff2b19de7a98cb730caf1e2b7cb8
+2026-12-16T23:30:24.6756368Z Task ':app:desugarDebugFileDependencies' is not up-to-date because:
+2026-12-16T23:30:24.6762380Z   No history is available.
+2026-12-16T23:30:24.6782763Z Loaded cache entry for task ':app:desugarDebugFileDependencies' with cache key ec1aff2b19de7a98cb730caf1e2b7cb8
+2026-12-16T23:30:24.6813603Z Resolve mutations for :app:checkDebugAarMetadata (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:24.6841290Z :app:checkDebugAarMetadata (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:25.5390557Z 
+2026-12-16T23:30:25.5391425Z > Task :app:processDebugNavigationResources FROM-CACHE
+2026-12-16T23:30:25.5393277Z Build cache key for task ':app:processDebugNavigationResources' is bdd370fb1c376aae92853e55579c6c3b
+2026-12-16T23:30:25.5394339Z Task ':app:processDebugNavigationResources' is not up-to-date because:
+2026-12-16T23:30:25.5394980Z   No history is available.
+2026-12-16T23:30:25.5395754Z Loaded cache entry for task ':app:processDebugNavigationResources' with cache key bdd370fb1c376aae92853e55579c6c3b
+2026-12-16T23:30:25.5396582Z Resolve mutations for :app:parseDebugLocalResources (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:25.5397694Z :app:parseDebugLocalResources (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:26.6406753Z 
+2026-12-16T23:30:26.6444251Z > Task :app:parseDebugLocalResources FROM-CACHE
+2026-12-16T23:30:26.6482736Z Build cache key for task ':app:parseDebugLocalResources' is c06c79654fa5b96964d403674c80c50d
+2026-12-16T23:30:26.6536936Z Task ':app:parseDebugLocalResources' is not up-to-date because:
+2026-12-16T23:30:26.6577189Z   No history is available.
+2026-12-16T23:30:26.6616932Z Loaded cache entry for task ':app:parseDebugLocalResources' with cache key c06c79654fa5b96964d403674c80c50d
+2026-12-16T23:30:26.6626868Z Resolve mutations for :app:generateDebugRFile (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:26.6657196Z :app:generateDebugRFile (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:26.6682477Z 
+2026-12-16T23:30:26.6703047Z > Task :app:generateDebugRFile FROM-CACHE
+2026-12-16T23:30:26.6760948Z Build cache key for task ':app:generateDebugRFile' is e843b9c2208be8cb16cfb2c6abe3d275
+2026-12-16T23:30:26.6807538Z Task ':app:generateDebugRFile' is not up-to-date because:
+2026-12-16T23:30:26.6860906Z   No history is available.
+2026-12-16T23:30:26.6931672Z Loaded cache entry for task ':app:generateDebugRFile' with cache key e843b9c2208be8cb16cfb2c6abe3d275
+2026-12-16T23:30:26.6987330Z Resolve mutations for :app:kspDebugKotlin (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:26.7018203Z :app:kspDebugKotlin (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:26.7407714Z 
+2026-12-16T23:30:26.7422780Z > Task :app:mergeDebugAssets
+2026-12-16T23:30:26.7443761Z Caching disabled for task ':app:mergeDebugAssets' because:
+2026-12-16T23:30:26.7462618Z   Simple merging task
+2026-12-16T23:30:26.7482335Z Task ':app:mergeDebugAssets' is not up-to-date because:
+2026-12-16T23:30:26.7482929Z   No history is available.
+2026-12-16T23:30:26.7502621Z The input changes require a full rebuild for incremental task ':app:mergeDebugAssets'.
+2026-12-16T23:30:27.2405457Z 
+2026-12-16T23:30:27.2440438Z > Task :app:checkDebugAarMetadata
+2026-12-16T23:30:27.2445726Z Caching disabled for task ':app:checkDebugAarMetadata' because:
+2026-12-16T23:30:27.2505642Z   Caching has been disabled for the task
+2026-12-16T23:30:27.2516809Z Task ':app:checkDebugAarMetadata' is not up-to-date because:
+2026-12-16T23:30:27.2536151Z   No history is available.
+2026-12-16T23:30:27.2573363Z Resolve mutations for :app:mapDebugSourceSetPaths (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2589202Z :app:mapDebugSourceSetPaths (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2613158Z 
+2026-12-16T23:30:27.2645598Z > Task :app:mapDebugSourceSetPaths
+2026-12-16T23:30:27.2663827Z Caching disabled for task ':app:mapDebugSourceSetPaths' because:
+2026-12-16T23:30:27.2674060Z   Caching has been disabled for the task
+2026-12-16T23:30:27.2676352Z Task ':app:mapDebugSourceSetPaths' is not up-to-date because:
+2026-12-16T23:30:27.2677072Z   No history is available.
+2026-12-16T23:30:27.2677930Z Resolve mutations for :app:compileDebugNavigationResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2679027Z :app:compileDebugNavigationResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2679669Z 
+2026-12-16T23:30:27.2680047Z > Task :app:compileDebugNavigationResources FROM-CACHE
+2026-12-16T23:30:27.2680978Z Build cache key for task ':app:compileDebugNavigationResources' is cbbfe6a40cca7cb5eeb37027417bff28
+2026-12-16T23:30:27.2682153Z Task ':app:compileDebugNavigationResources' is not up-to-date because:
+2026-12-16T23:30:27.2692512Z   No history is available.
+2026-12-16T23:30:27.2704156Z Loaded cache entry for task ':app:compileDebugNavigationResources' with cache key cbbfe6a40cca7cb5eeb37027417bff28
+2026-12-16T23:30:27.2705396Z Resolve mutations for :app:mergeDebugResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2706361Z :app:mergeDebugResources (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.2707320Z Resolve mutations for :app:compressDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.2708322Z :app:compressDebugAssets (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3397113Z 
+2026-12-16T23:30:27.3416557Z > Task :app:compressDebugAssets FROM-CACHE
+2026-12-16T23:30:27.3443774Z Build cache key for task ':app:compressDebugAssets' is 7ae1a959e6ff6d2774dddcd6e3bfeeb4
+2026-12-16T23:30:27.3454664Z Task ':app:compressDebugAssets' is not up-to-date because:
+2026-12-16T23:30:27.3472703Z   No history is available.
+2026-12-16T23:30:27.3496182Z Loaded cache entry for task ':app:compressDebugAssets' with cache key 7ae1a959e6ff6d2774dddcd6e3bfeeb4
+2026-12-16T23:30:27.3524944Z Resolve mutations for :app:createDebugCompatibleScreenManifests (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3554154Z :app:createDebugCompatibleScreenManifests (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3563295Z 
+2026-12-16T23:30:27.3604412Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-16T23:30:27.3628909Z Caching disabled for task ':app:createDebugCompatibleScreenManifests' because:
+2026-12-16T23:30:27.3642562Z   Caching has been disabled for the task
+2026-12-16T23:30:27.3653650Z Task ':app:createDebugCompatibleScreenManifests' is not up-to-date because:
+2026-12-16T23:30:27.3673503Z   No history is available.
+2026-12-16T23:30:27.3693878Z Resolve mutations for :app:extractDeepLinksDebug (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3702788Z :app:extractDeepLinksDebug (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3723644Z 
+2026-12-16T23:30:27.3743663Z > Task :app:extractDeepLinksDebug FROM-CACHE
+2026-12-16T23:30:27.3752560Z Build cache key for task ':app:extractDeepLinksDebug' is 4865264d545cf3a8c035f3b471d68f66
+2026-12-16T23:30:27.3774351Z Task ':app:extractDeepLinksDebug' is not up-to-date because:
+2026-12-16T23:30:27.3793741Z   No history is available.
+2026-12-16T23:30:27.3803253Z Loaded cache entry for task ':app:extractDeepLinksDebug' with cache key 4865264d545cf3a8c035f3b471d68f66
+2026-12-16T23:30:27.3822651Z Resolve mutations for :app:processDebugMainManifest (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3863749Z :app:processDebugMainManifest (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:27.3871524Z 
+2026-12-16T23:30:27.3882873Z > Task :app:checkDebugDuplicateClasses
+2026-12-16T23:30:27.3883849Z Caching disabled for task ':app:checkDebugDuplicateClasses' because:
+2026-12-16T23:30:27.3884576Z   Caching has been disabled for the task
+2026-12-16T23:30:27.3885289Z Task ':app:checkDebugDuplicateClasses' is not up-to-date because:
+2026-12-16T23:30:27.3885945Z   No history is available.
+2026-12-16T23:30:27.4418438Z Resolve mutations for :app:mergeExtDexDebug (Thread[included builds,5,main]) started.
+2026-12-16T23:30:27.4432720Z :app:mergeExtDexDebug (Thread[included builds,5,main]) started.
+2026-12-16T23:30:27.5398817Z 
+2026-12-16T23:30:27.5483758Z > Task :app:kspDebugKotlin FROM-CACHE
+2026-12-16T23:30:27.5517207Z Build cache key for task ':app:kspDebugKotlin' is f92cd253480d2f13b5be53d0da909571
+2026-12-16T23:30:27.5523068Z Task ':app:kspDebugKotlin' is not up-to-date because:
+2026-12-16T23:30:27.5582221Z   No history is available.
+2026-12-16T23:30:27.5630974Z Loaded cache entry for task ':app:kspDebugKotlin' with cache key f92cd253480d2f13b5be53d0da909571
+2026-12-16T23:30:27.5632524Z Resolve mutations for :app:compileDebugKotlin (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:27.5676989Z :app:compileDebugKotlin (Thread[Execution worker Thread 2,5,main]) started.
+2026-12-16T23:30:27.8402408Z 
+2026-12-16T23:30:27.8412956Z > Task :app:mergeDebugResources FROM-CACHE
+2026-12-16T23:30:27.8443064Z Build cache key for task ':app:mergeDebugResources' is 28806cc1cb22a2797c5b866fe017623a
+2026-12-16T23:30:27.8444192Z Task ':app:mergeDebugResources' is not up-to-date because:
+2026-12-16T23:30:27.8463246Z   No history is available.
+2026-12-16T23:30:27.8482885Z Loaded cache entry for task ':app:mergeDebugResources' with cache key 28806cc1cb22a2797c5b866fe017623a
+2026-12-16T23:30:27.8504571Z Resolve mutations for :app:mergeLibDexDebug (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.8523434Z :app:mergeLibDexDebug (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.8542602Z 
+2026-12-16T23:30:27.8567509Z > Task :app:mergeLibDexDebug FROM-CACHE
+2026-12-16T23:30:27.8583152Z Build cache key for task ':app:mergeLibDexDebug' is f4995bf505a558880da2b27f5bd1bcc0
+2026-12-16T23:30:27.8584446Z Task ':app:mergeLibDexDebug' is not up-to-date because:
+2026-12-16T23:30:27.8612502Z   No history is available.
+2026-12-16T23:30:27.8635873Z Loaded cache entry for task ':app:mergeLibDexDebug' with cache key f4995bf505a558880da2b27f5bd1bcc0
+2026-12-16T23:30:27.8660127Z Resolve mutations for :app:mergeDebugJniLibFolders (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.8683120Z :app:mergeDebugJniLibFolders (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.8702165Z 
+2026-12-16T23:30:27.8702696Z > Task :app:mergeDebugJniLibFolders
+2026-12-16T23:30:27.8722832Z Caching disabled for task ':app:mergeDebugJniLibFolders' because:
+2026-12-16T23:30:27.8746122Z   Simple merging task
+2026-12-16T23:30:27.8778794Z Task ':app:mergeDebugJniLibFolders' is not up-to-date because:
+2026-12-16T23:30:27.8781330Z   No history is available.
+2026-12-16T23:30:27.8802754Z The input changes require a full rebuild for incremental task ':app:mergeDebugJniLibFolders'.
+2026-12-16T23:30:27.9413007Z Resolve mutations for :app:mergeDebugNativeLibs (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:27.9452680Z :app:mergeDebugNativeLibs (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:28.3438776Z 
+2026-12-16T23:30:28.3482924Z > Task :app:processDebugMainManifest FROM-CACHE
+2026-12-16T23:30:28.3503856Z Build cache key for task ':app:processDebugMainManifest' is 3214a36ff001a46625768a5f6269731e
+2026-12-16T23:30:28.3552934Z Task ':app:processDebugMainManifest' is not up-to-date because:
+2026-12-16T23:30:28.3562831Z   No history is available.
+2026-12-16T23:30:28.3594531Z Loaded cache entry for task ':app:processDebugMainManifest' with cache key 3214a36ff001a46625768a5f6269731e
+2026-12-16T23:30:28.3596055Z Resolve mutations for :app:processDebugManifest (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.3632735Z :app:processDebugManifest (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.3653582Z 
+2026-12-16T23:30:28.3702426Z > Task :app:processDebugManifest FROM-CACHE
+2026-12-16T23:30:28.3742599Z Build cache key for task ':app:processDebugManifest' is 5d305a5ba48b53f7dd49ceb3d6a3eee5
+2026-12-16T23:30:28.3751476Z Task ':app:processDebugManifest' is not up-to-date because:
+2026-12-16T23:30:28.3792689Z   No history is available.
+2026-12-16T23:30:28.3808343Z Loaded cache entry for task ':app:processDebugManifest' with cache key 5d305a5ba48b53f7dd49ceb3d6a3eee5
+2026-12-16T23:30:28.3852747Z Resolve mutations for :app:processDebugManifestForPackage (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.3873308Z :app:processDebugManifestForPackage (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.4416895Z 
+2026-12-16T23:30:28.4492875Z > Task :app:processDebugManifestForPackage FROM-CACHE
+2026-12-16T23:30:28.4552888Z Build cache key for task ':app:processDebugManifestForPackage' is fde362100d53403782fe7e16cc4fcc82
+2026-12-16T23:30:28.4592680Z Task ':app:processDebugManifestForPackage' is not up-to-date because:
+2026-12-16T23:30:28.4641661Z   No history is available.
+2026-12-16T23:30:28.4702891Z Loaded cache entry for task ':app:processDebugManifestForPackage' with cache key fde362100d53403782fe7e16cc4fcc82
+2026-12-16T23:30:28.4800836Z Resolve mutations for :app:processDebugResources (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.4833625Z :app:processDebugResources (Thread[Execution worker Thread 3,5,main]) started.
+2026-12-16T23:30:28.4880834Z 
+2026-12-16T23:30:28.4956452Z > Task :app:mergeDebugNativeLibs
+2026-12-16T23:30:28.5007811Z Caching disabled for task ':app:mergeDebugNativeLibs' because:
+2026-12-16T23:30:28.5053781Z   Caching has been disabled for the task
+2026-12-16T23:30:28.5088127Z Task ':app:mergeDebugNativeLibs' is not up-to-date because:
+2026-12-16T23:30:28.5149844Z   No history is available.
+2026-12-16T23:30:28.5213003Z Resolve mutations for :app:stripDebugDebugSymbols (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:28.5272955Z :app:stripDebugDebugSymbols (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:28.7425223Z 
+2026-12-16T23:30:28.7473144Z > Task :app:stripDebugDebugSymbols
+2026-12-16T23:30:28.7497958Z Caching disabled for task ':app:stripDebugDebugSymbols' because:
+2026-12-16T23:30:28.7529571Z   Caching has been disabled for the task
+2026-12-16T23:30:28.7597001Z Task ':app:stripDebugDebugSymbols' is not up-to-date because:
+2026-12-16T23:30:28.7654214Z   No history is available.
+2026-12-16T23:30:28.7674061Z The input changes require a full rebuild for incremental task ':app:stripDebugDebugSymbols'.
+2026-12-16T23:30:28.7729691Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.7759733Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.7793076Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.7826381Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.7873506Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.7883397Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.7923476Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.7970342Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/armeabi-v7a/libdatastore_shared_counter.so' due to missing strip tool for ABI 'armeabi-v7a'. Packaging it as is.
+2026-12-16T23:30:28.7973653Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.8013252Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.8052430Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.8072590Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.8101598Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.8133059Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.8162612Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.8193893Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/x86/libandroidx.graphics.path.so' due to missing strip tool for ABI 'x86'. Packaging it as is.
+2026-12-16T23:30:28.8222616Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.8250177Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.8282544Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.8322975Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.8352795Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.8372609Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.8422907Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.8456224Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/x86/libdatastore_shared_counter.so' due to missing strip tool for ABI 'x86'. Packaging it as is.
+2026-12-16T23:30:28.8492574Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.8512393Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.8552420Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.8573811Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.8612392Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.8632472Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.8672525Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.8693384Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/x86_64/libandroidx.graphics.path.so' due to missing strip tool for ABI 'x86_64'. Packaging it as is.
+2026-12-16T23:30:28.8712440Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.8752470Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.8792458Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.8812672Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.8843349Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.8884674Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.8902512Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.8943321Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/arm64-v8a/libdatastore_shared_counter.so' due to missing strip tool for ABI 'arm64-v8a'. Packaging it as is.
+2026-12-16T23:30:28.8944920Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.8945585Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.8962323Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.9002587Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.9003300Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.9003911Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.9004661Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.9006214Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/x86_64/libdatastore_shared_counter.so' due to missing strip tool for ABI 'x86_64'. Packaging it as is.
+2026-12-16T23:30:28.9007754Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.9008361Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.9008896Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.9009568Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.9022376Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.9042465Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.9082539Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.9103318Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/arm64-v8a/libandroidx.graphics.path.so' due to missing strip tool for ABI 'arm64-v8a'. Packaging it as is.
+2026-12-16T23:30:28.9142526Z C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+2026-12-16T23:30:28.9162354Z C/C++: android.ndkPath from module build.gradle is not set
+2026-12-16T23:30:28.9202372Z C/C++: ndk.dir in local.properties is not set
+2026-12-16T23:30:28.9222513Z C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+2026-12-16T23:30:28.9262277Z C/C++: sdkFolder is /usr/local/lib/android/sdk
+2026-12-16T23:30:28.9282482Z C/C++: Folder /usr/local/lib/android/sdk/ndk/28.2.13676358 does not exist. Ignoring.
+2026-12-16T23:30:28.9322505Z C/C++: Folder /usr/local/lib/android/sdk/ndk-bundle does not exist. Ignoring.
+2026-12-16T23:30:28.9343336Z Unable to strip library '/home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/armeabi-v7a/libandroidx.graphics.path.so' due to missing strip tool for ABI 'armeabi-v7a'. Packaging it as is.
+2026-12-16T23:30:28.9362882Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2026-12-16T23:30:28.9406815Z Resolve mutations for :app:validateSigningDebug (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:28.9452480Z :app:validateSigningDebug (Thread[Execution worker,5,main]) started.
+2026-12-16T23:30:28.9472089Z 
+2026-12-16T23:30:28.9492330Z > Task :app:validateSigningDebug FAILED
+2026-12-16T23:30:28.9532548Z Caching disabled for task ':app:validateSigningDebug' because:
+2026-12-16T23:30:28.9572408Z   Caching has been disabled for the task
+2026-12-16T23:30:28.9592350Z Task ':app:validateSigningDebug' is not up-to-date because:
+2026-12-16T23:30:28.9612347Z   Task.upToDateWhen is false.
+2026-12-16T23:30:28.9652330Z 
+2026-12-16T23:30:28.9672422Z > Task :app:processDebugResources FROM-CACHE
+2026-12-16T23:30:28.9692698Z Build cache key for task ':app:processDebugResources' is b32eaeb3451650e80a4e629841d51d81
+2026-12-16T23:30:28.9732714Z Task ':app:processDebugResources' is not up-to-date because:
+2026-12-16T23:30:28.9772556Z   No history is available.
+2026-12-16T23:30:28.9792719Z Loaded cache entry for task ':app:processDebugResources' with cache key b32eaeb3451650e80a4e629841d51d81
+2026-12-16T23:30:29.0389369Z 
+2026-12-16T23:30:29.0412834Z > Task :app:mergeExtDexDebug FROM-CACHE
+2026-12-16T23:30:29.0414345Z Build cache key for task ':app:mergeExtDexDebug' is 8acaed6f995ca0d1c2104a4645389a36
+2026-12-16T23:30:29.0416243Z Task ':app:mergeExtDexDebug' is not up-to-date because:
+2026-12-16T23:30:29.0416833Z   No history is available.
+2026-12-16T23:30:29.0417572Z Loaded cache entry for task ':app:mergeExtDexDebug' with cache key 8acaed6f995ca0d1c2104a4645389a36
+2026-12-16T23:30:29.5396322Z 
+2026-12-16T23:30:29.5402728Z > Task :app:compileDebugKotlin
+2026-12-16T23:30:29.5423999Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:29.5432665Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:29.5442874Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:29.5463588Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:29.5465958Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:29.5467191Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:29.5468233Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:29.5469295Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:29.9389945Z Build cache key for ClasspathEntrySnapshotTransform: /usr/local/lib/android/sdk/build-tools/36.0.0/core-lambda-stubs.jar is f3fbbeb8db64993852a9b219938a0928
+2026-12-16T23:30:29.9403526Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/376b0eaca963c6283f4165577d5d9837/transformed/firebase-appcheck-recaptcha-20.0.0-api.jar is 7b97f3c6e53dfe4a6161cef05398b52c
+2026-12-16T23:30:29.9423217Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar is 47923674475bb880c6b5215f6f713752
+2026-12-16T23:30:30.2391145Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/376b0eaca963c6283f4165577d5d9837/transformed/firebase-appcheck-recaptcha-20.0.0-api.jar with cache key 7b97f3c6e53dfe4a6161cef05398b52c
+2026-12-16T23:30:30.2474018Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/work/Filmsammlung/Filmsammlung/app/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar with cache key 47923674475bb880c6b5215f6f713752
+2026-12-16T23:30:30.2513497Z Stored cache entry for ClasspathEntrySnapshotTransform: /usr/local/lib/android/sdk/build-tools/36.0.0/core-lambda-stubs.jar with cache key f3fbbeb8db64993852a9b219938a0928
+2026-12-16T23:30:30.2593691Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/dfc696ad2c0a3fea0290b4a7f4e8bc05/transformed/play-services-recaptchabase-16.1.0-api.jar is 93dc12a7834cc8677b6d6215e558ac4f
+2026-12-16T23:30:30.2623397Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/abe6c756b873de0cdf90ea3a4b50fc0e/transformed/play-services-base-18.5.0-api.jar is 24661bc0c25ad2024446706fb2f17633
+2026-12-16T23:30:30.2653263Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/051947a175956de39470fb52595bf4b3/transformed/recaptcha-18.7.1-api.jar is f9f6015f977d3ff7c9c7c13ebe21eb15
+2026-12-16T23:30:30.4439024Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/dfc696ad2c0a3fea0290b4a7f4e8bc05/transformed/play-services-recaptchabase-16.1.0-api.jar with cache key 93dc12a7834cc8677b6d6215e558ac4f
+2026-12-16T23:30:30.4468398Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/834d0e03afe64a1f115ea3032a17dc26/transformed/firebase-appcheck-debug-20.0.0-api.jar is 3ce9a20fa9ae2dfb51f48bff2bc2b5d1
+2026-12-16T23:30:30.4580068Z Build cache key for ClasspathEntrySnapshotTransform: /usr/local/lib/android/sdk/platforms/android-36.1/android.jar is 8165ed45f7d36d6b94bae035850126e2
+2026-12-16T23:30:30.4623653Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/834d0e03afe64a1f115ea3032a17dc26/transformed/firebase-appcheck-debug-20.0.0-api.jar with cache key 3ce9a20fa9ae2dfb51f48bff2bc2b5d1
+2026-12-16T23:30:30.4713404Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d623da6f0d7320bcd2fdf67ae4ccd84a/transformed/firebase-ai-18.1.0-api.jar is ffb66a7769b5e3dac3aa3c404ad92b90
+2026-12-16T23:30:30.4769047Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/abe6c756b873de0cdf90ea3a4b50fc0e/transformed/play-services-base-18.5.0-api.jar with cache key 24661bc0c25ad2024446706fb2f17633
+2026-12-16T23:30:30.5406019Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b096d4d221fc87e8c333df4c6b2ecb37/transformed/firebase-appcheck-20.0.0-api.jar is 0138bfd1aec307b54aba604c1734b11b
+2026-12-16T23:30:30.5493713Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b096d4d221fc87e8c333df4c6b2ecb37/transformed/firebase-appcheck-20.0.0-api.jar with cache key 0138bfd1aec307b54aba604c1734b11b
+2026-12-16T23:30:30.5586976Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1bd70ab89d8ac98a1bb35efe0dedb8fd/transformed/integrity-1.4.0-api.jar is c95fe9c17a3a91c048e280c7ebb2331f
+2026-12-16T23:30:30.6424162Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1bd70ab89d8ac98a1bb35efe0dedb8fd/transformed/integrity-1.4.0-api.jar with cache key c95fe9c17a3a91c048e280c7ebb2331f
+2026-12-16T23:30:30.6464095Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.room/room-common-jvm/2.7.0/46a9845444d0b849131baeb85bfe4051828261ad/room-common-jvm-2.7.0.jar is e7673d4c6a1f1aa225b6f7b896340bca
+2026-12-16T23:30:30.7432204Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/051947a175956de39470fb52595bf4b3/transformed/recaptcha-18.7.1-api.jar with cache key f9f6015f977d3ff7c9c7c13ebe21eb15
+2026-12-16T23:30:30.7493505Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/94750a01a494a8375cb6b0b6529b8e7d/transformed/room-runtime-release-api.jar is f7cb51f56cf15c8a227582074fde1256
+2026-12-16T23:30:30.8444043Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.room/room-common-jvm/2.7.0/46a9845444d0b849131baeb85bfe4051828261ad/room-common-jvm-2.7.0.jar with cache key e7673d4c6a1f1aa225b6f7b896340bca
+2026-12-16T23:30:30.8478665Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9bbe4f0a460f66db9ee6bdeb49492af0/transformed/room-ktx-2.7.0-api.jar is 53a5764742dc1c5fdea3caae5c960a2c
+2026-12-16T23:30:30.9443831Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9bbe4f0a460f66db9ee6bdeb49492af0/transformed/room-ktx-2.7.0-api.jar with cache key 53a5764742dc1c5fdea3caae5c960a2c
+2026-12-16T23:30:30.9484145Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d4b0f2f5ed21aca0c5ee3a3db4741e7b/transformed/material3-release-api.jar is 0996173d75f9505a3a6cfab40e5e9fdb
+2026-12-16T23:30:31.2392144Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/94750a01a494a8375cb6b0b6529b8e7d/transformed/room-runtime-release-api.jar with cache key f7cb51f56cf15c8a227582074fde1256
+2026-12-16T23:30:31.2434272Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a2167975402d2cddb2c5c2ecefb47c0f/transformed/ui-tooling-data-release-api.jar is 1753c41455b9ab698b8e2b97e81b739f
+2026-12-16T23:30:31.2466827Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a2167975402d2cddb2c5c2ecefb47c0f/transformed/ui-tooling-data-release-api.jar with cache key 1753c41455b9ab698b8e2b97e81b739f
+2026-12-16T23:30:31.2527261Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5eddf8aeaf757295de1e7b7553a9c5dd/transformed/ui-util-release-api.jar is 6a23b28719e65c1652f75b36fc77cd0f
+2026-12-16T23:30:31.3395998Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5eddf8aeaf757295de1e7b7553a9c5dd/transformed/ui-util-release-api.jar with cache key 6a23b28719e65c1652f75b36fc77cd0f
+2026-12-16T23:30:31.3413581Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c051ef0507a64c48bb4ca4aa34b3b7ab/transformed/ui-unit-release-api.jar is 1967e41ca9b1f26b4fbc04759950aa33
+2026-12-16T23:30:31.4416655Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c051ef0507a64c48bb4ca4aa34b3b7ab/transformed/ui-unit-release-api.jar with cache key 1967e41ca9b1f26b4fbc04759950aa33
+2026-12-16T23:30:31.4469672Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d623da6f0d7320bcd2fdf67ae4ccd84a/transformed/firebase-ai-18.1.0-api.jar with cache key ffb66a7769b5e3dac3aa3c404ad92b90
+2026-12-16T23:30:31.4494953Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/428a9291fd7cbb9a88fa4282fb87ee4b/transformed/foundation-layout-release-api.jar is cdd82a020ef956fb7252197e7a8a4e2d
+2026-12-16T23:30:31.4553495Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/74c5af041932ecbe89cd47737c7e4c59/transformed/material-ripple-release-api.jar is 8607c63f5fff380a51009005806c9463
+2026-12-16T23:30:31.4593669Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/74c5af041932ecbe89cd47737c7e4c59/transformed/material-ripple-release-api.jar with cache key 8607c63f5fff380a51009005806c9463
+2026-12-16T23:30:31.4663433Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b932ff53b7042c484b180beff8ee3b67/transformed/foundation-release-api.jar is c3278c11d4299cb976c8a4a79121b088
+2026-12-16T23:30:31.6404148Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/428a9291fd7cbb9a88fa4282fb87ee4b/transformed/foundation-layout-release-api.jar with cache key cdd82a020ef956fb7252197e7a8a4e2d
+2026-12-16T23:30:31.6423499Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1f2d693507777a3007563fedf692a0b6/transformed/animation-core-release-api.jar is cc45204aa7d2193720d6dd00bc3f7a7d
+2026-12-16T23:30:31.7444030Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d4b0f2f5ed21aca0c5ee3a3db4741e7b/transformed/material3-release-api.jar with cache key 0996173d75f9505a3a6cfab40e5e9fdb
+2026-12-16T23:30:31.7453673Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/da30e07ba71c0ec2f34ad5ab30325943/transformed/animation-release-api.jar is 59d99d04e52a079ee8d4893eecf98b37
+2026-12-16T23:30:31.7519096Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1f2d693507777a3007563fedf692a0b6/transformed/animation-core-release-api.jar with cache key cc45204aa7d2193720d6dd00bc3f7a7d
+2026-12-16T23:30:31.7563644Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9241f0e60be5f480edb33f646a3d0cba/transformed/ui-geometry-release-api.jar is 22d441a8592abffc42f99048977c940e
+2026-12-16T23:30:31.7576819Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9241f0e60be5f480edb33f646a3d0cba/transformed/ui-geometry-release-api.jar with cache key 22d441a8592abffc42f99048977c940e
+2026-12-16T23:30:31.8433670Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/90fc318d905f2ce0169d8e38906c90bc/transformed/ui-text-release-api.jar is 0ce094d7c9f31c7ebf50a162bb2dd527
+2026-12-16T23:30:31.8473696Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/da30e07ba71c0ec2f34ad5ab30325943/transformed/animation-release-api.jar with cache key 59d99d04e52a079ee8d4893eecf98b37
+2026-12-16T23:30:31.8513432Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b3f1b93f6337bd51211f579d8736161b/transformed/ui-tooling-preview-release-api.jar is 07d567df2afe68c05474f7dec91ec992
+2026-12-16T23:30:31.8560182Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b3f1b93f6337bd51211f579d8736161b/transformed/ui-tooling-preview-release-api.jar with cache key 07d567df2afe68c05474f7dec91ec992
+2026-12-16T23:30:31.8593287Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c30e66a79161719f34c58d2db439a807/transformed/ui-graphics-release-api.jar is 56cadd3c7d263413ab86975681c326cf
+2026-12-16T23:30:32.0450844Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c30e66a79161719f34c58d2db439a807/transformed/ui-graphics-release-api.jar with cache key 56cadd3c7d263413ab86975681c326cf
+2026-12-16T23:30:32.0453455Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5611c71d53fc57ef1eaa146b6b6ba59c/transformed/ui-tooling-release-api.jar is aabf451a466726eea7cfe4bf7021f901
+2026-12-16T23:30:32.0493590Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/90fc318d905f2ce0169d8e38906c90bc/transformed/ui-text-release-api.jar with cache key 0ce094d7c9f31c7ebf50a162bb2dd527
+2026-12-16T23:30:32.0524998Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5342a3b482acc82c6237eaa921536c68/transformed/runtime-saveable-release-api.jar is 5a93f55d5ca746b74633ed7ae418a2b3
+2026-12-16T23:30:32.1413805Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5342a3b482acc82c6237eaa921536c68/transformed/runtime-saveable-release-api.jar with cache key 5a93f55d5ca746b74633ed7ae418a2b3
+2026-12-16T23:30:32.1454776Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/8bed1abce822cda48a1cc17cfab0462a/transformed/runtime-release-api.jar is 34fec1de8e4747d0b40bb1ebb49685b6
+2026-12-16T23:30:32.1537339Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5611c71d53fc57ef1eaa146b6b6ba59c/transformed/ui-tooling-release-api.jar with cache key aabf451a466726eea7cfe4bf7021f901
+2026-12-16T23:30:32.1567094Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7b3b4da2caeb4b0f79cd54b545b2dee3/transformed/fragment-1.1.0-api.jar is df048ab953ed81686aed3cd425d08a07
+2026-12-16T23:30:32.1633394Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7b3b4da2caeb4b0f79cd54b545b2dee3/transformed/fragment-1.1.0-api.jar with cache key df048ab953ed81686aed3cd425d08a07
+2026-12-16T23:30:32.1667428Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/8e45c0d6125a35debd69bd74c2175fdb/transformed/loader-1.0.0-api.jar is 884b5c08d98183bd8c3762387b8352dc
+2026-12-16T23:30:32.1767960Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/8e45c0d6125a35debd69bd74c2175fdb/transformed/loader-1.0.0-api.jar with cache key 884b5c08d98183bd8c3762387b8352dc
+2026-12-16T23:30:32.1823655Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d8eb6e0c71fa92ceb103388ca7d64bc5/transformed/lifecycle-livedata-core-ktx-2.8.7-api.jar is b4ecb616631c41ef60cfe33656315b2d
+2026-12-16T23:30:32.2432213Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d8eb6e0c71fa92ceb103388ca7d64bc5/transformed/lifecycle-livedata-core-ktx-2.8.7-api.jar with cache key b4ecb616631c41ef60cfe33656315b2d
+2026-12-16T23:30:32.2522228Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/024c63acff66bf663b4cef302afb90cb/transformed/lifecycle-livedata-2.8.7-api.jar is 1863e6832f0aa9f6288f139be09791f9
+2026-12-16T23:30:32.2584118Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/024c63acff66bf663b4cef302afb90cb/transformed/lifecycle-livedata-2.8.7-api.jar with cache key 1863e6832f0aa9f6288f139be09791f9
+2026-12-16T23:30:32.2633966Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/cb961a32ec05e933d06e8835b0cd4a0f/transformed/lifecycle-livedata-core-2.8.7-api.jar is e1e04ff35f8ecbaec2cc695e28fa28c7
+2026-12-16T23:30:32.2757374Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/cb961a32ec05e933d06e8835b0cd4a0f/transformed/lifecycle-livedata-core-2.8.7-api.jar with cache key e1e04ff35f8ecbaec2cc695e28fa28c7
+2026-12-16T23:30:32.2786208Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common-jvm/2.8.7/7174a594afb73a9ad9ac9074ce78b94af3cc52a7/lifecycle-common-jvm-2.8.7.jar is 26a4b8152d75bec250f4d2734d583dd6
+2026-12-16T23:30:32.3424899Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common-jvm/2.8.7/7174a594afb73a9ad9ac9074ce78b94af3cc52a7/lifecycle-common-jvm-2.8.7.jar with cache key 26a4b8152d75bec250f4d2734d583dd6
+2026-12-16T23:30:32.3463629Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b231ab15820ce82b9c535ff28c8ce60a/transformed/lifecycle-viewmodel-2.8.7-api.jar is 188d44c26223f4d3bfad96c0772871b0
+2026-12-16T23:30:32.3503658Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b932ff53b7042c484b180beff8ee3b67/transformed/foundation-release-api.jar with cache key c3278c11d4299cb976c8a4a79121b088
+2026-12-16T23:30:32.3553712Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/151e066f4221d4baeeafaeed94976a54/transformed/lifecycle-viewmodel-release-api.jar is eeb35ba25e2f20d29415d4568b5a84d0
+2026-12-16T23:30:32.3704019Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b231ab15820ce82b9c535ff28c8ce60a/transformed/lifecycle-viewmodel-2.8.7-api.jar with cache key 188d44c26223f4d3bfad96c0772871b0
+2026-12-16T23:30:32.3724213Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.10.2/c8705d275d81f19e8afaf3ff9b5bf7a4b6b6c19b/kotlinx-coroutines-android-1.10.2.jar is fb6aab35fdbaaadf65dcd68ff7cd12e0
+2026-12-16T23:30:32.3763873Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.10.2/c8705d275d81f19e8afaf3ff9b5bf7a4b6b6c19b/kotlinx-coroutines-android-1.10.2.jar with cache key fb6aab35fdbaaadf65dcd68ff7cd12e0
+2026-12-16T23:30:32.3803681Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar is a6ac747f3b99b2ade5b3a4e1450ef062
+2026-12-16T23:30:32.3813606Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/151e066f4221d4baeeafaeed94976a54/transformed/lifecycle-viewmodel-release-api.jar with cache key eeb35ba25e2f20d29415d4568b5a84d0
+2026-12-16T23:30:32.3861166Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-play-services/1.10.2/61cc2b7de54f902c76fb2e3649bb1cd890a4a1cc/kotlinx-coroutines-play-services-1.10.2.jar is b6a760cfa6f5a74c1436f85f6de457f3
+2026-12-16T23:30:32.3907078Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-play-services/1.10.2/61cc2b7de54f902c76fb2e3649bb1cd890a4a1cc/kotlinx-coroutines-play-services-1.10.2.jar with cache key b6a760cfa6f5a74c1436f85f6de457f3
+2026-12-16T23:30:32.3921849Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/6116e5316be70ddcff38a89a51f26d2d/transformed/play-services-tasks-18.4.0-api.jar is 174a2c72628e206615b25d456ff33431
+2026-12-16T23:30:32.4445892Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/6116e5316be70ddcff38a89a51f26d2d/transformed/play-services-tasks-18.4.0-api.jar with cache key 174a2c72628e206615b25d456ff33431
+2026-12-16T23:30:32.4563967Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/cb38038581702461b16b0a509efd4185/transformed/play-services-basement-18.8.0-api.jar is 5df17975ffd471385cb81e701b24efe3
+2026-12-16T23:30:32.4592988Z Stored cache entry for ClasspathEntrySnapshotTransform: /usr/local/lib/android/sdk/platforms/android-36.1/android.jar with cache key 8165ed45f7d36d6b94bae035850126e2
+2026-12-16T23:30:32.4595782Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b826b9ddf65c2cd2d93e6e7287482bc7/transformed/viewpager-1.0.0-api.jar is f9f7bff980fdc7ace7ed62f7a3b0b232
+2026-12-16T23:30:32.4656164Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/8bed1abce822cda48a1cc17cfab0462a/transformed/runtime-release-api.jar with cache key 34fec1de8e4747d0b40bb1ebb49685b6
+2026-12-16T23:30:32.4675918Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a22a4fe0311a293a7621795c030720dd/transformed/customview-1.0.0-api.jar is 293cb770b705ca90115a8c12830b14b4
+2026-12-16T23:30:32.4719079Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b826b9ddf65c2cd2d93e6e7287482bc7/transformed/viewpager-1.0.0-api.jar with cache key f9f7bff980fdc7ace7ed62f7a3b0b232
+2026-12-16T23:30:32.4733974Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/668ccb7aa6f8692ef180355622ab5fa1/transformed/core-1.18.0-api.jar is c2fc15fb0aede912fbce0955382db3a2
+2026-12-16T23:30:32.4773534Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a22a4fe0311a293a7621795c030720dd/transformed/customview-1.0.0-api.jar with cache key 293cb770b705ca90115a8c12830b14b4
+2026-12-16T23:30:32.4808654Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1b77b97492e6cafee6356e53ac956f5c/transformed/lifecycle-runtime-release-api.jar is 184c4e97cfd5c1b7e57859e54ac000b1
+2026-12-16T23:30:32.4844455Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/cb38038581702461b16b0a509efd4185/transformed/play-services-basement-18.8.0-api.jar with cache key 5df17975ffd471385cb81e701b24efe3
+2026-12-16T23:30:32.5426142Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1b77b97492e6cafee6356e53ac956f5c/transformed/lifecycle-runtime-release-api.jar with cache key 184c4e97cfd5c1b7e57859e54ac000b1
+2026-12-16T23:30:32.5487446Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c7bd6bc77fdaa9f56bb8e017775e842c/transformed/lifecycle-viewmodel-savedstate-2.8.7-api.jar is dc32ce26fb7567f12e61c853f3e1e660
+2026-12-16T23:30:32.5494079Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ee783c358662004187d3e3a55a08210d/transformed/lifecycle-viewmodel-ktx-2.8.7-api.jar is d30d2cc7eac8514aadee8e734807eccc
+2026-12-16T23:30:32.5528919Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c7bd6bc77fdaa9f56bb8e017775e842c/transformed/lifecycle-viewmodel-savedstate-2.8.7-api.jar with cache key dc32ce26fb7567f12e61c853f3e1e660
+2026-12-16T23:30:32.5574792Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ee783c358662004187d3e3a55a08210d/transformed/lifecycle-viewmodel-ktx-2.8.7-api.jar with cache key d30d2cc7eac8514aadee8e734807eccc
+2026-12-16T23:30:32.5607039Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c5edab88c89ae925a711059000fa4278/transformed/lifecycle-runtime-compose-release-api.jar is bd35b1ee7b2d490fe50ac01c5128fb41
+2026-12-16T23:30:32.5643493Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a5588862decd5d49eade9a4129fdc0c9/transformed/lifecycle-runtime-ktx-release-api.jar is cae18ec374cfc4b99b353817d9133a62
+2026-12-16T23:30:32.5692916Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a5588862decd5d49eade9a4129fdc0c9/transformed/lifecycle-runtime-ktx-release-api.jar with cache key cae18ec374cfc4b99b353817d9133a62
+2026-12-16T23:30:32.5764638Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/87c9e40a4e574be8ed91992e8bbb971b/transformed/lifecycle-viewmodel-compose-release-api.jar is 8462d1c2eed4fc9f6d341e1a35229d13
+2026-12-16T23:30:32.5783505Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/c5edab88c89ae925a711059000fa4278/transformed/lifecycle-runtime-compose-release-api.jar with cache key bd35b1ee7b2d490fe50ac01c5128fb41
+2026-12-16T23:30:32.5863593Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7146d837baa70e18b59e4cb29df829ca/transformed/material-icons-extended-release-api.jar is b83af315d903e735ca23d8de58747efa
+2026-12-16T23:30:32.5883508Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/87c9e40a4e574be8ed91992e8bbb971b/transformed/lifecycle-viewmodel-compose-release-api.jar with cache key 8462d1c2eed4fc9f6d341e1a35229d13
+2026-12-16T23:30:32.5930396Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/695c1acbac37b5515b6ff266d1ecd8c1/transformed/material-icons-core-release-api.jar is 5e43845d871a18603d896c5e3a1743e0
+2026-12-16T23:30:32.6413762Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/668ccb7aa6f8692ef180355622ab5fa1/transformed/core-1.18.0-api.jar with cache key c2fc15fb0aede912fbce0955382db3a2
+2026-12-16T23:30:32.6454252Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1c4c18bb250b1a33ad01aef28c2f4b35/transformed/ui-release-api.jar is 67a27f570922437ad65100f12c7d863b
+2026-12-16T23:30:32.6463862Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/695c1acbac37b5515b6ff266d1ecd8c1/transformed/material-icons-core-release-api.jar with cache key 5e43845d871a18603d896c5e3a1743e0
+2026-12-16T23:30:32.7427369Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3c1b58081304713c1f432d93ec0ae188/transformed/ui-test-manifest-1.7.0-api.jar is ca97c0a530de4cd2a9fdea6d0fcd1601
+2026-12-16T23:30:32.7460391Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3c1b58081304713c1f432d93ec0ae188/transformed/ui-test-manifest-1.7.0-api.jar with cache key ca97c0a530de4cd2a9fdea6d0fcd1601
+2026-12-16T23:30:32.7483536Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7f41758466fe6826603e658abdee09cb/transformed/activity-1.10.1-api.jar is 6d9776ae341429d0979a14f64cc242f2
+2026-12-16T23:30:32.8454135Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7f41758466fe6826603e658abdee09cb/transformed/activity-1.10.1-api.jar with cache key 6d9776ae341429d0979a14f64cc242f2
+2026-12-16T23:30:32.8473640Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3f492bfd5c92e701dfbab000ed7f95d2/transformed/activity-ktx-1.10.1-api.jar is b7f566b699da0eafe32d13e4f31f3b59
+2026-12-16T23:30:32.8493679Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar with cache key a6ac747f3b99b2ade5b3a4e1450ef062
+2026-12-16T23:30:32.8507515Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3f492bfd5c92e701dfbab000ed7f95d2/transformed/activity-ktx-1.10.1-api.jar with cache key b7f566b699da0eafe32d13e4f31f3b59
+2026-12-16T23:30:32.8531209Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d7c253a5523eda6e6802dfb836fbe56c/transformed/activity-compose-1.10.1-api.jar is b27a9f02cdca496908e3ef6f1fb7894c
+2026-12-16T23:30:32.8553440Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b1bf74ee3863dadb79a1b6ed259d7fe5/transformed/core-ktx-1.18.0-api.jar is e237a5142975a03b6734df84a24e55e6
+2026-12-16T23:30:32.8583318Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/d7c253a5523eda6e6802dfb836fbe56c/transformed/activity-compose-1.10.1-api.jar with cache key b27a9f02cdca496908e3ef6f1fb7894c
+2026-12-16T23:30:32.9414379Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okhttp3/logging-interceptor/4.10.0/ae7524eec42d4ab0c3a7cb93da010cf9bcc5007c/logging-interceptor-4.10.0.jar is 6f48c4338bc3a138b02f5ed021525351
+2026-12-16T23:30:32.9417688Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okhttp3/logging-interceptor/4.10.0/ae7524eec42d4ab0c3a7cb93da010cf9bcc5007c/logging-interceptor-4.10.0.jar with cache key 6f48c4338bc3a138b02f5ed021525351
+2026-12-16T23:30:32.9435513Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.retrofit2/converter-moshi/2.12.0/bf4559b4cdc2002bbe6a025e36cb4252552101f7/converter-moshi-2.12.0.jar is a54c03fd7eb85ce564ae19695823ce8b
+2026-12-16T23:30:32.9463663Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.retrofit2/converter-moshi/2.12.0/bf4559b4cdc2002bbe6a025e36cb4252552101f7/converter-moshi-2.12.0.jar with cache key a54c03fd7eb85ce564ae19695823ce8b
+2026-12-16T23:30:32.9466477Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.retrofit2/retrofit/2.12.0/6b90753ddd52e2c30f778af266253e5390b7ae24/retrofit-2.12.0.jar is bf4b9ccc990b69c261eac9685146a95b
+2026-12-16T23:30:32.9490201Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.retrofit2/retrofit/2.12.0/6b90753ddd52e2c30f778af266253e5390b7ae24/retrofit-2.12.0.jar with cache key bf4b9ccc990b69c261eac9685146a95b
+2026-12-16T23:30:32.9523387Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp/4.10.0/cd63657ac15770ed1420647154c9f44645533bef/okhttp-4.10.0.jar is c58e76882cbc24565a7cdece22f4c09a
+2026-12-16T23:30:33.0413841Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/b1bf74ee3863dadb79a1b6ed259d7fe5/transformed/core-ktx-1.18.0-api.jar with cache key e237a5142975a03b6734df84a24e55e6
+2026-12-16T23:30:33.0453760Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.moshi/moshi-kotlin/1.15.2/7b1097b592daa615344f3d52d5a4147d4eb29583/moshi-kotlin-1.15.2.jar is 37bc5c7379baf40c7a5889d7f66079e0
+2026-12-16T23:30:33.0473653Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.moshi/moshi-kotlin/1.15.2/7b1097b592daa615344f3d52d5a4147d4eb29583/moshi-kotlin-1.15.2.jar with cache key 37bc5c7379baf40c7a5889d7f66079e0
+2026-12-16T23:30:33.0480044Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.8.21/662838019bc1141f8a311180d93b9e13765c7f55/kotlin-reflect-1.8.21.jar is 38a491b23fe083aa71a344f504c56047
+2026-12-16T23:30:33.2414216Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp/4.10.0/cd63657ac15770ed1420647154c9f44645533bef/okhttp-4.10.0.jar with cache key c58e76882cbc24565a7cdece22f4c09a
+2026-12-16T23:30:33.2417016Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.moshi/moshi/1.15.2/8e9a6b11929c7c162a4ded3bb064cbd514af639a/moshi-1.15.2.jar is 0fbe47240c0624073f7651361d85bca0
+2026-12-16T23:30:33.2443766Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.moshi/moshi/1.15.2/8e9a6b11929c7c162a4ded3bb064cbd514af639a/moshi-1.15.2.jar with cache key 0fbe47240c0624073f7651361d85bca0
+2026-12-16T23:30:33.2460407Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.21/67f57e154437cd9e6e9cf368394b95814836ff88/kotlin-stdlib-jdk8-1.8.21.jar is 5c6de26d172490564d09aa5dbefe1cc8
+2026-12-16T23:30:33.2473912Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.21/67f57e154437cd9e6e9cf368394b95814836ff88/kotlin-stdlib-jdk8-1.8.21.jar with cache key 5c6de26d172490564d09aa5dbefe1cc8
+2026-12-16T23:30:33.2493460Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9cb5997135d6a3c113c9b20df4a4cc97/transformed/firebase-common-23.0.0-api.jar is f3d475512501a88820d0a7d71df0a1aa
+2026-12-16T23:30:33.3406836Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/9cb5997135d6a3c113c9b20df4a4cc97/transformed/firebase-common-23.0.0-api.jar with cache key f3d475512501a88820d0a7d71df0a1aa
+2026-12-16T23:30:33.3409702Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a5b65eb4f4566b31175278565c83aed3/transformed/firebase-components-20.0.0-api.jar is f48d69f69b3bb24856a3b976076c6f9b
+2026-12-16T23:30:33.3433886Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/a5b65eb4f4566b31175278565c83aed3/transformed/firebase-components-20.0.0-api.jar with cache key f48d69f69b3bb24856a3b976076c6f9b
+2026-12-16T23:30:33.3453399Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-annotations/18.0.0/85d6dcad57d6a54b2c309135c0ccf751f4afa8a8/firebase-annotations-18.0.0.jar is 404e00cb5b5ed8972a2a80fd9fef58ed
+2026-12-16T23:30:33.3473561Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-annotations/18.0.0/85d6dcad57d6a54b2c309135c0ccf751f4afa8a8/firebase-annotations-18.0.0.jar with cache key 404e00cb5b5ed8972a2a80fd9fef58ed
+2026-12-16T23:30:33.3476434Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.8.21/662838019bc1141f8a311180d93b9e13765c7f55/kotlin-reflect-1.8.21.jar with cache key 38a491b23fe083aa71a344f504c56047
+2026-12-16T23:30:33.3493418Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/553e11253303b257180e0e449b9501eb/transformed/savedstate-1.2.1-api.jar is 30170d2f8932d58c0353dc73d21fed11
+2026-12-16T23:30:33.3514673Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3f5cfde8d0b0d6eac9421dffac940b5a/transformed/savedstate-ktx-1.2.1-api.jar is 91dfc05be9b724db985651cb7d709cbe
+2026-12-16T23:30:33.3532227Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3f5cfde8d0b0d6eac9421dffac940b5a/transformed/savedstate-ktx-1.2.1-api.jar with cache key 91dfc05be9b724db985651cb7d709cbe
+2026-12-16T23:30:33.3554431Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/553e11253303b257180e0e449b9501eb/transformed/savedstate-1.2.1-api.jar with cache key 30170d2f8932d58c0353dc73d21fed11
+2026-12-16T23:30:33.4405235Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/f445c00db034c0fcaf9a5cd2e619277a/transformed/annotation-experimental-1.4.1-api.jar is 4de558705ba2002ff3f06bebe2583e0e
+2026-12-16T23:30:33.4423590Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ea5c83680139d86851272b9d95fe7e7e/transformed/core-viewtree-1.0.0-api.jar is 5a8b1134ffd84f0cf5852c6c8c14b9f7
+2026-12-16T23:30:33.4426675Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ea5c83680139d86851272b9d95fe7e7e/transformed/core-viewtree-1.0.0-api.jar with cache key 5a8b1134ffd84f0cf5852c6c8c14b9f7
+2026-12-16T23:30:33.4453518Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/f445c00db034c0fcaf9a5cd2e619277a/transformed/annotation-experimental-1.4.1-api.jar with cache key 4de558705ba2002ff3f06bebe2583e0e
+2026-12-16T23:30:33.4456012Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/078f1c0d65f7e430fa61553db585e4cf/transformed/versionedparcelable-1.1.1-api.jar is d1cc2012bf5cb03ce1d52026896958ba
+2026-12-16T23:30:33.4473648Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/1.8.21/7473b8cd3c0ef9932345baf569bc398e8a717046/kotlin-stdlib-jdk7-1.8.21.jar is d9485d2f83b4040958b11b28cef8ae8c
+2026-12-16T23:30:33.4494135Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/1.8.21/7473b8cd3c0ef9932345baf569bc398e8a717046/kotlin-stdlib-jdk7-1.8.21.jar with cache key d9485d2f83b4040958b11b28cef8ae8c
+2026-12-16T23:30:33.4513268Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/1c4c18bb250b1a33ad01aef28c2f4b35/transformed/ui-release-api.jar with cache key 67a27f570922437ad65100f12c7d863b
+2026-12-16T23:30:33.4533297Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.4.2/bc60b5568a66d765a9fe8e266fd0c6c727e0b50b/collection-jvm-1.4.2.jar is 4069301371539030048d639de4ecf022
+2026-12-16T23:30:33.4573424Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/078f1c0d65f7e430fa61553db585e4cf/transformed/versionedparcelable-1.1.1-api.jar with cache key d1cc2012bf5cb03ce1d52026896958ba
+2026-12-16T23:30:33.4593485Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okio/okio-jvm/3.7.0/276b999b41f7dcde00054848fc53af338d86b349/okio-jvm-3.7.0.jar is 5ea70d095d8cfb9c36b02e839b4d508b
+2026-12-16T23:30:33.4613345Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5a0f46247f8da625811fafef0f3981c5/transformed/security-crypto-1.1.0-alpha03-api.jar is c06f63c00e377b8abe24f35e8d38396a
+2026-12-16T23:30:33.4633562Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/5a0f46247f8da625811fafef0f3981c5/transformed/security-crypto-1.1.0-alpha03-api.jar with cache key c06f63c00e377b8abe24f35e8d38396a
+2026-12-16T23:30:33.4653321Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3fc4d3f8e669e81a264c5915337fef44/transformed/sqlite-framework-release-api.jar is 83ff869c6ca7483cc2850fe9cd9aebf6
+2026-12-16T23:30:33.5393129Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3fc4d3f8e669e81a264c5915337fef44/transformed/sqlite-framework-release-api.jar with cache key 83ff869c6ca7483cc2850fe9cd9aebf6
+2026-12-16T23:30:33.5395194Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ea769bb47ff57a8385d54828fbc67b58/transformed/sqlite-release-api.jar is 7456a9fdddef9f5258a1b1e220f3c3de
+2026-12-16T23:30:33.5396871Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/ea769bb47ff57a8385d54828fbc67b58/transformed/sqlite-release-api.jar with cache key 7456a9fdddef9f5258a1b1e220f3c3de
+2026-12-16T23:30:33.5398647Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3668ef4eb247924410321dd6192195fe/transformed/core-runtime-2.2.0-api.jar is 2c939ef122b967bd8ab2bd4088accad6
+2026-12-16T23:30:33.5400523Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3668ef4eb247924410321dd6192195fe/transformed/core-runtime-2.2.0-api.jar with cache key 2c939ef122b967bd8ab2bd4088accad6
+2026-12-16T23:30:33.5409482Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3/core-common-2.2.0.jar is 992734b42a3369213035313601fc0558
+2026-12-16T23:30:33.6454947Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3/core-common-2.2.0.jar with cache key 992734b42a3369213035313601fc0558
+2026-12-16T23:30:33.6483905Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar is 8cdd3c9ef155ee2ea5b33b7670b632fc
+2026-12-16T23:30:33.6515893Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.squareup.okio/okio-jvm/3.7.0/276b999b41f7dcde00054848fc53af338d86b349/okio-jvm-3.7.0.jar with cache key 5ea70d095d8cfb9c36b02e839b4d508b
+2026-12-16T23:30:33.6538076Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar is fb3d8ca2fb130b3ff47b5694ca1dbd42
+2026-12-16T23:30:33.6572631Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar with cache key 8cdd3c9ef155ee2ea5b33b7670b632fc
+2026-12-16T23:30:33.6583394Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar is c5f957c83fe1e6ed9e31e75699069624
+2026-12-16T23:30:33.6593456Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar with cache key c5f957c83fe1e6ed9e31e75699069624
+2026-12-16T23:30:33.6613349Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar is f665982c8d5c5d9a515e1ad9ac5c2512
+2026-12-16T23:30:33.6635728Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar with cache key f665982c8d5c5d9a515e1ad9ac5c2512
+2026-12-16T23:30:33.6653466Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar is 7fbeecbb9f0b53692b76f29898378f82
+2026-12-16T23:30:33.7434111Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar with cache key 7fbeecbb9f0b53692b76f29898378f82
+2026-12-16T23:30:33.7436927Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.4.2/bc60b5568a66d765a9fe8e266fd0c6c727e0b50b/collection-jvm-1.4.2.jar with cache key 4069301371539030048d639de4ecf022
+2026-12-16T23:30:33.7480503Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/42ac935f2c8d8e5cc2e05fef3631bb4f/transformed/firebase-appcheck-interop-18.0.0-api.jar is 42236962b53c9966dbfb4012a503a3d1
+2026-12-16T23:30:33.7498986Z Build cache key for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3e7a7889f62516ec34db378728c59873/transformed/core-common-2.0.4-api.jar is 1d25cc3ca4e0812dfc233edb94c91484
+2026-12-16T23:30:33.7514351Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/42ac935f2c8d8e5cc2e05fef3631bb4f/transformed/firebase-appcheck-interop-18.0.0-api.jar with cache key 42236962b53c9966dbfb4012a503a3d1
+2026-12-16T23:30:33.7523182Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/3e7a7889f62516ec34db378728c59873/transformed/core-common-2.0.4-api.jar with cache key 1d25cc3ca4e0812dfc233edb94c91484
+2026-12-16T23:30:34.2394249Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar with cache key fb3d8ca2fb130b3ff47b5694ca1dbd42
+2026-12-16T23:30:34.7389763Z Stored cache entry for ClasspathEntrySnapshotTransform: /home/runner/.gradle/caches/9.3.1/transforms/7146d837baa70e18b59e4cb29df829ca/transformed/material-icons-extended-release-api.jar with cache key b83af315d903e735ca23d8de58747efa
+2026-12-16T23:30:35.9408227Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9443008Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9462757Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9482729Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9502589Z Build cache key for task ':app:compileDebugKotlin' is 318ee947956f167e71405a20ecdf300e
+2026-12-16T23:30:35.9503615Z Task ':app:compileDebugKotlin' is not up-to-date because:
+2026-12-16T23:30:35.9522357Z   No history is available.
+2026-12-16T23:30:35.9542617Z The input changes require a full rebuild for incremental task ':app:compileDebugKotlin'.
+2026-12-16T23:30:35.9562688Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9563871Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9584624Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9602674Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9604207Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9622887Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9642935Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9662733Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9673244Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/java', not found
+2026-12-16T23:30:35.9682833Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/kotlin', not found
+2026-12-16T23:30:35.9702783Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9718261Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9742692Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9752794Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9772693Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9812690Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9832681Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9852687Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9862712Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9872747Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:35.9892941Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9912675Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9915525Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/java', not found
+2026-12-16T23:30:35.9932811Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/kotlin', not found
+2026-12-16T23:30:35.9952702Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9972560Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:35.9973515Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:35.9992724Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0012712Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:36.0032611Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:36.0042589Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0072684Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0101705Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/java', not found
+2026-12-16T23:30:36.0132808Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/kotlin', not found
+2026-12-16T23:30:36.0142889Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:36.0144095Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/main/kotlin', not found
+2026-12-16T23:30:36.0145202Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0146272Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0147330Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:36.0148421Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/kotlin', not found
+2026-12-16T23:30:36.0149480Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0150542Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/src/debug/java', not found
+2026-12-16T23:30:36.0394493Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/java', not found
+2026-12-16T23:30:36.0413112Z file or directory '/home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/ksp/debug/kotlin', not found
+2026-12-16T23:30:36.0434167Z Kotlin source files: /home/runner/work/Filmsammlung/Filmsammlung/app/src/main/java/com/example/MainActivity.kt, /home/runner/work/Filmsammlung/Filmsammlung/app/src/main/java/com/example/ui/theme/Type.kt, /home/runner/work/Filmsammlung/Filmsammlung/app/src/main/java/com/example/ui/theme/Theme.kt, /home/runner/work/Filmsammlung/Filmsammlung/app/src/main/java/com/example/ui/theme/Color.kt
+2026-12-16T23:30:36.0436972Z Java source files: /home/runner/work/Filmsammlung/Filmsammlung/app/build/generated/source/buildConfig/debug/com/example/BuildConfig.java
+2026-12-16T23:30:36.0462537Z Script source files: 
+2026-12-16T23:30:36.0482452Z Script file extensions: 
+2026-12-16T23:30:36.0483114Z Using Kotlin/JVM incremental compilation
+2026-12-16T23:30:36.0502635Z [KOTLIN] Kotlin compilation 'jdkHome' argument: /usr/lib/jvm/temurin-17-jdk-amd64
+2026-12-16T23:30:37.3388583Z i: Non-incremental compilation will be performed: Unknown inputs changes
+2026-12-16T23:30:46.2393654Z w: file:///home/runner/work/Filmsammlung/Filmsammlung/app/src/main/java/com/example/MainActivity.kt:144:11 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+2026-12-16T23:30:46.8388564Z i: Finished executing kotlin compiler using IN_PROCESS strategy
+2026-12-16T23:30:46.9411316Z Stored cache entry for task ':app:compileDebugKotlin' with cache key 318ee947956f167e71405a20ecdf300e
+2026-12-16T23:30:46.9422642Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797463813638.json
+2026-12-16T23:30:47.0407050Z 
+2026-12-16T23:30:47.0407125Z 
+2026-12-16T23:30:47.0425715Z FAILURE: Build failed with an exception.
+2026-12-16T23:30:47.0427020Z See the complete report at file:///home/runner/work/Filmsammlung/Filmsammlung/build/reports/configuration-cache/dipbriue9y5ldb0q1rapjd9em/6hk2a22h3e3rcycb9p7f6ot80/configuration-cache-report.html
+2026-12-16T23:30:47.0452181Z 
+2026-12-16T23:30:47.0452505Z * What went wrong:
+2026-12-16T23:30:47.0452993Z Execution failed for task ':app:validateSigningDebug'.
+2026-12-16T23:30:47.0453902Z > Keystore file '/home/runner/work/Filmsammlung/Filmsammlung/debug.keystore' not found for signing config 'debugConfig'.
+2026-12-16T23:30:47.0454583Z 
+2026-12-16T23:30:47.0454725Z * Try:
+2026-12-16T23:30:47.0455091Z > Run with --debug option to get more log output.
+2026-12-16T23:30:47.0455760Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-16T23:30:47.0456397Z > Get more help at https://help.gradle.org.
+2026-12-16T23:30:47.0456724Z 
+2026-12-16T23:30:47.0456861Z * Exception is:
+2026-12-16T23:30:47.0457512Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:validateSigningDebug'.
+2026-12-16T23:30:47.0458742Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+2026-12-16T23:30:47.0459840Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+2026-12-16T23:30:47.0460819Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+2026-12-16T23:30:47.0462628Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+2026-12-16T23:30:47.0464047Z 	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+2026-12-16T23:30:47.0465505Z 	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+2026-12-16T23:30:47.0466862Z 	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+2026-12-16T23:30:47.0468234Z 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+2026-12-16T23:30:47.0469466Z 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+2026-12-16T23:30:47.0470677Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+2026-12-16T23:30:47.0472380Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+2026-12-16T23:30:47.0473583Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+2026-12-16T23:30:47.0474731Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+2026-12-16T23:30:47.0475736Z 
+2026-12-16T23:30:47.0476453Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+2026-12-16T23:30:47.0478070Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+2026-12-16T23:30:47.0479411Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+2026-12-16T23:30:47.0480715Z [Incubating] Problems report is available at: file:///home/runner/work/Filmsammlung/Filmsammlung/build/reports/problems/problems-report.html
+2026-12-16T23:30:47.0481654Z 30 actionable tasks: 10 executed, 20 from cache
+2026-12-16T23:30:47.0482273Z Configuration cache entry stored.
+2026-12-16T23:30:47.0512739Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0514067Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+2026-12-16T23:30:47.0532800Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0572850Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+2026-12-16T23:30:47.0587390Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+2026-12-16T23:30:47.0593054Z 	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+2026-12-16T23:30:47.0615100Z 	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+2026-12-16T23:30:47.0633526Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+2026-12-16T23:30:47.0644069Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+2026-12-16T23:30:47.0653713Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+2026-12-16T23:30:47.0672733Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+2026-12-16T23:30:47.0684198Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+2026-12-16T23:30:47.0693166Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+2026-12-16T23:30:47.0732952Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+2026-12-16T23:30:47.0749037Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+2026-12-16T23:30:47.0755713Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+2026-12-16T23:30:47.0756993Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-12-16T23:30:47.0758604Z Caused by: org.gradle.api.InvalidUserDataException: Keystore file '/home/runner/work/Filmsammlung/Filmsammlung/debug.keystore' not found for signing config 'debugConfig'.
+2026-12-16T23:30:47.0760228Z 	at com.android.build.gradle.internal.tasks.ValidateSigningTask.doTaskAction(ValidateSigningTask.kt:83)
+2026-12-16T23:30:47.0783877Z 	at com.android.build.gradle.internal.tasks.NonIncrementalTask$taskAction$$inlined$recordTaskAction$1.invoke(BaseTask.kt:72)
+2026-12-16T23:30:47.0828959Z 	at com.android.build.gradle.internal.tasks.Blocks.recordSpan(Blocks.java:51)
+2026-12-16T23:30:47.0837181Z 	at com.android.build.gradle.internal.tasks.NonIncrementalTask.taskAction(NonIncrementalTask.kt:71)
+2026-12-16T23:30:47.0838361Z 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+2026-12-16T23:30:47.0839455Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+2026-12-16T23:30:47.0841190Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+2026-12-16T23:30:47.0842690Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+2026-12-16T23:30:47.0843859Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:259)
+2026-12-16T23:30:47.0845059Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+2026-12-16T23:30:47.0846376Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+2026-12-16T23:30:47.0847682Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+2026-12-16T23:30:47.0849218Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0850540Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+2026-12-16T23:30:47.0851851Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0853762Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+2026-12-16T23:30:47.0855134Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:244)
+2026-12-16T23:30:47.0856258Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:227)
+2026-12-16T23:30:47.0857828Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:210)
+2026-12-16T23:30:47.0859647Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:176)
+2026-12-16T23:30:47.0860848Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:110)
+2026-12-16T23:30:47.0862080Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+2026-12-16T23:30:47.0863349Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:64)
+2026-12-16T23:30:47.0864367Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:61)
+2026-12-16T23:30:47.0865732Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+2026-12-16T23:30:47.0867611Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+2026-12-16T23:30:47.0869656Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+2026-12-16T23:30:47.0871342Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0873961Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+2026-12-16T23:30:47.0875398Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+2026-12-16T23:30:47.0876812Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+2026-12-16T23:30:47.0878007Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:61)
+2026-12-16T23:30:47.0879065Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:47)
+2026-12-16T23:30:47.0880145Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+2026-12-16T23:30:47.0882790Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+2026-12-16T23:30:47.0884255Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+2026-12-16T23:30:47.0885662Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+2026-12-16T23:30:47.0888004Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+2026-12-16T23:30:47.0889539Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:70)
+2026-12-16T23:30:47.0891179Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:40)
+2026-12-16T23:30:47.0893028Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+2026-12-16T23:30:47.0894668Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:62)
+2026-12-16T23:30:47.0896324Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:27)
+2026-12-16T23:30:47.0898507Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+2026-12-16T23:30:47.0906986Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+2026-12-16T23:30:47.0910277Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+2026-12-16T23:30:47.0911571Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+2026-12-16T23:30:47.0913458Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+2026-12-16T23:30:47.0914482Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:192)
+2026-12-16T23:30:47.0915512Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
+2026-12-16T23:30:47.0916328Z 	at org.gradle.internal.Either$Right.fold(Either.java:176)
+2026-12-16T23:30:47.0917188Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+2026-12-16T23:30:47.0918263Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+2026-12-16T23:30:47.0919120Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+2026-12-16T23:30:47.0920155Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+2026-12-16T23:30:47.0921114Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+2026-12-16T23:30:47.0921810Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+2026-12-16T23:30:47.0922738Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+2026-12-16T23:30:47.0923565Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+2026-12-16T23:30:47.0924265Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+2026-12-16T23:30:47.0925018Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+2026-12-16T23:30:47.0925914Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+2026-12-16T23:30:47.0926819Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+2026-12-16T23:30:47.0927703Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+2026-12-16T23:30:47.0928558Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+2026-12-16T23:30:47.0929408Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+2026-12-16T23:30:47.0930187Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+2026-12-16T23:30:47.0930993Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+2026-12-16T23:30:47.0931662Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+2026-12-16T23:30:47.0932626Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:64)
+2026-12-16T23:30:47.0933262Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:42)
+2026-12-16T23:30:47.0934295Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:77)
+2026-12-16T23:30:47.0935846Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:46)
+2026-12-16T23:30:47.0938201Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:133)
+2026-12-16T23:30:47.0939631Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:59)
+2026-12-16T23:30:47.0940697Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+2026-12-16T23:30:47.0942173Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+2026-12-16T23:30:47.0943498Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+2026-12-16T23:30:47.0944799Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+2026-12-16T23:30:47.0945987Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+2026-12-16T23:30:47.0947186Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+2026-12-16T23:30:47.0948229Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+2026-12-16T23:30:47.0949379Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+2026-12-16T23:30:47.0950541Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
+2026-12-16T23:30:47.0951817Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+2026-12-16T23:30:47.0953605Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+2026-12-16T23:30:47.0954740Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+2026-12-16T23:30:47.0955749Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+2026-12-16T23:30:47.0957059Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-16T23:30:47.0958885Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-16T23:30:47.0960400Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+2026-12-16T23:30:47.0961731Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+2026-12-16T23:30:47.0963621Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+2026-12-16T23:30:47.0964553Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+2026-12-16T23:30:47.0965934Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+2026-12-16T23:30:47.0966967Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+2026-12-16T23:30:47.0968163Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+2026-12-16T23:30:47.0969594Z 	... 30 more
+2026-12-16T23:30:47.0969906Z 
+2026-12-16T23:30:47.0969912Z 
+2026-12-16T23:30:47.0970931Z BUILD FAILED in 41s
+2026-12-16T23:30:47.5111814Z ##[error]Process completed with exit code 1.
+2026-12-16T23:30:47.5119212Z ##[debug]Finishing: Build Debug APK

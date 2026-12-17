@@ -1,0 +1,201 @@
+﻿2026-12-16T23:29:44.0938877Z ##[debug]Evaluating condition for step: 'Checkout repository'
+2026-12-16T23:29:44.0967109Z ##[debug]Evaluating: success()
+2026-12-16T23:29:44.0971646Z ##[debug]Evaluating success:
+2026-12-16T23:29:44.0985434Z ##[debug]=> true
+2026-12-16T23:29:44.0989676Z ##[debug]Result: true
+2026-12-16T23:29:44.1011335Z ##[debug]Starting: Checkout repository
+2026-12-16T23:29:44.1086118Z ##[debug]Register post job cleanup for action: actions/checkout@v4
+2026-12-16T23:29:44.1165469Z ##[debug]Loading inputs
+2026-12-16T23:29:44.1175097Z ##[debug]Evaluating: github.repository
+2026-12-16T23:29:44.1176023Z ##[debug]Evaluating Index:
+2026-12-16T23:29:44.1177534Z ##[debug]..Evaluating github:
+2026-12-16T23:29:44.1178448Z ##[debug]..=> Object
+2026-12-16T23:29:44.1183447Z ##[debug]..Evaluating String:
+2026-12-16T23:29:44.1184266Z ##[debug]..=> 'repository'
+2026-12-16T23:29:44.1187194Z ##[debug]=> 'GhosteRipper/Filmsammlung'
+2026-12-16T23:29:44.1188462Z ##[debug]Result: 'GhosteRipper/Filmsammlung'
+2026-12-16T23:29:44.1192418Z ##[debug]Evaluating: github.token
+2026-12-16T23:29:44.1192987Z ##[debug]Evaluating Index:
+2026-12-16T23:29:44.1193618Z ##[debug]..Evaluating github:
+2026-12-16T23:29:44.1194082Z ##[debug]..=> Object
+2026-12-16T23:29:44.1194495Z ##[debug]..Evaluating String:
+2026-12-16T23:29:44.1194942Z ##[debug]..=> 'token'
+2026-12-16T23:29:44.1201248Z ##[debug]=> '***'
+2026-12-16T23:29:44.1207379Z ##[debug]Result: '***'
+2026-12-16T23:29:44.1233020Z ##[debug]Loading env
+2026-12-16T23:29:44.1289086Z ##[group]Run actions/checkout@v4
+2026-12-16T23:29:44.1289681Z with:
+2026-12-16T23:29:44.1290046Z   repository: GhosteRipper/Filmsammlung
+2026-12-16T23:29:44.1296268Z   token: ***
+2026-12-16T23:29:44.1296613Z   ssh-strict: true
+2026-12-16T23:29:44.1296969Z   ssh-user: git
+2026-12-16T23:29:44.1297341Z   persist-credentials: true
+2026-12-16T23:29:44.1297766Z   clean: true
+2026-12-16T23:29:44.1298138Z   sparse-checkout-cone-mode: true
+2026-12-16T23:29:44.1298590Z   fetch-depth: 1
+2026-12-16T23:29:44.1298941Z   fetch-tags: false
+2026-12-16T23:29:44.1299321Z   show-progress: true
+2026-12-16T23:29:44.1299687Z   lfs: false
+2026-12-16T23:29:44.1300033Z   submodules: false
+2026-12-16T23:29:44.1300405Z   set-safe-directory: true
+2026-12-16T23:29:44.1300852Z   allow-unsafe-pr-checkout: false
+2026-12-16T23:29:44.1301454Z ##[endgroup]
+2026-12-16T23:29:44.8105817Z ##[debug]GITHUB_WORKSPACE = '/home/runner/work/Filmsammlung/Filmsammlung'
+2026-12-16T23:29:44.8107385Z ##[debug]qualified repository = 'GhosteRipper/Filmsammlung'
+2026-12-16T23:29:44.8108138Z ##[debug]ref = 'refs/tags/v1.0.0'
+2026-12-16T23:29:44.8108837Z ##[debug]commit = '6eef1b72bfa206da653a9411ceea548a791500ba'
+2026-12-16T23:29:44.8109320Z ##[debug]clean = true
+2026-12-16T23:29:44.8109670Z ##[debug]filter = undefined
+2026-12-16T23:29:44.8110041Z ##[debug]fetch depth = 1
+2026-12-16T23:29:44.8110424Z ##[debug]fetch tags = false
+2026-12-16T23:29:44.8110805Z ##[debug]show progress = true
+2026-12-16T23:29:44.8111236Z ##[debug]lfs = false
+2026-12-16T23:29:44.8111748Z ##[debug]submodules = false
+2026-12-16T23:29:44.8112429Z ##[debug]recursive submodules = false
+2026-12-16T23:29:44.8138338Z ##[debug]GitHub Host URL = 
+2026-12-16T23:29:44.8145281Z ##[debug]allow unsafe PR checkout = false
+2026-12-16T23:29:44.8146981Z ::add-matcher::/home/runner/work/_actions/actions/checkout/v4/dist/problem-matcher.json
+2026-12-16T23:29:44.8244059Z ##[debug]Added matchers: 'checkout-git'. Problem matchers scan action output for known warning or error strings and report these inline.
+2026-12-16T23:29:44.8248447Z Syncing repository: GhosteRipper/Filmsammlung
+2026-12-16T23:29:44.8249220Z ::group::Getting Git version info
+2026-12-16T23:29:44.8250214Z ##[group]Getting Git version info
+2026-12-16T23:29:44.8250786Z Working directory is '/home/runner/work/Filmsammlung/Filmsammlung'
+2026-12-16T23:29:44.8254786Z ##[debug]Getting git version
+2026-12-16T23:29:44.8272502Z [command]/usr/bin/git version
+2026-12-16T23:29:44.8374048Z git version 2.56.1
+2026-12-16T23:29:44.8403552Z ##[debug]0
+2026-12-16T23:29:44.8436275Z ##[debug]git version 2.56.1
+2026-12-16T23:29:44.8436909Z ##[debug]
+2026-12-16T23:29:44.8460168Z ##[debug]Set git useragent to: git/2.56.1 (github-actions-checkout)
+2026-12-16T23:29:44.8473093Z ::endgroup::
+2026-12-16T23:29:44.8473504Z ##[endgroup]
+2026-12-16T23:29:44.8477974Z ::add-mask::***
+2026-12-16T23:29:44.8480364Z Temporarily overriding HOME='/home/runner/work/_temp/1a5a3a41-f451-460e-baeb-570e028fca1b' before making global git config changes
+2026-12-16T23:29:44.8482212Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T23:29:44.8483359Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Filmsammlung/Filmsammlung
+2026-12-16T23:29:44.8535675Z ##[debug]0
+2026-12-16T23:29:44.8553669Z ##[debug]
+2026-12-16T23:29:44.8554552Z Deleting the contents of '/home/runner/work/Filmsammlung/Filmsammlung'
+2026-12-16T23:29:44.8555673Z ::group::Initializing the repository
+2026-12-16T23:29:44.8556156Z ##[group]Initializing the repository
+2026-12-16T23:29:44.8563272Z [command]/usr/bin/git init /home/runner/work/Filmsammlung/Filmsammlung
+2026-12-16T23:29:44.8952019Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T23:29:44.8953893Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T23:29:44.8954855Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T23:29:44.8955654Z hint: call:
+2026-12-16T23:29:44.8956306Z hint:
+2026-12-16T23:29:44.8956907Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T23:29:44.8957526Z hint:
+2026-12-16T23:29:44.8958246Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T23:29:44.8973700Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T23:29:44.8974506Z hint:
+2026-12-16T23:29:44.8974989Z hint: 	git branch -m <name>
+2026-12-16T23:29:44.8975505Z hint:
+2026-12-16T23:29:44.8984900Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T23:29:44.8993084Z Initialized empty Git repository in /home/runner/work/Filmsammlung/Filmsammlung/.git/
+2026-12-16T23:29:44.8994722Z ##[debug]0
+2026-12-16T23:29:44.8995816Z ##[debug]Initialized empty Git repository in /home/runner/work/Filmsammlung/Filmsammlung/.git/
+2026-12-16T23:29:44.8996367Z ##[debug]
+2026-12-16T23:29:44.8996996Z [command]/usr/bin/git remote add origin https://github.com/GhosteRipper/Filmsammlung
+2026-12-16T23:29:44.9446829Z ##[debug]0
+2026-12-16T23:29:44.9447771Z ##[debug]
+2026-12-16T23:29:44.9448962Z ::endgroup::
+2026-12-16T23:29:44.9449275Z ##[endgroup]
+2026-12-16T23:29:44.9450169Z ::group::Disabling automatic garbage collection
+2026-12-16T23:29:44.9450667Z ##[group]Disabling automatic garbage collection
+2026-12-16T23:29:44.9453346Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-16T23:29:44.9738947Z ##[debug]0
+2026-12-16T23:29:44.9739990Z ##[debug]
+2026-12-16T23:29:44.9740758Z ::endgroup::
+2026-12-16T23:29:44.9741071Z ##[endgroup]
+2026-12-16T23:29:44.9742294Z ::group::Setting up auth
+2026-12-16T23:29:44.9742745Z ##[group]Setting up auth
+2026-12-16T23:29:44.9744509Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T23:29:44.9769461Z ##[debug]1
+2026-12-16T23:29:44.9770329Z ##[debug]
+2026-12-16T23:29:44.9776309Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T23:29:45.2994041Z ##[debug]0
+2026-12-16T23:29:45.3023222Z ##[debug]
+2026-12-16T23:29:45.3032905Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T23:29:45.3052766Z ##[debug]1
+2026-12-16T23:29:45.3053307Z ##[debug]
+2026-12-16T23:29:45.3073241Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T23:29:45.3460316Z ##[debug]0
+2026-12-16T23:29:45.3483266Z ##[debug]
+2026-12-16T23:29:45.3504871Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T23:29:45.3523858Z ##[debug]1
+2026-12-16T23:29:45.3542916Z ##[debug]
+2026-12-16T23:29:45.3552959Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T23:29:45.3798287Z ##[debug]0
+2026-12-16T23:29:45.3799400Z ##[debug]
+2026-12-16T23:29:45.3807669Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T23:29:45.3912389Z ##[debug]0
+2026-12-16T23:29:45.3917306Z ##[debug]
+2026-12-16T23:29:45.4003129Z ::endgroup::
+2026-12-16T23:29:45.4003522Z ##[endgroup]
+2026-12-16T23:29:45.4004802Z ::group::Fetching the repository
+2026-12-16T23:29:45.4005199Z ##[group]Fetching the repository
+2026-12-16T23:29:45.4013277Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6eef1b72bfa206da653a9411ceea548a791500ba:refs/tags/v1.0.0
+2026-12-16T23:29:45.9753212Z From https://github.com/GhosteRipper/Filmsammlung
+2026-12-16T23:29:45.9754975Z  * [new ref]         6eef1b72bfa206da653a9411ceea548a791500ba -> v1.0.0
+2026-12-16T23:29:45.9758106Z ##[debug]0
+2026-12-16T23:29:45.9758573Z ##[debug]
+2026-12-16T23:29:45.9759003Z ::endgroup::
+2026-12-16T23:29:45.9759265Z ##[endgroup]
+2026-12-16T23:29:45.9759731Z ::group::Determining the checkout info
+2026-12-16T23:29:45.9760143Z ##[group]Determining the checkout info
+2026-12-16T23:29:45.9760723Z ::endgroup::
+2026-12-16T23:29:45.9760971Z ##[endgroup]
+2026-12-16T23:29:45.9761290Z [command]/usr/bin/git sparse-checkout disable
+2026-12-16T23:29:45.9831693Z ##[debug]0
+2026-12-16T23:29:45.9856379Z ##[debug]
+2026-12-16T23:29:45.9868739Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T23:29:45.9873526Z ##[debug]0
+2026-12-16T23:29:45.9873999Z ##[debug]
+2026-12-16T23:29:45.9874460Z ::group::Checking out the ref
+2026-12-16T23:29:45.9874856Z ##[group]Checking out the ref
+2026-12-16T23:29:45.9895035Z [command]/usr/bin/git checkout --progress --force refs/tags/v1.0.0
+2026-12-16T23:29:46.0073127Z Note: switching to 'refs/tags/v1.0.0'.
+2026-12-16T23:29:46.0073428Z 
+2026-12-16T23:29:46.0073683Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-16T23:29:46.0074265Z changes and commit them, and you can discard any commits you make in this
+2026-12-16T23:29:46.0074821Z state without impacting any branches by switching back to a branch.
+2026-12-16T23:29:46.0075137Z 
+2026-12-16T23:29:46.0075347Z If you want to create a new branch to retain commits you create, you may
+2026-12-16T23:29:46.0075877Z do so (now or later) by using -c with the switch command. Example:
+2026-12-16T23:29:46.0076180Z 
+2026-12-16T23:29:46.0076327Z   git switch -c <new-branch-name>
+2026-12-16T23:29:46.0076531Z 
+2026-12-16T23:29:46.0076655Z Or undo this operation with:
+2026-12-16T23:29:46.0076854Z 
+2026-12-16T23:29:46.0077004Z   git switch -
+2026-12-16T23:29:46.0077172Z 
+2026-12-16T23:29:46.0077436Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-16T23:29:46.0077849Z 
+2026-12-16T23:29:46.0078165Z HEAD is now at 6eef1b7 feat: initialize Filmsammlung Android application with assets and UI
+2026-12-16T23:29:46.0098830Z ##[debug]0
+2026-12-16T23:29:46.0099618Z ##[debug]
+2026-12-16T23:29:46.0100649Z ::endgroup::
+2026-12-16T23:29:46.0100926Z ##[endgroup]
+2026-12-16T23:29:46.0170682Z ##[debug]0
+2026-12-16T23:29:46.0172935Z ##[debug]commit 6eef1b72bfa206da653a9411ceea548a791500ba
+2026-12-16T23:29:46.0173532Z ##[debug]Author: KronkDeHonk <112818563+GhosteRipper@users.noreply.github.com>
+2026-12-16T23:29:46.0174066Z ##[debug]Date:   Thu Dec 17 00:19:09 2026 +0100
+2026-12-16T23:29:46.0174398Z ##[debug]
+2026-12-16T23:29:46.0174784Z ##[debug]    feat: initialize Filmsammlung Android application with assets and UI
+2026-12-16T23:29:46.0175266Z ##[debug]
+2026-12-16T23:29:46.0176361Z [command]/usr/bin/git log -1 --format=%H
+2026-12-16T23:29:46.0190051Z 6eef1b72bfa206da653a9411ceea548a791500ba
+2026-12-16T23:29:46.0200454Z ##[debug]0
+2026-12-16T23:29:46.0201333Z ##[debug]6eef1b72bfa206da653a9411ceea548a791500ba
+2026-12-16T23:29:46.0201701Z ##[debug]
+2026-12-16T23:29:46.0203101Z ##[debug]Unsetting HOME override
+2026-12-16T23:29:46.0206283Z ::remove-matcher owner=checkout-git::
+2026-12-16T23:29:46.0217710Z ##[debug]Removed matchers: 'checkout-git'
+2026-12-16T23:29:46.0295634Z ##[debug]Node Action run completed with exit code 0
+2026-12-16T23:29:46.0325246Z ##[debug]Save intra-action state isPost = true
+2026-12-16T23:29:46.0325662Z ##[debug]Save intra-action state setSafeDirectory = true
+2026-12-16T23:29:46.0326093Z ##[debug]Save intra-action state repositoryPath = /home/runner/work/Filmsammlung/Filmsammlung
+2026-12-16T23:29:46.0329872Z ##[debug]Set output commit = 6eef1b72bfa206da653a9411ceea548a791500ba
+2026-12-16T23:29:46.0330577Z ##[debug]Set output ref = refs/tags/v1.0.0
+2026-12-16T23:29:46.0345991Z ##[debug]Finishing: Checkout repository
