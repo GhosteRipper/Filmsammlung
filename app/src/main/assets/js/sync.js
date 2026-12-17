@@ -84,7 +84,13 @@ function translateSyncError(status, rawMessage) {
     if (status === 409) return 'Dieser Benutzername ist bereits vergeben.';
     if (status === 410) return 'Einladungscode wurde bereits maximal oft verwendet.';
     if (msg.includes('AUTH_SECRET')) return 'Server-Konfiguration unvollständig (AUTH_SECRET fehlt).';
-    if (status >= 500) return 'Datenbank-Fehler auf dem Server (prüfe D1-Binding und schema.sql).';
+    if (msg.includes('D1_MISSING')) return 'Cloudflare-Fehler: Das D1-Binding (DB / filmsammlung-db) fehlt beim Worker.';
+    if (msg.includes('no such table')) return 'Cloudflare-Fehler: Tabellen fehlen in D1 (Worker-Code aktualisieren oder schema.sql ausführen).';
+    if (status >= 500) {
+        return msg && msg !== 'Internal Server Error'
+            ? `Server-Fehler: ${msg}`
+            : 'Datenbank-Fehler auf dem Server (prüfe D1-Binding und schema.sql).';
+    }
     return msg || `Sync-Fehler (HTTP ${status})`;
 }
 
@@ -131,8 +137,23 @@ async function syncApi(path, options = {}) {
 // Initialisierung & Statusleiste
 // ===================================================================
 
+function toggleSyncSection(force) {
+    const body = document.getElementById('sync-bar-body');
+    const icon = document.getElementById('sync-toggle-icon');
+    if (!body) return;
+    const shouldOpen = typeof force === 'boolean' ? force : body.style.display === 'none';
+    body.style.display = shouldOpen ? 'block' : 'none';
+    if (icon) icon.textContent = shouldOpen ? '▲' : '▼';
+    try { localStorage.setItem('filmsammlung_sync_expanded', shouldOpen ? '1' : '0'); } catch (e) {}
+}
+
 async function initSync() {
     loadSyncState();
+    try {
+        if (localStorage.getItem('filmsammlung_sync_expanded') === '1') {
+            toggleSyncSection(true);
+        }
+    } catch (e) {}
     renderSyncBar();
     applyRolePermissionsUI();
 
@@ -173,10 +194,12 @@ async function initSync() {
 function renderSyncBar() {
     const bar = document.getElementById('sync-bar-status');
     const actions = document.getElementById('sync-bar-actions');
+    const summary = document.getElementById('sync-bar-summary');
     const roBanner = document.getElementById('readonly-banner');
     if (!bar || !actions) return;
 
     if (!isSyncAuthenticated()) {
+        if (summary) summary.textContent = '· Nur lokal';
         bar.innerHTML = `
             <span class="sync-pill local">💾 Nur lokal</span>
             <span class="sync-status-text">Nicht angemeldet · Filme werden nur auf diesem Gerät gespeichert</span>`;
@@ -185,6 +208,12 @@ function renderSyncBar() {
             <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">🔓 Wiederherstellen</button>`;
         if (roBanner) roBanner.style.display = 'none';
         return;
+    }
+
+    if (summary) {
+        summary.textContent = syncState.activeGroupId
+            ? `· ${syncState.user.displayName} (${syncState.activeGroupName || 'Gruppe'})`
+            : `· ${syncState.user.displayName} (Lokal)`;
     }
 
     const userLabel = escapeHtml(syncState.user.displayName);
@@ -302,7 +331,10 @@ function renderAccountDialogBody() {
                 </fieldset>
             </form>
             <div class="dialog-actions" style="justify-content:space-between; border-top:1px solid var(--border); padding-top:12px;">
-                <button type="button" onclick="logoutSyncAccount()" class="btn btn-danger">🚪 Abmelden (dieses Gerät)</button>
+                <div class="account-danger-actions">
+                    <button type="button" onclick="logoutSyncAccount()" class="btn btn-outline">🚪 Abmelden (dieses Gerät)</button>
+                    <button type="button" id="btn-delete-account" onclick="deleteSyncAccount()" class="btn btn-danger">🗑️ Konto dauerhaft löschen</button>
+                </div>
                 <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Schliessen</button>
             </div>`;
         return;
@@ -418,8 +450,7 @@ async function submitUpdateCredentials() {
     }
 }
 
-function logoutSyncAccount() {
-    if (!confirm('Auf diesem Gerät abmelden? Stelle sicher, dass du deinen Recovery-Code oder Benutzername + Passwort gesichert hast.')) return;
+function clearLocalSyncSession() {
     lastGeneratedRecoveryCode = null;
     lastCreatedInvite = null;
     syncGroupsCache = [];
@@ -435,7 +466,28 @@ function logoutSyncAccount() {
     renderSyncBar();
     applyRolePermissionsUI();
     document.getElementById('account-dialog')?.close();
+}
+
+function logoutSyncAccount() {
+    if (!confirm('Auf diesem Gerät abmelden? Stelle sicher, dass du deinen Recovery-Code gesichert hast.')) return;
+    clearLocalSyncSession();
     showToast('Abgemeldet. Lokale Filme bleiben erhalten.');
+}
+
+async function deleteSyncAccount() {
+    if (!isSyncAuthenticated()) return;
+    if (!confirm('Konto und alle eigenen Gruppen (inkl. synchronisierter Filme & Einladungen) dauerhaft vom Server löschen? Dies kann nicht rückgängig gemacht werden.')) return;
+    const btn = document.getElementById('btn-delete-account');
+    if (btn) btn.disabled = true;
+    try {
+        await syncApi('/auth/me', { method: 'DELETE' });
+        clearLocalSyncSession();
+        showToast('Konto und eigene Gruppen dauerhaft vom Server gelöscht. Lokale Filme bleiben erhalten.');
+    } catch (e) {
+        showToast(e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
 }
 
 // ===================================================================
@@ -502,15 +554,21 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
     const groupsListHtml = syncGroupsCache.length
         ? syncGroupsCache.map(g => {
             const isActive = g.id === syncState.activeGroupId;
+            const deleteBtn = g.role === 'head'
+                ? `<button type="button" onclick="deleteActiveGroup('${escapeHtml(g.id)}', '${escapeHtml(g.name)}')" class="btn btn-small btn-danger" title="Gruppe endgültig löschen">🗑️</button>`
+                : '';
             return `
                 <div class="group-list-row ${isActive ? 'active' : ''}">
                     <div class="group-list-info">
                         <b>${escapeHtml(g.name)}</b>
                         <span class="role-badge role-${escapeHtml(g.role)}">${escapeHtml(ROLE_LABELS[g.role] || g.role)}</span>
                     </div>
-                    <button type="button" onclick="selectSyncGroup('${escapeHtml(g.id)}')" class="btn btn-small ${isActive ? 'btn-success' : 'btn-outline'}">
-                        ${isActive ? '✓ Aktiv' : 'Öffnen'}
-                    </button>
+                    <div class="group-row-actions">
+                        <button type="button" onclick="selectSyncGroup('${escapeHtml(g.id)}')" class="btn btn-small ${isActive ? 'btn-success' : 'btn-outline'}">
+                            ${isActive ? '✓ Aktiv' : 'Öffnen'}
+                        </button>
+                        ${deleteBtn}
+                    </div>
                 </div>`;
         }).join('')
         : '<p class="hint">Du bist noch in keiner Gruppe. Erstelle eine neue Gruppe (du wirst Group Head) oder tritt mit einem Code bei.</p>';
@@ -831,14 +889,16 @@ async function renameActiveGroup(groupId) {
 }
 
 async function deleteActiveGroup(groupId, name) {
-    if (!confirm(`Gruppe „${name}“ inklusive aller synchronisierten Filme und Einladungen endgültig löschen?`)) return;
+    if (!confirm(`Gruppe „${name}“ inklusive aller synchronisierten Filme und Einladungen endgültig vom Server löschen?`)) return;
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}`, { method: 'DELETE' });
-        syncState.activeGroupId = null;
-        syncState.activeGroupName = null;
-        syncState.activeGroupRole = null;
-        saveSyncState();
-        showToast(`Gruppe „${name}“ gelöscht.`);
+        if (syncState.activeGroupId === groupId) {
+            syncState.activeGroupId = null;
+            syncState.activeGroupName = null;
+            syncState.activeGroupRole = null;
+            saveSyncState();
+        }
+        showToast(`Gruppe „${name}“ dauerhaft gelöscht.`);
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);

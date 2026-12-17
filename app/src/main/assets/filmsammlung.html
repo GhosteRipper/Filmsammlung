@@ -25,15 +25,6 @@
     </header>
 
     <main class="container">
-        <!-- Cloud Sync & Group Bar -->
-        <section class="card sync-bar-section" id="sync-bar">
-            <div class="sync-bar-inner">
-                <div id="sync-bar-status" class="sync-bar-status"></div>
-                <div id="sync-bar-actions" class="sync-bar-actions"></div>
-            </div>
-            <div id="readonly-banner" class="readonly-banner" style="display:none;"></div>
-        </section>
-
         <!-- Add Movies Section -->
         <section class="card add-section">
             <h2>Filme hinzufügen</h2>
@@ -374,6 +365,18 @@
                 <button id="btn-add-tmdb-link" onclick="addFromTmdbLink()" class="btn btn-primary">Film hinzufügen</button>
             </div>
             <p class="hint">Kopiere den Link von themoviedb.org und füge ihn hier ein.</p>
+        </section>
+
+        <!-- Cloud Sync & Group Bar (bottom, collapsible) -->
+        <section class="card sync-bar-section" id="sync-bar">
+            <h2 onclick="toggleSyncSection()" style="cursor:pointer; margin:0;" title="Ein-/Ausklappen">☁️ Konto &amp; Cloud-Sync <span id="sync-bar-summary" class="sync-header-summary"></span> <span id="sync-toggle-icon">▼</span></h2>
+            <div id="sync-bar-body" style="display:none; margin-top:14px;">
+                <div class="sync-bar-inner">
+                    <div id="sync-bar-status" class="sync-bar-status"></div>
+                    <div id="sync-bar-actions" class="sync-bar-actions"></div>
+                </div>
+            </div>
+            <div id="readonly-banner" class="readonly-banner" style="display:none;"></div>
         </section>
     </main>
 

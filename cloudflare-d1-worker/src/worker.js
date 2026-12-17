@@ -1,288 +1,198 @@
-const TTL=2592e6,ITER=1e5,ROLES=new Set(['head','co_head','editor','viewer']),ASSIGN=new Set(['co_head','editor','viewer']),WRITE=new Set(['head','co_head','editor']),ADMIN=new Set(['head','co_head']);
-const te=new TextEncoder(),td=new TextDecoder();
-
-export default{
-async fetch(req,env){
-  const orig=req.headers.get('Origin')||'',cors=mkCors(orig,env);
-  if(req.method==='OPTIONS')return okOrig(orig,env)?new Response(null,{status:204,headers:cors}):new Response('Forbidden Origin',{status:403});
-  if(orig&&!okOrig(orig,env))return err('Origin not allowed',403,cors);
-  if(!env.AUTH_SECRET||env.AUTH_SECRET.length<32)return err('Server misconfigured: AUTH_SECRET missing',500,cors);
-  try{
-    const p=new URL(req.url).pathname.replace(/\/+$/,'')||'/',m=req.method;
-    if((p==='/'||p==='/health')&&m==='GET')return res({ok:true,service:'filmsammlung-db'},200,cors);
-    if(p==='/auth/register'&&m==='POST')return await reg(req,env,cors);
-    if(p==='/auth/recover'&&m==='POST')return await rec(req,env,cors);
-    if(p==='/auth/login'&&m==='POST')return await login(req,env,cors);
-    const u=await auth(req,env);
-    if(p==='/auth/me'&&m==='GET')return res({userId:u.id,displayName:u.display_name,username:u.username||null},200,cors);
-    if(p==='/auth/credentials'&&m==='PATCH')return await updCreds(req,env,u,cors);
-    if(p==='/auth/refresh'&&m==='POST')return res({token:await signTok(u.id,env.AUTH_SECRET),expiresInMs:TTL},200,cors);
-    if(p==='/groups'&&m==='GET')return await listGroups(env,u,cors);
-    if(p==='/groups'&&m==='POST')return await mkGroup(req,env,u,cors);
-    if(p==='/groups/join'&&m==='POST')return await joinGroup(req,env,u,cors);
-    const gm=p.match(/^\/groups\/([A-Za-z0-9-]+)(?:\/(.*))?$/);
-    if(!gm)return err('Not Found',404,cors);
-    const gid=gm[1],sub=gm[2]||'';
-    if(!sub&&m==='PATCH')return await renGroup(req,env,u,gid,cors);
-    if(!sub&&m==='DELETE')return await delGroup(env,u,gid,cors);
-    if(sub==='invites'&&m==='GET')return await listInv(env,u,gid,cors);
-    if(sub==='invites'&&m==='POST')return await mkInv(req,env,u,gid,cors);
-    const idel=sub.match(/^invites\/([A-Za-z0-9-]+)$/);
-    if(idel&&m==='DELETE')return await delInv(env,u,gid,idel[1],cors);
-    if(sub==='members'&&m==='GET')return await listMem(env,u,gid,cors);
-    const mem=sub.match(/^members\/([A-Za-z0-9-]+)$/);
-    if(mem&&m==='PATCH')return await chgRole(req,env,u,gid,mem[1],cors);
-    if(mem&&m==='DELETE')return await rmMem(env,u,gid,mem[1],cors);
-    if(sub==='movies'&&m==='GET')return await getMov(env,u,gid,cors);
-    if(sub==='movies'&&m==='PUT')return await putMov(req,env,u,gid,cors);
-    const mdel=sub.match(/^movies\/([^/]+)$/);
-    if(mdel&&m==='DELETE')return await delMov(env,u,gid,decodeURIComponent(mdel[1]),cors);
-    return err('Not Found',404,cors);
-  }catch(e){return e instanceof HttpErr?err(e.message,e.status,cors):err('Internal Server Error',500,cors);}
+const TTL=2592e6,ITER=1e5,ROLES=new Set(['head','co_head','editor','viewer']),ASSIGN=new Set(['co_head','editor','viewer']),WRITE=new Set(['head','co_head','editor']),ADMIN=new Set(['head','co_head']),te=new TextEncoder(),td=new TextDecoder(),cs=crypto.subtle;
+let sDone=false;
+const getDb=e=>e&&(e.DB||e['filmsammlung-db']),prep=(d,s,a)=>d.prepare(s).bind(...a),one=(d,s,...a)=>prep(d,s,a).first(),all=(d,s,...a)=>prep(d,s,a).all(),run=(d,s,...a)=>prep(d,s,a).run();
+class E extends Error{constructor(m,s){super(m);this.s=s;}}
+const H=(m,s=400)=>{throw new E(m,s);};
+const E_DUP='Benutzername bereits vergeben.',E_RK='Ungültiger oder fehlender Recovery-Key.',E_PW='Passwort muss mind. 8 Zeichen lang sein.',E_UN='Benutzername: 3-24 Zeichen (A-Z, 0-9, _ . -).';
+const SQL=[
+"CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,display_name TEXT NOT NULL DEFAULT 'Film-Fan',username TEXT,username_lookup TEXT UNIQUE,password_hash TEXT,passphrase_hash TEXT,recovery_lookup TEXT NOT NULL UNIQUE,recovery_hash TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY,name TEXT NOT NULL,head_user_id TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS group_members(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN('head','co_head','editor','viewer')),joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))",
+"CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL CHECK(default_role IN('co_head','editor','viewer')) DEFAULT 'viewer',created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS group_movies(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_by TEXT NOT NULL REFERENCES users(id),updated_at INTEGER NOT NULL,PRIMARY KEY(group_id,movie_key))",
+"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)",
+"CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id)",
+"CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id)",
+"CREATE INDEX IF NOT EXISTS idx_group_movies_group_updated ON group_movies(group_id,updated_at)"
+];
+async function init(d){
+if(sDone)return;
+await d.batch(SQL.map(s=>d.prepare(s)));
+const{results}=await d.prepare('PRAGMA table_info(users)').all(),c=new Set((results||[]).map(r=>r.name)),m=[];
+if(!c.has('username_lookup'))m.push(d.prepare('ALTER TABLE users ADD COLUMN username_lookup TEXT'));
+if(!c.has('password_hash'))m.push(d.prepare('ALTER TABLE users ADD COLUMN password_hash TEXT'));
+m.push(d.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)'));
+await d.batch(m);sDone=true;
+}
+export default{async fetch(req,env){
+const o=req.headers.get('Origin')||'',c=mkC(o,env);
+if(req.method==='OPTIONS')return okO(o,env)?new Response(null,{status:204,headers:c}):new Response('Origin nicht erlaubt',{status:403});
+if(o&&!okO(o,env))return err('Origin nicht erlaubt',403,c);
+if(!env.AUTH_SECRET||env.AUTH_SECRET.length<32)return err('AUTH_SECRET fehlt',500,c);
+if(!env.DATA_ENC_KEY||env.DATA_ENC_KEY.length<32)return err('DATA_ENC_KEY fehlt',500,c);
+const d=getDb(env);if(!d)return err('D1_MISSING: Binding "DB" oder "filmsammlung-db" fehlt',500,c);
+try{
+await init(d);
+const p=new URL(req.url).pathname.replace(/\/+$/,'')||'/',m=req.method,sec=env.AUTH_SECRET,k=await gEnc(env.DATA_ENC_KEY);
+if((p==='/'||p==='/health')&&m==='GET'){await d.prepare('SELECT 1 AS ok').first();return res({ok:true,service:'filmsammlung-db',dbBound:true,tablesReady:true,encryptionReady:true},200,c);}
+if(p==='/auth/register'&&m==='POST')return await reg(req,d,sec,k,c);
+if(p==='/auth/recover'&&m==='POST')return await rec(req,d,sec,k,c);
+if(p==='/auth/login'&&m==='POST')return await login(req,d,sec,k,c);
+if(p==='/api/account/update-with-recovery'&&m==='POST')return await updRec(req,d,k,c);
+const u=await auth(req,d,sec,k);
+if(p==='/auth/me'&&m==='GET')return res({userId:u.id,displayName:u.display_name,username:u.username||null},200,c);
+if(p==='/auth/me'&&m==='DELETE')return await delAcc(d,u,c);
+if(p==='/auth/credentials'&&m==='PATCH')return await updCreds(req,d,u,k,c);
+if(p==='/auth/refresh'&&m==='POST')return res({token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
+if(p==='/groups'&&m==='GET')return res({groups:(await all(d,'SELECT g.id,g.name,g.head_user_id AS headUserId,gm.role,g.created_at AS createdAt FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=? ORDER BY g.created_at DESC',u.id)).results},200,c);
+if(p==='/groups'&&m==='POST')return await mkG(req,d,u,c);
+if(p==='/groups/join'&&m==='POST')return await joinG(req,d,u,c);
+const gm=p.match(/^\/groups\/([A-Za-z0-9-]+)(?:\/(.*))?$/);if(!gm)return err('Nicht gefunden',404,c);
+const g=gm[1],s=gm[2]||'';
+if(!s&&m==='PATCH')return await renG(req,d,u,g,c);
+if(!s&&m==='DELETE'){await reqR(d,g,u.id,new Set(['head']));await run(d,'DELETE FROM groups WHERE id=?',g);return res({ok:true},200,c);}
+if(s==='invites'&&m==='GET'){await reqR(d,g,u.id,ADMIN);return res({invites:(await all(d,'SELECT id,default_role AS defaultRole,created_at AS createdAt,expires_at AS expiresAt,max_uses AS maxUses,uses FROM group_invites WHERE group_id=? ORDER BY created_at DESC',g)).results},200,c);}
+if(s==='invites'&&m==='POST')return await mkInv(req,d,u,g,c);
+const idel=s.match(/^invites\/([A-Za-z0-9-]+)$/);
+if(idel&&m==='DELETE'){await reqR(d,g,u.id,ADMIN);await run(d,'DELETE FROM group_invites WHERE id=? AND group_id=?',idel[1],g);return res({ok:true},200,c);}
+if(s==='members'&&m==='GET')return await lMem(d,u,g,k,c);
+const mem=s.match(/^members\/([A-Za-z0-9-]+)$/);
+if(mem&&m==='PATCH')return await chgR(req,d,u,g,mem[1],c);
+if(mem&&m==='DELETE')return await rmM(d,u,g,mem[1],c);
+if(s==='movies'&&m==='GET'){const role=await reqR(d,g,u.id,ROLES),{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM group_movies WHERE group_id=?',g);return res({role,movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,c);}
+if(s==='movies'&&m==='PUT')return await putM(req,d,u,g,c);
+const mdel=s.match(/^movies\/([^/]+)$/);
+if(mdel&&m==='DELETE'){await reqR(d,g,u.id,WRITE);await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key=?',g,decodeURIComponent(mdel[1]));return res({ok:true},200,c);}
+return err('Nicht gefunden',404,c);
+}catch(e){return e instanceof E?err(e.message,e.s,c):err('DB_ERROR: '+String(e&&e.message||e||'Serverfehler').slice(0,180),500,c);}
 }};
-
-async function reg(req,env,cors){
-  const b=await rjson(req,4096),name=clean(b.displayName||'Film-Fan',40),uid=crypto.randomUUID(),rc=genCode(),norm=normSec(rc),now=Date.now();
-  await env.DB.prepare('INSERT INTO users (id,display_name,recovery_lookup,recovery_hash,created_at,updated_at) VALUES (?,?,?,?,?,?)')
-    .bind(uid,name,await sha256(norm),await hashPw(norm),now,now).run();
-  return res({userId:uid,displayName:name,token:await signTok(uid,env.AUTH_SECRET),recoveryCode:rc,expiresInMs:TTL},201,cors);
+async function reg(req,d,sec,k,c){
+const b=await rj(req,4096),nm=clean(b.displayName||'Film-Fan',40),uid=crypto.randomUUID(),rc=gCode(),n=nSec(rc),now=Date.now();
+await run(d,'INSERT INTO users(id,display_name,recovery_lookup,recovery_hash,created_at,updated_at)VALUES(?,?,?,?,?,?)',uid,await enc(nm,k),await s256(n),await hPw(n),now,now);
+return res({userId:uid,displayName:nm,token:await sTok(uid,sec),recoveryCode:rc,expiresInMs:TTL},201,c);
 }
-
-async function rec(req,env,cors){
-  const norm=normSec((await rjson(req,4096)).recoveryCode||'');
-  if(norm.length<16)throw new HttpErr('Invalid recovery code',400);
-  const u=await env.DB.prepare('SELECT id,display_name,username,recovery_hash FROM users WHERE recovery_lookup=?').bind(await sha256(norm)).first();
-  if(!u||!(await verPw(norm,u.recovery_hash)))throw new HttpErr('Invalid recovery code',401);
-  return res({userId:u.id,displayName:u.display_name,username:u.username||null,token:await signTok(u.id,env.AUTH_SECRET),expiresInMs:TTL},200,cors);
+async function recRaw(raw,d,sec,k,c){
+const n=nSec(raw||'');if(n.length<16)H(E_RK,401);
+const u=await one(d,'SELECT id,display_name,username,recovery_hash FROM users WHERE recovery_lookup=?',await s256(n));
+if(!u||!(await vPw(n,u.recovery_hash)))H(E_RK,401);
+return res({userId:u.id,displayName:await dec(u.display_name,k),username:await dec(u.username,k),token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
 }
-
-async function updCreds(req,env,u,cors){
-  const b=await rjson(req,4096),up=[],pr=[];
-  if(typeof b.displayName==='string'){up.push('display_name=?');pr.push(clean(b.displayName,40));}
-  if(typeof b.username==='string'&&b.username.trim()){
-    const un=b.username.trim();
-    if(!/^[A-Za-z0-9_.-]{3,24}$/.test(un))throw new HttpErr('Username must be 3-24 chars (letters, numbers, _ . -)',400);
-    if(typeof b.passphrase!=='string'||b.passphrase.length<8)throw new HttpErr('Passphrase must be at least 8 characters',400);
-    up.push('username=?','passphrase_hash=?');pr.push(un,await hashPw(b.passphrase));
-  }
-  if(!up.length)throw new HttpErr('Nothing to update',400);
-  up.push('updated_at=?');pr.push(Date.now(),u.id);
-  try{await env.DB.prepare(`UPDATE users SET ${up.join(',')} WHERE id=?`).bind(...pr).run();}
-  catch(e){if(String(e.message||'').includes('UNIQUE'))throw new HttpErr('Username already taken',409);throw e;}
-  return res({ok:true},200,cors);
+async function rec(req,d,sec,k,c){const b=await rj(req,4096);return await recRaw(b.recoveryCode??b.recovery_key??'',d,sec,k,c);}
+async function chkUn(d,un,uid,k){
+if(!/^[A-Za-z0-9_.-]{3,24}$/.test(un))H(E_UN);
+const ul=await hLook(un,k);
+if(await one(d,'SELECT id FROM users WHERE(username_lookup=? OR(username_lookup IS NULL AND username=? COLLATE NOCASE))AND id<>?',ul,un,uid))H(E_DUP,409);
+return ul;
 }
-
-async function login(req,env,cors){
-  const b=await rjson(req,4096),un=String(b.username||'').trim(),pw=String(b.passphrase||'');
-  if(!un||!pw)throw new HttpErr('Username and passphrase required',400);
-  const u=await env.DB.prepare('SELECT id,display_name,username,passphrase_hash FROM users WHERE username=? COLLATE NOCASE').bind(un).first();
-  if(!u||!u.passphrase_hash||!(await verPw(pw,u.passphrase_hash)))throw new HttpErr('Invalid username or passphrase',401);
-  return res({userId:u.id,displayName:u.display_name,username:u.username,token:await signTok(u.id,env.AUTH_SECRET),expiresInMs:TTL},200,cors);
+async function updRec(req,d,k,c){
+const b=await rj(req,4096),n=nSec(b.recovery_key??b.recoveryCode??'');if(n.length<16)H(E_RK,401);
+const u=await one(d,'SELECT id,display_name,username,recovery_hash FROM users WHERE recovery_lookup=?',await s256(n));
+if(!u||!(await vPw(n,u.recovery_hash)))H(E_RK,401);
+const up=[],pr=[];let dn=null,un=null;
+if(typeof b.new_display_name==='string'&&b.new_display_name.trim()){dn=clean(b.new_display_name,40);up.push('display_name=?');pr.push(await enc(dn,k));}
+if(typeof b.new_username==='string'&&b.new_username.trim()){const x=b.new_username.trim(),ul=await chkUn(d,x,u.id,k);un=x;up.push('username=?','username_lookup=?');pr.push(await enc(x,k),ul);}
+if(typeof b.new_password==='string'&&b.new_password.length>0){if(b.new_password.length<8)H(E_PW);if(b.new_password.length>256)H('Passwort max. 256 Zeichen.');up.push('password_hash=?');pr.push(await hPw(b.new_password));}
+if(!up.length)H('Mindestens ein Feld angeben.');
+const now=Date.now();up.push('updated_at=?');pr.push(now,u.id);
+try{await d.prepare(`UPDATE users SET ${up.join(',')} WHERE id=?`).bind(...pr).run();}catch(e){if(String(e.message||'').includes('UNIQUE'))H(E_DUP,409);throw e;}
+return res({ok:true,message:'Kontodaten aktualisiert.',userId:u.id,displayName:dn??await dec(u.display_name,k),username:un??await dec(u.username,k),updatedAt:now},200,c);
 }
-
-async function listGroups(env,u,cors){
-  const{results}=await env.DB.prepare(
-    'SELECT g.id,g.name,g.head_user_id AS headUserId,gm.role,g.created_at AS createdAt FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=? ORDER BY g.created_at DESC'
-  ).bind(u.id).all();
-  return res({groups:results},200,cors);
+async function updCreds(req,d,u,k,c){
+const b=await rj(req,4096),up=[],pr=[];
+if(typeof b.displayName==='string'&&b.displayName.trim()){up.push('display_name=?');pr.push(await enc(clean(b.displayName,40),k));}
+const pw=typeof b.password==='string'?b.password:(typeof b.passphrase==='string'?b.passphrase:null);
+if(typeof b.username==='string'&&b.username.trim()){const x=b.username.trim(),ul=await chkUn(d,x,u.id,k);if(!u.password_hash&&!u.passphrase_hash&&(!pw||pw.length<8))H(E_PW);up.push('username=?','username_lookup=?');pr.push(await enc(x,k),ul);}
+if(pw!==null&&pw.length>0){if(pw.length<8)H(E_PW);up.push(typeof b.password==='string'?'password_hash=?':'passphrase_hash=?');pr.push(await hPw(pw));}
+if(!up.length)H('Keine Änderungen.');up.push('updated_at=?');pr.push(Date.now(),u.id);
+try{await d.prepare(`UPDATE users SET ${up.join(',')} WHERE id=?`).bind(...pr).run();}catch(e){if(String(e.message||'').includes('UNIQUE'))H(E_DUP,409);throw e;}
+return res({ok:true},200,c);
 }
-
-async function mkGroup(req,env,u,cors){
-  const name=clean((await rjson(req,4096)).name||'Unsere Filmsammlung',60),gid=crypto.randomUUID(),now=Date.now();
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO groups (id,name,head_user_id,created_at) VALUES (?,?,?,?)').bind(gid,name,u.id,now),
-    env.DB.prepare('INSERT INTO group_members (group_id,user_id,role,joined_at) VALUES (?,?,?,?)').bind(gid,u.id,'head',now)
-  ]);
-  return res({id:gid,name,role:'head'},201,cors);
+async function login(req,d,sec,k,c){
+const b=await rj(req,4096),rk=String(b.recovery_key||b.recoveryCode||'').trim();if(rk)return await recRaw(rk,d,sec,k,c);
+const un=String(b.username||'').trim(),pw=String(b.password??b.passphrase??'');if(!un||!pw)H('Benutzername und Passwort erforderlich.');
+const ul=await hLook(un,k);
+let u=await one(d,'SELECT id,display_name,username,username_lookup,password_hash,passphrase_hash,recovery_hash FROM users WHERE username_lookup=?',ul);
+if(!u)u=await one(d,'SELECT id,display_name,username,username_lookup,password_hash,passphrase_hash,recovery_hash FROM users WHERE username_lookup IS NULL AND username=? COLLATE NOCASE',un);
+if(!u)H('Ungültiger Benutzername oder Passwort.',401);
+const ok=(u.password_hash&&await vPw(pw,u.password_hash))||(u.passphrase_hash&&await vPw(pw,u.passphrase_hash))||(nSec(pw).length>=16&&await vPw(nSec(pw),u.recovery_hash));
+if(!ok)H('Ungültiger Benutzername oder Passwort.',401);
+const dn=await dec(u.display_name,k),dun=await dec(u.username,k)||un;
+if(!u.username_lookup||(u.username&&!String(u.username).startsWith('enc:v1:')))await run(d,'UPDATE users SET display_name=?,username=?,username_lookup=?,updated_at=? WHERE id=?',await enc(dn,k),await enc(dun,k),ul,Date.now(),u.id);
+return res({userId:u.id,displayName:dn,username:dun,token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
 }
-
-async function renGroup(req,env,u,gid,cors){
-  await reqRole(env,gid,u.id,new Set(['head']));
-  const name=clean((await rjson(req,2048)).name||'',60);
-  if(!name)throw new HttpErr('Group name required',400);
-  await env.DB.prepare('UPDATE groups SET name=? WHERE id=?').bind(name,gid).run();
-  return res({ok:true,name},200,cors);
+async function delAcc(d,u,c){
+await d.batch([prep(d,'DELETE FROM group_invites WHERE created_by=?',[u.id]),prep(d,'UPDATE group_movies SET updated_by=(SELECT head_user_id FROM groups WHERE groups.id=group_movies.group_id) WHERE updated_by=? AND group_id IN(SELECT id FROM groups WHERE head_user_id<>?)',[u.id,u.id]),prep(d,'DELETE FROM groups WHERE head_user_id=?',[u.id]),prep(d,'DELETE FROM users WHERE id=?',[u.id])]);
+return res({ok:true},200,c);
 }
-
-async function delGroup(env,u,gid,cors){
-  await reqRole(env,gid,u.id,new Set(['head']));
-  await env.DB.prepare('DELETE FROM groups WHERE id=?').bind(gid).run();
-  return res({ok:true},200,cors);
+async function mkG(req,d,u,c){
+const nm=clean((await rj(req,4096)).name||'Unsere Filmsammlung',60),g=crypto.randomUUID(),now=Date.now();
+await d.batch([prep(d,'INSERT INTO groups(id,name,head_user_id,created_at)VALUES(?,?,?,?)',[g,nm,u.id,now]),prep(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',[g,u.id,'head',now])]);
+return res({id:g,name:nm,role:'head'},201,c);
 }
-
-async function mkInv(req,env,u,gid,cors){
-  const ar=await reqRole(env,gid,u.id,ADMIN),b=await rjson(req,2048);
-  const dr=ASSIGN.has(b.defaultRole)?b.defaultRole:'viewer';
-  if(dr==='co_head'&&ar!=='head')throw new HttpErr('Only Group Head can create Co-Head invites',403);
-  const hrs=Math.min(Math.max(Number(b.expiresHours||168),1),2160),max=b.maxUses?Math.min(Math.max(parseInt(b.maxUses,10),1),100):null;
-  const iid=crypto.randomUUID(),code=hex(crypto.getRandomValues(new Uint8Array(16))),now=Date.now(),exp=now+hrs*36e5;
-  await env.DB.prepare('INSERT INTO group_invites (id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses) VALUES (?,?,?,?,?,?,?,?,0)')
-    .bind(iid,await sha256(code),gid,dr,u.id,now,exp,max).run();
-  return res({inviteId:iid,inviteCode:code,defaultRole:dr,expiresAt:exp,maxUses:max},201,cors);
+async function renG(req,d,u,g,c){await reqR(d,g,u.id,new Set(['head']));const nm=clean((await rj(req,2048)).name||'',60);if(!nm)H('Gruppenname erforderlich.');await run(d,'UPDATE groups SET name=? WHERE id=?',nm,g);return res({ok:true,name:nm},200,c);}
+async function mkInv(req,d,u,g,c){
+const ar=await reqR(d,g,u.id,ADMIN),b=await rj(req,2048),dr=ASSIGN.has(b.defaultRole)?b.defaultRole:'viewer';
+if(dr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head-Einladungen erstellen.',403);
+const hrs=Math.min(Math.max(Number(b.expiresHours||168),1),2160),max=b.maxUses?Math.min(Math.max(parseInt(b.maxUses,10),1),100):null;
+const id=crypto.randomUUID(),cd=hex(crypto.getRandomValues(new Uint8Array(16))),now=Date.now(),exp=now+hrs*36e5;
+await run(d,'INSERT INTO group_invites(id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses)VALUES(?,?,?,?,?,?,?,?,0)',id,await s256(cd),g,dr,u.id,now,exp,max);
+return res({inviteId:id,inviteCode:cd,defaultRole:dr,expiresAt:exp,maxUses:max},201,c);
 }
-
-async function listInv(env,u,gid,cors){
-  await reqRole(env,gid,u.id,ADMIN);
-  const{results}=await env.DB.prepare('SELECT id,default_role AS defaultRole,created_at AS createdAt,expires_at AS expiresAt,max_uses AS maxUses,uses FROM group_invites WHERE group_id=? ORDER BY created_at DESC').bind(gid).all();
-  return res({invites:results},200,cors);
+async function joinG(req,d,u,c){
+const cd=String((await rj(req,2048)).inviteCode||'').trim().toLowerCase();if(!/^[a-f0-9]{32}$/.test(cd))H('Ungültiger Einladungscode.');
+const inv=await one(d,'SELECT id,group_id,default_role,expires_at,max_uses,uses FROM group_invites WHERE code_hash=?',await s256(cd)),now=Date.now();
+if(!inv||(inv.expires_at&&inv.expires_at<=now))H('Einladungscode ungültig oder abgelaufen.',404);
+if(inv.max_uses&&inv.uses>=inv.max_uses)H('Nutzungslimit erreicht.',410);
+const ex=await getR(d,inv.group_id,u.id);if(ex)return res({groupId:inv.group_id,role:ex,alreadyMember:true},200,c);
+const upd=await run(d,'UPDATE group_invites SET uses=uses+1 WHERE id=? AND(max_uses IS NULL OR uses<max_uses)',inv.id);
+if(!upd.meta||upd.meta.changes===0)H('Nutzungslimit erreicht.',410);
+await run(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',inv.group_id,u.id,inv.default_role,now);
+return res({groupId:inv.group_id,role:inv.default_role},200,c);
 }
-
-async function delInv(env,u,gid,iid,cors){
-  await reqRole(env,gid,u.id,ADMIN);
-  await env.DB.prepare('DELETE FROM group_invites WHERE id=? AND group_id=?').bind(iid,gid).run();
-  return res({ok:true},200,cors);
+async function lMem(d,u,g,k,c){
+await reqR(d,g,u.id,ROLES);
+const{results}=await all(d,"SELECT gm.user_id AS userId,u.display_name AS displayName,u.username,gm.role,gm.joined_at AS joinedAt FROM group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? ORDER BY CASE gm.role WHEN 'head' THEN 0 WHEN 'co_head' THEN 1 WHEN 'editor' THEN 2 ELSE 3 END,gm.joined_at ASC",g);
+return res({members:await Promise.all(results.map(async r=>({...r,displayName:await dec(r.displayName,k),username:await dec(r.username,k)})))},200,c);
 }
-
-async function joinGroup(req,env,u,cors){
-  const code=String((await rjson(req,2048)).inviteCode||'').trim().toLowerCase();
-  if(!/^[a-f0-9]{32}$/.test(code))throw new HttpErr('Invalid invite code format',400);
-  const inv=await env.DB.prepare('SELECT id,group_id,default_role,expires_at,max_uses,uses FROM group_invites WHERE code_hash=?').bind(await sha256(code)).first(),now=Date.now();
-  if(!inv||(inv.expires_at&&inv.expires_at<=now))throw new HttpErr('Invite code is invalid or expired',404);
-  if(inv.max_uses&&inv.uses>=inv.max_uses)throw new HttpErr('Invite code usage limit reached',410);
-  const ex=await getRole(env,inv.group_id,u.id);
-  if(ex)return res({groupId:inv.group_id,role:ex,alreadyMember:true},200,cors);
-  const upd=await env.DB.prepare('UPDATE group_invites SET uses=uses+1 WHERE id=? AND (max_uses IS NULL OR uses<max_uses)').bind(inv.id).run();
-  if(!upd.meta||upd.meta.changes===0)throw new HttpErr('Invite code usage limit reached',410);
-  await env.DB.prepare('INSERT INTO group_members (group_id,user_id,role,joined_at) VALUES (?,?,?,?)').bind(inv.group_id,u.id,inv.default_role,now).run();
-  return res({groupId:inv.group_id,role:inv.default_role},200,cors);
+async function chgR(req,d,u,g,t,c){
+const ar=await reqR(d,g,u.id,ADMIN);if(t===u.id)H('Eigene Rolle nicht änderbar.');
+const tr=await getR(d,g,t);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head')H('Group Head nicht änderbar.',403);if(ar==='co_head'&&tr==='co_head')H('Nur Group Head darf Co-Heads ändern.',403);
+const nr=String((await rj(req,1024)).role||'');if(!ASSIGN.has(nr))H('Ungültige Rolle.');if(nr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head zuweisen.',403);
+await run(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',nr,g,t);return res({ok:true,userId:t,role:nr},200,c);
 }
-
-async function listMem(env,u,gid,cors){
-  await reqRole(env,gid,u.id,ROLES);
-  const{results}=await env.DB.prepare(
-    "SELECT gm.user_id AS userId,u.display_name AS displayName,u.username,gm.role,gm.joined_at AS joinedAt FROM group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? ORDER BY CASE gm.role WHEN 'head' THEN 0 WHEN 'co_head' THEN 1 WHEN 'editor' THEN 2 ELSE 3 END,gm.joined_at ASC"
-  ).bind(gid).all();
-  return res({members:results},200,cors);
+async function rmM(d,u,g,t,c){
+const cr=await reqR(d,g,u.id,ROLES);
+if(t===u.id){if(cr==='head')H('Group Head muss die Gruppe löschen.');}
+else{if(!ADMIN.has(cr))H('Keine Admin-Berechtigung.',403);const tr=await getR(d,g,t);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head'||(cr==='co_head'&&tr==='co_head'))H('Mitglied nicht entfernbar.',403);}
+await run(d,'DELETE FROM group_members WHERE group_id=? AND user_id=?',g,t);return res({ok:true},200,c);
 }
-
-async function chgRole(req,env,u,gid,tid,cors){
-  const ar=await reqRole(env,gid,u.id,ADMIN);
-  if(tid===u.id)throw new HttpErr('Cannot change your own role',400);
-  const tr=await getRole(env,gid,tid);
-  if(!tr)throw new HttpErr('Member not found',404);
-  if(tr==='head')throw new HttpErr('Cannot modify Group Head',403);
-  if(ar==='co_head'&&tr==='co_head')throw new HttpErr('Only Group Head can modify Co-Heads',403);
-  const nr=String((await rjson(req,1024)).role||'');
-  if(!ASSIGN.has(nr))throw new HttpErr('Role must be co_head, editor, or viewer',400);
-  if(nr==='co_head'&&ar!=='head')throw new HttpErr('Only Group Head can assign Co-Head',403);
-  await env.DB.prepare('UPDATE group_members SET role=? WHERE group_id=? AND user_id=?').bind(nr,gid,tid).run();
-  return res({ok:true,userId:tid,role:nr},200,cors);
+async function putM(req,d,u,g,c){
+await reqR(d,g,u.id,WRITE);const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
+const now=Date.now(),st=list.map(mv=>{if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())H('Ungültiges Filmobjekt.');const o={...mv};delete o._syncKey;delete o._updatedAt;const k=mv.id!=null?`tmdb:${mv.id}`:`manual:${String(mv.title).trim().toLowerCase()}:${mv.year||''}`;return prep(d,'INSERT INTO group_movies(group_id,movie_key,payload_json,updated_by,updated_at)VALUES(?,?,?,?,?)ON CONFLICT(group_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at',[g,k,JSON.stringify(o),u.id,now]);});
+await d.batch(st);return res({ok:true,count:st.length,updatedAt:now},200,c);
 }
-
-async function rmMem(env,u,gid,tid,cors){
-  const cr=await reqRole(env,gid,u.id,ROLES);
-  if(tid===u.id){if(cr==='head')throw new HttpErr('Group Head must delete the group instead of leaving',400);}
-  else{
-    if(!ADMIN.has(cr))throw new HttpErr('Forbidden: Admin role required',403);
-    const tr=await getRole(env,gid,tid);
-    if(!tr)throw new HttpErr('Member not found',404);
-    if(tr==='head'||(cr==='co_head'&&tr==='co_head'))throw new HttpErr('Cannot remove this member',403);
-  }
-  await env.DB.prepare('DELETE FROM group_members WHERE group_id=? AND user_id=?').bind(gid,tid).run();
-  return res({ok:true},200,cors);
+async function auth(req,d,sec,k){
+const m=(req.headers.get('Authorization')||'').match(/^Bearer\s+(.+)$/i);if(!m)H('Bearer-Token fehlt.',401);
+const uid=await vTok(m[1],sec);if(!uid)H('Token ungültig oder abgelaufen.',401);
+const u=await one(d,'SELECT id,display_name,username,password_hash,passphrase_hash FROM users WHERE id=?',uid);if(!u)H('Konto nicht gefunden.',401);
+return{...u,display_name:await dec(u.display_name,k),username:await dec(u.username,k)};
 }
-
-async function getMov(env,u,gid,cors){
-  const role=await reqRole(env,gid,u.id,ROLES);
-  const{results}=await env.DB.prepare('SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM group_movies WHERE group_id=?').bind(gid).all();
-  return res({role,movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,cors);
-}
-
-async function putMov(req,env,u,gid,cors){
-  await reqRole(env,gid,u.id,WRITE);
-  const b=await rjson(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);
-  if(!list.length||list.length>500)throw new HttpErr('Provide 1 to 500 movies per request',400);
-  const now=Date.now(),stmts=list.map(mv=>{
-    if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())throw new HttpErr('Invalid movie object',400);
-    const c={...mv};delete c._syncKey;delete c._updatedAt;
-    const k=mv.id!=null?`tmdb:${mv.id}`:`manual:${String(mv.title).trim().toLowerCase()}:${mv.year||''}`;
-    return env.DB.prepare('INSERT INTO group_movies (group_id,movie_key,payload_json,updated_by,updated_at) VALUES (?,?,?,?,?) ON CONFLICT(group_id,movie_key) DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at')
-      .bind(gid,k,JSON.stringify(c),u.id,now);
-  });
-  await env.DB.batch(stmts);
-  return res({ok:true,count:stmts.length,updatedAt:now},200,cors);
-}
-
-async function delMov(env,u,gid,key,cors){
-  await reqRole(env,gid,u.id,WRITE);
-  await env.DB.prepare('DELETE FROM group_movies WHERE group_id=? AND movie_key=?').bind(gid,key).run();
-  return res({ok:true},200,cors);
-}
-
-class HttpErr extends Error{constructor(m,s){super(m);this.status=s;}}
-
-async function auth(req,env){
-  const m=(req.headers.get('Authorization')||'').match(/^Bearer\s+(.+)$/i);
-  if(!m)throw new HttpErr('Missing Bearer token',401);
-  const uid=await verTok(m[1],env.AUTH_SECRET);
-  if(!uid)throw new HttpErr('Invalid or expired token',401);
-  const u=await env.DB.prepare('SELECT id,display_name,username FROM users WHERE id=?').bind(uid).first();
-  if(!u)throw new HttpErr('User not found',401);
-  return u;
-}
-
-async function getRole(env,gid,uid){
-  const r=await env.DB.prepare('SELECT role FROM group_members WHERE group_id=? AND user_id=?').bind(gid,uid).first();
-  return r?r.role:null;
-}
-
-async function reqRole(env,gid,uid,set){
-  const r=await getRole(env,gid,uid);
-  if(!r||!set.has(r))throw new HttpErr('Forbidden: insufficient group permissions',403);
-  return r;
-}
-
-function genCode(){
-  const a='23456789ABCDEFGHJKMNPQRSTUVWXYZ',b=crypto.getRandomValues(new Uint8Array(20));
-  let o='';for(let i=0;i<b.length;i++){if(i>0&&i%4===0)o+='-';o+=a[b[i]%a.length];}return o;
-}
-
-const normSec=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const clean=(s,n)=>String(s||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n)||'Unbenannt';
-const sha256=async t=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(t))));
-
-async function hashPw(s){
-  const salt=crypto.getRandomValues(new Uint8Array(16)),k=await crypto.subtle.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},k,256);
-  return `pbkdf2$${hex(salt)}$${hex(new Uint8Array(bits))}`;
-}
-
-async function verPw(s,st){
-  const p=String(st||'').split('$');if(p.length!==3||p[0]!=='pbkdf2')return false;
-  const k=await crypto.subtle.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unhex(p[1]),iterations:ITER,hash:'SHA-256'},k,256);
-  return tsEq(new Uint8Array(bits),unhex(p[2]));
-}
-
-async function signTok(uid,sec){
-  const pb=b64e(te.encode(JSON.stringify({sub:uid,exp:Date.now()+TTL}))),k=await crypto.subtle.importKey('raw',te.encode(sec),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  return `${pb}.${b64e(new Uint8Array(await crypto.subtle.sign('HMAC',k,te.encode(pb))))}`;
-}
-
-async function verTok(tok,sec){
-  const p=String(tok||'').split('.');if(p.length!==2)return null;
-  const k=await crypto.subtle.importKey('raw',te.encode(sec),{name:'HMAC',hash:'SHA-256'},false,['verify']);
-  if(!(await crypto.subtle.verify('HMAC',k,b64d(p[1]),te.encode(p[0]))))return null;
-  try{const o=JSON.parse(td.decode(b64d(p[0])));return o.sub&&o.exp&&Date.now()<=o.exp?o.sub:null;}catch{return null;}
-}
-
-const okOrig=(o,env)=>!o||String(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(o);
-
-function mkCors(o,env){
-  const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Vary':'Origin'};
-  if(o&&okOrig(o,env))h['Access-Control-Allow-Origin']=o;
-  return h;
-}
-
-async function rjson(req,max){
-  const raw=await req.text();if(raw.length>max)throw new HttpErr('Payload too large',413);
-  if(!raw)return{};try{return JSON.parse(raw);}catch{throw new HttpErr('Invalid JSON',400);}
-}
-
-const res=(d,s,c)=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Type':'application/json; charset=utf-8',...c}});
-const err=(m,s,c)=>res({error:m},s,c);
-const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
-const unhex=h=>{const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.slice(i*2,i*2+2),16);return o;};
-const b64e=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
-const b64d=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
+async function getR(d,g,u){const r=await one(d,'SELECT role FROM group_members WHERE group_id=? AND user_id=?',g,u);return r?r.role:null;}
+async function reqR(d,g,u,s){const r=await getR(d,g,u);if(!r||!s.has(r))H('Keine ausreichende Gruppenberechtigung.',403);return r;}
+async function gEnc(s){const x=p=>cs.digest('SHA-256',te.encode(p+':'+s));const[ek,lk]=await Promise.all([cs.importKey('raw',await x('aes-gcm'),{name:'AES-GCM'},false,['encrypt','decrypt']),cs.importKey('raw',await x('hmac-lookup'),{name:'HMAC',hash:'SHA-256'},false,['sign'])]);return{ek,lk};}
+async function hLook(v,k){return hex(new Uint8Array(await cs.sign('HMAC',k.lk,te.encode(String(v||'').trim().toLowerCase()))));}
+async function enc(v,k){if(v==null)return null;const iv=crypto.getRandomValues(new Uint8Array(12));return`enc:v1:${b64e(iv)}:${b64e(new Uint8Array(await cs.encrypt({name:'AES-GCM',iv},k.ek,te.encode(String(v)))))}`;}
+async function dec(v,k){if(v==null)return null;const s=String(v);if(!s.startsWith('enc:v1:'))return s;const p=s.split(':');if(p.length!==4)H('Entschlüsselungsfehler.',500);try{return td.decode(await cs.decrypt({name:'AES-GCM',iv:b64d(p[2])},k.ek,b64d(p[3])));}catch{H('Entschlüsselungsfehler (DATA_ENC_KEY prüfen).',500);}}
+function gCode(){const a='23456789ABCDEFGHJKMNPQRSTUVWXYZ',b=crypto.getRandomValues(new Uint8Array(20));let o='';for(let i=0;i<b.length;i++){if(i>0&&i%4===0)o+='-';o+=a[b[i]%a.length];}return o;}
+const nSec=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),clean=(s,n)=>String(s||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n)||'Unbenannt',s256=async t=>hex(new Uint8Array(await cs.digest('SHA-256',te.encode(t))));
+async function hPw(s){const st=crypto.getRandomValues(new Uint8Array(16)),k=await cs.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);return`pbkdf2$${hex(st)}$${hex(new Uint8Array(await cs.deriveBits({name:'PBKDF2',salt:st,iterations:ITER,hash:'SHA-256'},k,256)))}`;}
+async function vPw(s,v){const p=String(v||'').split('$');if(p.length!==3||p[0]!=='pbkdf2')return false;const k=await cs.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']);return tsEq(new Uint8Array(await cs.deriveBits({name:'PBKDF2',salt:unhex(p[1]),iterations:ITER,hash:'SHA-256'},k,256)),unhex(p[2]));}
+async function sTok(u,s){const pb=b64e(te.encode(JSON.stringify({sub:u,exp:Date.now()+TTL}))),k=await cs.importKey('raw',te.encode(s),{name:'HMAC',hash:'SHA-256'},false,['sign']);return`${pb}.${b64e(new Uint8Array(await cs.sign('HMAC',k,te.encode(pb))))}`;}
+async function vTok(t,s){const p=String(t||'').split('.');if(p.length!==2)return null;const k=await cs.importKey('raw',te.encode(s),{name:'HMAC',hash:'SHA-256'},false,['verify']);if(!(await cs.verify('HMAC',k,b64d(p[1]),te.encode(p[0]))))return null;try{const o=JSON.parse(td.decode(b64d(p[0])));return o.sub&&o.exp&&Date.now()<=o.exp?o.sub:null;}catch{return null;}}
+const okO=(o,e)=>!o||String(e.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(o);
+function mkC(o,e){const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Vary':'Origin'};if(o&&okO(o,e))h['Access-Control-Allow-Origin']=o;return h;}
+async function rj(r,m){const raw=await r.text();if(raw.length>m)H('Anfrage zu gross.',413);if(!raw)return{};try{return JSON.parse(raw);}catch{H('Ungültiges JSON.');}}
+const res=(d,s,c)=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Type':'application/json; charset=utf-8',...c}}),err=(m,s,c)=>res({error:m},s,c);
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>{const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.slice(i*2,i*2+2),16);return o;};
+const b64e=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},b64d=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
 const tsEq=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];return d===0;};
