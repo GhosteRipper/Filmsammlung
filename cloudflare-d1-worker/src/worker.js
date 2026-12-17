@@ -7,8 +7,8 @@ const E_DUP='Benutzername bereits vergeben.',E_RK='Ungültiger oder fehlender Re
 const SQL=[
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,display_name TEXT NOT NULL DEFAULT 'Film-Fan',username TEXT,username_lookup TEXT UNIQUE,password_hash TEXT,passphrase_hash TEXT,recovery_lookup TEXT NOT NULL UNIQUE,recovery_hash TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
 "CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY,name TEXT NOT NULL,head_user_id TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL)",
-"CREATE TABLE IF NOT EXISTS group_members(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN('head','co_head','editor','viewer')),joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))",
-"CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL CHECK(default_role IN('co_head','editor','viewer')) DEFAULT 'viewer',created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS group_members(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL,joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))",
+"CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS group_movies(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_by TEXT NOT NULL REFERENCES users(id),updated_at INTEGER NOT NULL,PRIMARY KEY(group_id,movie_key))",
 "CREATE TABLE IF NOT EXISTS user_movies(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(user_id,movie_key))",
 "CREATE INDEX IF NOT EXISTS idx_user_movies_user_updated ON user_movies(user_id,updated_at)",
@@ -16,15 +16,60 @@ const SQL=[
 "CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id)",
 "CREATE INDEX IF NOT EXISTS idx_group_movies_group_updated ON group_movies(group_id,updated_at)"
 ];
-function init(d){
+function init(d,k){
 if(!sInit)sInit=(async()=>{
 await d.batch(SQL.map(s=>d.prepare(s)));
 const{results}=await d.prepare('PRAGMA table_info(users)').all(),c=new Set((results||[]).map(r=>r.name));
 if(!c.has('username_lookup'))try{await d.prepare('ALTER TABLE users ADD COLUMN username_lookup TEXT').run();}catch(e){if(!String(e).includes('duplicate column'))throw e;}
 if(!c.has('password_hash'))try{await d.prepare('ALTER TABLE users ADD COLUMN password_hash TEXT').run();}catch(e){if(!String(e).includes('duplicate column'))throw e;}
 await d.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)').run();
+const ddls=await d.prepare("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN('group_members','group_invites')").all();
+for(const t of ddls.results||[]){
+if(t.name==='group_members'&&String(t.sql||'').includes('CHECK')){
+await d.prepare('DROP TABLE IF EXISTS group_members_new').run();
+await d.prepare('CREATE TABLE group_members_new(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL,joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))').run();
+await d.prepare('INSERT OR IGNORE INTO group_members_new(group_id,user_id,role,joined_at)SELECT group_id,user_id,role,joined_at FROM group_members').run();
+await d.prepare('DROP TABLE group_members').run();
+await d.prepare('ALTER TABLE group_members_new RENAME TO group_members').run();
+await d.prepare('CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id)').run();
+}
+if(t.name==='group_invites'&&String(t.sql||'').includes('CHECK')){
+await d.prepare('DROP TABLE IF EXISTS group_invites_new').run();
+await d.prepare('CREATE TABLE group_invites_new(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)').run();
+await d.prepare('INSERT OR IGNORE INTO group_invites_new(id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses)SELECT id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses FROM group_invites').run();
+await d.prepare('DROP TABLE group_invites').run();
+await d.prepare('ALTER TABLE group_invites_new RENAME TO group_invites').run();
+await d.prepare('CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id)').run();
+}
+}
+await migEnc(d,k);
 })().catch(e=>{sInit=null;throw e;});
 return sInit;
+}
+async function migEnc(d,k){
+const us=await d.prepare("SELECT id,display_name,username,username_lookup FROM users WHERE display_name NOT LIKE 'enc:v1:%' OR(username IS NOT NULL AND(username NOT LIKE 'enc:v1:%' OR username_lookup IS NULL))").all();
+for(const r of us.results||[]){
+const dn=await dec(r.display_name,k),un=r.username!=null?await dec(r.username,k):null;
+await run(d,'UPDATE users SET display_name=?,username=?,username_lookup=? WHERE id=?',await enc(dn,k),un!=null?await enc(un,k):null,un?await hLook(un,k):r.username_lookup,r.id);
+}
+const gs=await d.prepare("SELECT id,name FROM groups WHERE name NOT LIKE 'enc:v1:%'").all();
+for(const r of gs.results||[])await run(d,'UPDATE groups SET name=? WHERE id=?',await enc(r.name,k),r.id);
+const gms=await d.prepare("SELECT group_id,user_id,role FROM group_members WHERE role NOT LIKE 'enc:v1:%'").all();
+for(const r of gms.results||[])await run(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',await enc(r.role,k),r.group_id,r.user_id);
+const gis=await d.prepare("SELECT id,default_role FROM group_invites WHERE default_role NOT LIKE 'enc:v1:%'").all();
+for(const r of gis.results||[])await run(d,'UPDATE group_invites SET default_role=? WHERE id=?',await enc(r.default_role,k),r.id);
+const gmvs=await d.prepare("SELECT group_id,movie_key,payload_json FROM group_movies WHERE payload_json NOT LIKE 'enc:v1:%'").all();
+for(const r of gmvs.results||[]){
+let o;try{o=JSON.parse(r.payload_json);}catch{continue;}
+const rk=o._syncKey||r.movie_key;o._syncKey=rk;const hk=await hLook(rk,k),ep=await enc(JSON.stringify(o),k);
+try{await run(d,'UPDATE group_movies SET movie_key=?,payload_json=? WHERE group_id=? AND movie_key=?',hk,ep,r.group_id,r.movie_key);}catch{await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key=?',r.group_id,r.movie_key);}
+}
+const umvs=await d.prepare("SELECT user_id,movie_key,payload_json FROM user_movies WHERE payload_json NOT LIKE 'enc:v1:%'").all();
+for(const r of umvs.results||[]){
+let o;try{o=JSON.parse(r.payload_json);}catch{continue;}
+const rk=o._syncKey||r.movie_key;o._syncKey=rk;const hk=await hLook(rk,k),ep=await enc(JSON.stringify(o),k);
+try{await run(d,'UPDATE user_movies SET movie_key=?,payload_json=? WHERE user_id=? AND movie_key=?',hk,ep,r.user_id,r.movie_key);}catch{await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key=?',r.user_id,r.movie_key);}
+}
 }
 export default{async fetch(req,env){
 const o=req.headers.get('Origin')||'',c=mkC(o,env);
@@ -34,8 +79,9 @@ if(!env.AUTH_SECRET||env.AUTH_SECRET.length<32)return err('AUTH_SECRET fehlt',50
 if(!env.DATA_ENC_KEY||env.DATA_ENC_KEY.length<32)return err('DATA_ENC_KEY fehlt',500,c);
 const d=getDb(env);if(!d)return err('D1_MISSING: Binding "DB" oder "filmsammlung-db" fehlt',500,c);
 try{
-await init(d);
-const p=new URL(req.url).pathname.replace(/\/+$/,'')||'/',m=req.method,sec=env.AUTH_SECRET,k=await gEnc(env.DATA_ENC_KEY);
+const sec=env.AUTH_SECRET,k=await gEnc(env.DATA_ENC_KEY);
+await init(d,k);
+const p=new URL(req.url).pathname.replace(/\/+$/,'')||'/',m=req.method;
 if((p==='/'||p==='/health')&&m==='GET'){await d.prepare('SELECT 1 AS ok').first();return res({ok:true,service:'filmsammlung-db',dbBound:true,tablesReady:true,encryptionReady:true},200,c);}
 if(p==='/auth/register'&&m==='POST')return await reg(req,d,sec,k,c);
 if(p==='/auth/recover'&&m==='POST')return await rec(req,d,sec,k,c);
@@ -46,29 +92,29 @@ if(p==='/auth/me'&&m==='GET')return res({userId:u.id,displayName:u.display_name,
 if(p==='/auth/me'&&m==='DELETE')return await delAcc(d,u,c);
 if(p==='/auth/credentials'&&m==='PATCH')return await updCreds(req,d,u,k,c);
 if(p==='/auth/refresh'&&m==='POST')return res({token:await sTok(u.id,sec),expiresInMs:TTL},200,c);
-if(p==='/me/movies'&&m==='GET'){const{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM user_movies WHERE user_id=?',u.id);return res({movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,c);}
-if(p==='/me/movies'&&m==='PUT')return await putMeM(req,d,u,c);
+if(p==='/me/movies'&&m==='GET'){const{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM user_movies WHERE user_id=?',u.id);return res({movies:await Promise.all(results.map(r=>decMv(r,k)))},200,c);}
+if(p==='/me/movies'&&m==='PUT')return await putMeM(req,d,u,k,c);
 const mmdel=p.match(/^\/me\/movies\/([^/]+)$/);
-if(mmdel&&m==='DELETE'){await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key=?',u.id,dUrl(mmdel[1]));return res({ok:true},200,c);}
-if(p==='/groups'&&m==='GET')return res({groups:(await all(d,'SELECT g.id,g.name,g.head_user_id AS headUserId,gm.role,g.created_at AS createdAt FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=? ORDER BY g.created_at DESC',u.id)).results},200,c);
-if(p==='/groups'&&m==='POST')return await mkG(req,d,u,c);
-if(p==='/groups/join'&&m==='POST')return await joinG(req,d,u,c);
+if(mmdel&&m==='DELETE'){const dk=dUrl(mmdel[1]);await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key IN(?,?)',u.id,await hLook(dk,k),dk);return res({ok:true},200,c);}
+if(p==='/groups'&&m==='GET')return await lGrps(d,u,k,c);
+if(p==='/groups'&&m==='POST')return await mkG(req,d,u,k,c);
+if(p==='/groups/join'&&m==='POST')return await joinG(req,d,u,k,c);
 const gm=p.match(/^\/groups\/([A-Za-z0-9-]+)(?:\/(.*))?$/);if(!gm)return err('Nicht gefunden',404,c);
 const g=gm[1],s=gm[2]||'';
-if(!s&&m==='PATCH')return await renG(req,d,u,g,c);
-if(!s&&m==='DELETE'){await reqR(d,g,u.id,new Set(['head']));await run(d,'DELETE FROM groups WHERE id=?',g);return res({ok:true},200,c);}
-if(s==='invites'&&m==='GET'){await reqR(d,g,u.id,ADMIN);return res({invites:(await all(d,'SELECT id,default_role AS defaultRole,created_at AS createdAt,expires_at AS expiresAt,max_uses AS maxUses,uses FROM group_invites WHERE group_id=? ORDER BY created_at DESC',g)).results},200,c);}
-if(s==='invites'&&m==='POST')return await mkInv(req,d,u,g,c);
+if(!s&&m==='PATCH')return await renG(req,d,u,g,k,c);
+if(!s&&m==='DELETE'){await reqR(d,g,u.id,new Set(['head']),k);await run(d,'DELETE FROM groups WHERE id=?',g);return res({ok:true},200,c);}
+if(s==='invites'&&m==='GET'){await reqR(d,g,u.id,ADMIN,k);return await lInvs(d,g,k,c);}
+if(s==='invites'&&m==='POST')return await mkInv(req,d,u,g,k,c);
 const idel=s.match(/^invites\/([A-Za-z0-9-]+)$/);
-if(idel&&m==='DELETE'){await reqR(d,g,u.id,ADMIN);await run(d,'DELETE FROM group_invites WHERE id=? AND group_id=?',idel[1],g);return res({ok:true},200,c);}
+if(idel&&m==='DELETE'){await reqR(d,g,u.id,ADMIN,k);await run(d,'DELETE FROM group_invites WHERE id=? AND group_id=?',idel[1],g);return res({ok:true},200,c);}
 if(s==='members'&&m==='GET')return await lMem(d,u,g,k,c);
 const mem=s.match(/^members\/([A-Za-z0-9-]+)$/);
-if(mem&&m==='PATCH')return await chgR(req,d,u,g,mem[1],c);
-if(mem&&m==='DELETE')return await rmM(d,u,g,mem[1],c);
-if(s==='movies'&&m==='GET'){const role=await reqR(d,g,u.id,ROLES),{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM group_movies WHERE group_id=?',g);return res({role,movies:results.map(r=>({...JSON.parse(r.payloadJson),_syncKey:r.movieKey,_updatedAt:r.updatedAt}))},200,c);}
-if(s==='movies'&&m==='PUT')return await putM(req,d,u,g,c);
+if(mem&&m==='PATCH')return await chgR(req,d,u,g,mem[1],k,c);
+if(mem&&m==='DELETE')return await rmM(d,u,g,mem[1],k,c);
+if(s==='movies'&&m==='GET'){const role=await reqR(d,g,u.id,ROLES,k),{results}=await all(d,'SELECT movie_key AS movieKey,payload_json AS payloadJson,updated_at AS updatedAt FROM group_movies WHERE group_id=?',g);return res({role,movies:await Promise.all(results.map(r=>decMv(r,k)))},200,c);}
+if(s==='movies'&&m==='PUT')return await putM(req,d,u,g,k,c);
 const mdel=s.match(/^movies\/([^/]+)$/);
-if(mdel&&m==='DELETE'){await reqR(d,g,u.id,WRITE);await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key=?',g,dUrl(mdel[1]));return res({ok:true},200,c);}
+if(mdel&&m==='DELETE'){await reqR(d,g,u.id,WRITE,k);const dk=dUrl(mdel[1]);await run(d,'DELETE FROM group_movies WHERE group_id=? AND movie_key IN(?,?)',g,await hLook(dk,k),dk);return res({ok:true},200,c);}
 return err('Nicht gefunden',404,c);
 }catch(e){return e instanceof E?err(e.message,e.s,c):err('DB_ERROR: '+String(e&&e.message||e||'Serverfehler').slice(0,180),500,c);}
 }};
@@ -130,62 +176,75 @@ async function delAcc(d,u,c){
 await d.batch([prep(d,'DELETE FROM group_invites WHERE created_by=?',[u.id]),prep(d,'DELETE FROM user_movies WHERE user_id=?',[u.id]),prep(d,'UPDATE group_movies SET updated_by=(SELECT head_user_id FROM groups WHERE groups.id=group_movies.group_id) WHERE updated_by=? AND group_id IN(SELECT id FROM groups WHERE head_user_id<>?)',[u.id,u.id]),prep(d,'DELETE FROM groups WHERE head_user_id=?',[u.id]),prep(d,'DELETE FROM users WHERE id=?',[u.id])]);
 return res({ok:true},200,c);
 }
-async function mkG(req,d,u,c){
+async function lGrps(d,u,k,c){
+const{results}=await all(d,'SELECT g.id,g.name,g.head_user_id AS headUserId,gm.role,g.created_at AS createdAt FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE gm.user_id=? ORDER BY g.created_at DESC',u.id);
+return res({groups:await Promise.all(results.map(async r=>({...r,name:await dec(r.name,k),role:await dec(r.role,k)})))},200,c);
+}
+async function mkG(req,d,u,k,c){
 const nm=clean((await rj(req,4096)).name||'Unsere Filmsammlung',60),g=crypto.randomUUID(),now=Date.now();
-await d.batch([prep(d,'INSERT INTO groups(id,name,head_user_id,created_at)VALUES(?,?,?,?)',[g,nm,u.id,now]),prep(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',[g,u.id,'head',now])]);
+await d.batch([prep(d,'INSERT INTO groups(id,name,head_user_id,created_at)VALUES(?,?,?,?)',[g,await enc(nm,k),u.id,now]),prep(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',[g,u.id,await enc('head',k),now])]);
 return res({id:g,name:nm,role:'head'},201,c);
 }
-async function renG(req,d,u,g,c){await reqR(d,g,u.id,new Set(['head']));const nm=clean((await rj(req,2048)).name||'',60);if(!nm)H('Gruppenname erforderlich.');await run(d,'UPDATE groups SET name=? WHERE id=?',nm,g);return res({ok:true,name:nm},200,c);}
-async function mkInv(req,d,u,g,c){
-const ar=await reqR(d,g,u.id,ADMIN),b=await rj(req,2048),dr=ASSIGN.has(b.defaultRole)?b.defaultRole:'viewer';
+async function renG(req,d,u,g,k,c){await reqR(d,g,u.id,new Set(['head']),k);const nm=clean((await rj(req,2048)).name||'',60);if(!nm)H('Gruppenname erforderlich.');await run(d,'UPDATE groups SET name=? WHERE id=?',await enc(nm,k),g);return res({ok:true,name:nm},200,c);}
+async function lInvs(d,g,k,c){
+const{results}=await all(d,'SELECT id,default_role AS defaultRole,created_at AS createdAt,expires_at AS expiresAt,max_uses AS maxUses,uses FROM group_invites WHERE group_id=? ORDER BY created_at DESC',g);
+return res({invites:await Promise.all(results.map(async r=>({...r,defaultRole:await dec(r.defaultRole,k)})))},200,c);
+}
+async function mkInv(req,d,u,g,k,c){
+const ar=await reqR(d,g,u.id,ADMIN,k),b=await rj(req,2048),dr=ASSIGN.has(b.defaultRole)?b.defaultRole:'viewer';
 if(dr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head-Einladungen erstellen.',403);
 const hrs=Math.min(Math.max(Number(b.expiresHours||168),1),2160),max=b.maxUses?Math.min(Math.max(parseInt(b.maxUses,10),1),100):null;
 const id=crypto.randomUUID(),cd=gCode(8,0),now=Date.now(),exp=now+hrs*36e5;
-await run(d,'INSERT INTO group_invites(id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses)VALUES(?,?,?,?,?,?,?,?,0)',id,await s256(cd),g,dr,u.id,now,exp,max);
+await run(d,'INSERT INTO group_invites(id,code_hash,group_id,default_role,created_by,created_at,expires_at,max_uses,uses)VALUES(?,?,?,?,?,?,?,?,0)',id,await hLook('inv:'+cd,k),g,await enc(dr,k),u.id,now,exp,max);
 return res({inviteId:id,inviteCode:cd,defaultRole:dr,expiresAt:exp,maxUses:max},201,c);
 }
-async function joinG(req,d,u,c){
+async function joinG(req,d,u,k,c){
 let raw=String((await rj(req,2048)).inviteCode||'').trim();
 const m=raw.match(/[?&](?:invite|code)=([^&#\s]+)/i);if(m){try{raw=decodeURIComponent(m[1]);}catch{raw=m[1];}}
 const cleanCd=raw.replace(/[^A-Za-z0-9]/g,'');
 const cd=/^[a-f0-9]{32}$/i.test(cleanCd)?cleanCd.toLowerCase():(/^[A-Z0-9]{8}$/i.test(cleanCd)?cleanCd.toUpperCase():'');
 if(!cd)H('Ungültiger Einladungscode (8 Zeichen oder Link).');
-const inv=await one(d,'SELECT id,group_id,default_role,expires_at,max_uses,uses FROM group_invites WHERE code_hash=?',await s256(cd)),now=Date.now();
+const inv=await one(d,'SELECT id,group_id,default_role,expires_at,max_uses,uses FROM group_invites WHERE code_hash IN(?,?)',await hLook('inv:'+cd,k),await s256(cd)),now=Date.now();
 if(!inv||(inv.expires_at&&inv.expires_at<=now))H('Einladungscode ungültig oder abgelaufen.',404);
 if(inv.max_uses&&inv.uses>=inv.max_uses)H('Nutzungslimit erreicht.',410);
-const ex=await getR(d,inv.group_id,u.id);if(ex)return res({groupId:inv.group_id,role:ex,alreadyMember:true},200,c);
+const ex=await getR(d,inv.group_id,u.id,k);if(ex)return res({groupId:inv.group_id,role:ex,alreadyMember:true},200,c);
 const upd=await run(d,'UPDATE group_invites SET uses=uses+1 WHERE id=? AND(max_uses IS NULL OR uses<max_uses)',inv.id);
 if(!upd.meta||upd.meta.changes===0)H('Nutzungslimit erreicht.',410);
-await run(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',inv.group_id,u.id,inv.default_role,now);
-return res({groupId:inv.group_id,role:inv.default_role},200,c);
+const dr=await dec(inv.default_role,k);
+await run(d,'INSERT INTO group_members(group_id,user_id,role,joined_at)VALUES(?,?,?,?)',inv.group_id,u.id,await enc(dr,k),now);
+return res({groupId:inv.group_id,role:dr},200,c);
 }
+const R_ORD={head:0,co_head:1,editor:2,viewer:3};
 async function lMem(d,u,g,k,c){
-await reqR(d,g,u.id,ROLES);
-const{results}=await all(d,"SELECT gm.user_id AS userId,u.display_name AS displayName,u.username,gm.role,gm.joined_at AS joinedAt FROM group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? ORDER BY CASE gm.role WHEN 'head' THEN 0 WHEN 'co_head' THEN 1 WHEN 'editor' THEN 2 ELSE 3 END,gm.joined_at ASC",g);
-return res({members:await Promise.all(results.map(async r=>({...r,displayName:await dec(r.displayName,k),username:await dec(r.username,k)})))},200,c);
+await reqR(d,g,u.id,ROLES,k);
+const{results}=await all(d,'SELECT gm.user_id AS userId,u.display_name AS displayName,u.username,gm.role,gm.joined_at AS joinedAt FROM group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? ORDER BY gm.joined_at ASC',g);
+const out=await Promise.all(results.map(async r=>({...r,displayName:await dec(r.displayName,k),username:await dec(r.username,k),role:await dec(r.role,k)})));
+out.sort((a,b)=>(R_ORD[a.role]??9)-(R_ORD[b.role]??9)||a.joinedAt-b.joinedAt);
+return res({members:out},200,c);
 }
-async function chgR(req,d,u,g,t,c){
-const ar=await reqR(d,g,u.id,ADMIN);if(t===u.id)H('Eigene Rolle nicht änderbar.');
-const tr=await getR(d,g,t);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head')H('Group Head nicht änderbar.',403);if(ar==='co_head'&&tr==='co_head')H('Nur Group Head darf Co-Heads ändern.',403);
+async function chgR(req,d,u,g,t,k,c){
+const ar=await reqR(d,g,u.id,ADMIN,k);if(t===u.id)H('Eigene Rolle nicht änderbar.');
+const tr=await getR(d,g,t,k);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head')H('Group Head nicht änderbar.',403);if(ar==='co_head'&&tr==='co_head')H('Nur Group Head darf Co-Heads ändern.',403);
 const nr=String((await rj(req,1024)).role||'');if(!ASSIGN.has(nr))H('Ungültige Rolle.');if(nr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head zuweisen.',403);
-await run(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',nr,g,t);return res({ok:true,userId:t,role:nr},200,c);
+await run(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',await enc(nr,k),g,t);return res({ok:true,userId:t,role:nr},200,c);
 }
-async function rmM(d,u,g,t,c){
-const cr=await reqR(d,g,u.id,ROLES);
+async function rmM(d,u,g,t,k,c){
+const cr=await reqR(d,g,u.id,ROLES,k);
 if(t===u.id){if(cr==='head')H('Group Head muss die Gruppe löschen.');}
-else{if(!ADMIN.has(cr))H('Keine Admin-Berechtigung.',403);const tr=await getR(d,g,t);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head'||(cr==='co_head'&&tr==='co_head'))H('Mitglied nicht entfernbar.',403);}
+else{if(!ADMIN.has(cr))H('Keine Admin-Berechtigung.',403);const tr=await getR(d,g,t,k);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head'||(cr==='co_head'&&tr==='co_head'))H('Mitglied nicht entfernbar.',403);}
 await run(d,'DELETE FROM group_members WHERE group_id=? AND user_id=?',g,t);return res({ok:true},200,c);
 }
 function mKey(mv){return mv.id!=null?`tmdb:${mv.id}`:`manual:${String(mv.title).trim().toLowerCase()}:${mv.year||''}`;}
-function mPay(mv){if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())H('Ungültiges Filmobjekt.');const o={...mv};delete o._syncKey;delete o._updatedAt;delete o._localUpdatedAt;return JSON.stringify(o);}
-async function putMeM(req,d,u,c){
+function mPay(mv,rk){if(!mv||typeof mv!=='object'||!String(mv.title||'').trim())H('Ungültiges Filmobjekt.');const o={...mv};delete o._updatedAt;delete o._localUpdatedAt;o._syncKey=rk;return JSON.stringify(o);}
+async function decMv(r,k){const o=JSON.parse(await dec(r.payloadJson,k)),sk=o._syncKey||r.movieKey;return{...o,_syncKey:sk,_updatedAt:r.updatedAt};}
+async function putMeM(req,d,u,k,c){
 const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
-const now=Date.now(),st=list.map(mv=>prep(d,'INSERT INTO user_movies(user_id,movie_key,payload_json,updated_at)VALUES(?,?,?,?)ON CONFLICT(user_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_at=excluded.updated_at',[u.id,mKey(mv),mPay(mv),now]));
+const now=Date.now(),st=await Promise.all(list.map(async mv=>{const rk=mKey(mv),hk=await hLook(rk,k),ep=await enc(mPay(mv,rk),k);return prep(d,'INSERT INTO user_movies(user_id,movie_key,payload_json,updated_at)VALUES(?,?,?,?)ON CONFLICT(user_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_at=excluded.updated_at',[u.id,hk,ep,now]);}));
 await d.batch(st);return res({ok:true,count:st.length,updatedAt:now},200,c);
 }
-async function putM(req,d,u,g,c){
-await reqR(d,g,u.id,WRITE);const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
-const now=Date.now(),st=list.map(mv=>prep(d,'INSERT INTO group_movies(group_id,movie_key,payload_json,updated_by,updated_at)VALUES(?,?,?,?,?)ON CONFLICT(group_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at',[g,mKey(mv),mPay(mv),u.id,now]));
+async function putM(req,d,u,g,k,c){
+await reqR(d,g,u.id,WRITE,k);const b=await rj(req,2*1024*1024),list=Array.isArray(b.movies)?b.movies:(b.movie?[b.movie]:[]);if(!list.length||list.length>500)H('Bitte 1-500 Filme senden.');
+const now=Date.now(),st=await Promise.all(list.map(async mv=>{const rk=mKey(mv),hk=await hLook(rk,k),ep=await enc(mPay(mv,rk),k);return prep(d,'INSERT INTO group_movies(group_id,movie_key,payload_json,updated_by,updated_at)VALUES(?,?,?,?,?)ON CONFLICT(group_id,movie_key)DO UPDATE SET payload_json=excluded.payload_json,updated_by=excluded.updated_by,updated_at=excluded.updated_at',[g,hk,ep,u.id,now]);}));
 await d.batch(st);return res({ok:true,count:st.length,updatedAt:now},200,c);
 }
 async function auth(req,d,sec,k){
@@ -194,8 +253,8 @@ const uid=await vTok(m[1],sec);if(!uid)H('Token ungültig oder abgelaufen.',401)
 const u=await one(d,'SELECT id,display_name,username,password_hash,passphrase_hash FROM users WHERE id=?',uid);if(!u)H('Konto nicht gefunden.',401);
 return{...u,display_name:await dec(u.display_name,k),username:await dec(u.username,k)};
 }
-async function getR(d,g,u){const r=await one(d,'SELECT role FROM group_members WHERE group_id=? AND user_id=?',g,u);return r?r.role:null;}
-async function reqR(d,g,u,s){const r=await getR(d,g,u);if(!r||!s.has(r))H('Keine ausreichende Gruppenberechtigung.',403);return r;}
+async function getR(d,g,u,k){const r=await one(d,'SELECT role FROM group_members WHERE group_id=? AND user_id=?',g,u);return r?await dec(r.role,k):null;}
+async function reqR(d,g,u,s,k){const r=await getR(d,g,u,k);if(!r||!s.has(r))H('Keine ausreichende Gruppenberechtigung.',403);return r;}
 async function gEnc(s){const x=p=>cs.digest('SHA-256',te.encode(p+':'+s));const[ek,lk]=await Promise.all([cs.importKey('raw',await x('aes-gcm'),{name:'AES-GCM'},false,['encrypt','decrypt']),cs.importKey('raw',await x('hmac-lookup'),{name:'HMAC',hash:'SHA-256'},false,['sign'])]);return{ek,lk};}
 async function hLook(v,k){return hex(new Uint8Array(await cs.sign('HMAC',k.lk,te.encode(String(v||'').trim().toLowerCase()))));}
 async function enc(v,k){if(v==null)return null;const iv=crypto.getRandomValues(new Uint8Array(12));return`enc:v1:${b64e(iv)}:${b64e(new Uint8Array(await cs.encrypt({name:'AES-GCM',iv},k.ek,te.encode(String(v)))))}`;}

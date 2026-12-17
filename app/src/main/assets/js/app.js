@@ -269,8 +269,190 @@ function compareMovies(a, b) {
     }
 }
 
+const SEARCH_FILLER_WORDS = new Set(['der', 'die', 'das', 'von', 'the', 'of', 'a', 'an']);
+
+function normalizeSearchBase(text, expandUmlauts) {
+    let s = String(text || '')
+        .normalize('NFC')
+        .replace(/ẞ/g, 'SS')
+        .replace(/ß/g, 'ss')
+        .toLowerCase();
+
+    if (expandUmlauts) {
+        s = s
+            .replace(/ä/g, 'ae')
+            .replace(/ö/g, 'oe')
+            .replace(/ü/g, 'ue');
+    }
+
+    return s
+        .replace(/œ/g, 'oe')
+        .replace(/æ/g, 'ae')
+        .replace(/ø/g, 'o')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function tokenizeSearchText(text, expandUmlauts) {
+    const normalized = normalizeSearchBase(text, expandUmlauts);
+    if (!normalized) return { allTokens: [], sigTokens: [], compact: '' };
+    const allTokens = normalized.split(' ').filter(Boolean);
+    const sigTokens = allTokens.filter(token => !SEARCH_FILLER_WORDS.has(token));
+    return {
+        allTokens,
+        sigTokens,
+        compact: allTokens.join('')
+    };
+}
+
+function levenshteinDistance(a, b) {
+    if (a === b) return 0;
+    const m = a.length;
+    const n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+
+    let prev = new Array(n + 1);
+    let curr = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+
+    for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        const ca = a.charCodeAt(i - 1);
+        for (let j = 1; j <= n; j++) {
+            const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+            curr[j] = Math.min(
+                prev[j] + 1,
+                curr[j - 1] + 1,
+                prev[j - 1] + cost
+            );
+        }
+        const tmp = prev;
+        prev = curr;
+        curr = tmp;
+    }
+    return prev[n];
+}
+
+function extractAlternativeTitles(movie) {
+    const rawLists = [
+        movie.alternativeTitles,
+        movie.altTitles,
+        movie.alternateTitles,
+        movie.aliases,
+        movie.otherTitles
+    ];
+    const titles = [];
+    for (const entry of rawLists) {
+        if (!entry) continue;
+        if (typeof entry === 'string') {
+            titles.push(entry);
+        } else if (Array.isArray(entry)) {
+            for (const item of entry) {
+                if (typeof item === 'string') {
+                    titles.push(item);
+                } else if (item && typeof item === 'object') {
+                    if (item.title) titles.push(item.title);
+                    if (item.name) titles.push(item.name);
+                }
+            }
+        }
+    }
+    return titles;
+}
+
+function getMovieSearchData(movie) {
+    const fields = [
+        movie.title,
+        movie.originalTitle,
+        movie.englishTitle,
+        ...extractAlternativeTitles(movie),
+        movie.director,
+        movie.note,
+        ...(movie.genres || [])
+    ].filter(Boolean);
+
+    const allTokenSet = new Set();
+    const sigTokenSet = new Set();
+    const compacts = [];
+
+    for (const field of fields) {
+        const collapsed = tokenizeSearchText(field, false);
+        const expanded = tokenizeSearchText(field, true);
+        for (const t of collapsed.allTokens) allTokenSet.add(t);
+        for (const t of expanded.allTokens) allTokenSet.add(t);
+        for (const t of collapsed.sigTokens) sigTokenSet.add(t);
+        for (const t of expanded.sigTokens) sigTokenSet.add(t);
+        if (collapsed.compact) compacts.push(collapsed.compact);
+        if (expanded.compact && expanded.compact !== collapsed.compact) compacts.push(expanded.compact);
+    }
+
+    return {
+        allTokens: Array.from(allTokenSet),
+        sigTokens: Array.from(sigTokenSet),
+        compacts
+    };
+}
+
+function buildQueryTokenPairs(rawQuery) {
+    const collapsed = tokenizeSearchText(rawQuery, false);
+    const expanded = tokenizeSearchText(rawQuery, true);
+
+    const buildPairs = (tokensA, tokensB) => {
+        const pairs = [];
+        const len = Math.max(tokensA.length, tokensB.length);
+        for (let i = 0; i < len; i++) {
+            const variants = new Set();
+            if (tokensA[i]) variants.add(tokensA[i]);
+            if (tokensB[i]) variants.add(tokensB[i]);
+            if (variants.size > 0) pairs.push(Array.from(variants));
+        }
+        return pairs;
+    };
+
+    const sigPairs = buildPairs(collapsed.sigTokens, expanded.sigTokens);
+    if (sigPairs.length > 0) {
+        return { pairs: sigPairs, useSignificantOnly: true };
+    }
+    return { pairs: buildPairs(collapsed.allTokens, expanded.allTokens), useSignificantOnly: false };
+}
+
+function tokenMatchesMovie(queryVariants, targetTokens, targetCompacts) {
+    for (const qw of queryVariants) {
+        if (!qw) continue;
+        const maxDist = qw.length >= 7 ? 2 : (qw.length >= 4 ? 1 : 0);
+
+        for (const tw of targetTokens) {
+            if (tw === qw) return true;
+            if (qw.length >= 2 && tw.startsWith(qw)) return true;
+            if (qw.length >= 3 && tw.includes(qw)) return true;
+            if (maxDist > 0 && Math.abs(tw.length - qw.length) <= maxDist) {
+                if (levenshteinDistance(qw, tw) <= maxDist) return true;
+            }
+        }
+
+        if (qw.length >= 4) {
+            for (const tc of targetCompacts) {
+                if (tc.includes(qw)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+function matchesMovieSearch(movie, parsedQuery) {
+    if (!parsedQuery.pairs.length) return true;
+    const data = getMovieSearchData(movie);
+    const targetTokens = parsedQuery.useSignificantOnly ? data.sigTokens : data.allTokens;
+    return parsedQuery.pairs.every(variants => tokenMatchesMovie(variants, targetTokens, data.compacts));
+}
+
 function applyFilters() {
-    const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+    const rawSearchQuery = document.getElementById('search-input').value.trim();
+    const parsedQuery = rawSearchQuery ? buildQueryTokenPairs(rawSearchQuery) : null;
     const genreFilter = document.getElementById('genre-filter').value;
     const groupBy = document.getElementById('group-by').value;
 
@@ -288,18 +470,8 @@ function applyFilters() {
             return false;
         }
 
-        if (searchQuery) {
-            const searchable = [
-                movie.title,
-                movie.originalTitle,
-                movie.director,
-                movie.note,
-                ...(movie.genres || [])
-            ].join(' ').toLowerCase();
-
-            if (!searchable.includes(searchQuery)) {
-                return false;
-            }
+        if (parsedQuery && !matchesMovieSearch(movie, parsedQuery)) {
+            return false;
         }
 
         return true;

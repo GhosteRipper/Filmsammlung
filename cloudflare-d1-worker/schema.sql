@@ -1,14 +1,15 @@
 -- Filmsammlung Cloudflare D1 Schema (SQLite)
 -- Keine E-Mail-Adresse, kein Google-Konto erforderlich.
+-- Alle Nutzer-, Gruppen-, Einladungs- und Filmdaten sind per AES-GCM / HMAC-SHA256 geschuetzt.
 
 CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
-    display_name TEXT NOT NULL DEFAULT 'Film-Fan', -- AES-GCM verschluesselt (App-Ebene)
-    username TEXT,                                 -- AES-GCM verschluesselt (App-Ebene)
-    username_lookup TEXT UNIQUE,                   -- HMAC-SHA256 Blind-Index von username.trim().toLowerCase()
-    password_hash TEXT,                            -- Format: pbkdf2$saltHex$hashHex (optional)
-    passphrase_hash TEXT,                          -- Format: pbkdf2$saltHex$hashHex (optional)
-    recovery_lookup TEXT NOT NULL UNIQUE,          -- SHA-256 Hex des normalisierten Recovery-Codes
+    display_name TEXT NOT NULL DEFAULT 'Film-Fan', -- AES-GCM verschluesselt
+    username TEXT,                                 -- AES-GCM verschluesselt
+    username_lookup TEXT UNIQUE,                   -- HMAC-SHA256 Blind-Index
+    password_hash TEXT,                            -- Format: pbkdf2$saltHex$hashHex
+    passphrase_hash TEXT,                          -- Format: pbkdf2$saltHex$hashHex
+    recovery_lookup TEXT NOT NULL UNIQUE,          -- SHA-256 Hex des Recovery-Codes
     recovery_hash TEXT NOT NULL,                   -- Format: pbkdf2$saltHex$hashHex
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
@@ -16,7 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS groups (
     id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL,                            -- AES-GCM verschluesselt
     head_user_id TEXT NOT NULL REFERENCES users(id),
     created_at INTEGER NOT NULL
 );
@@ -24,16 +25,16 @@ CREATE TABLE IF NOT EXISTS groups (
 CREATE TABLE IF NOT EXISTS group_members (
     group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK (role IN ('head', 'co_head', 'editor', 'viewer')),
+    role TEXT NOT NULL,                            -- AES-GCM verschluesselt (head/co_head/editor/viewer)
     joined_at INTEGER NOT NULL,
     PRIMARY KEY (group_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS group_invites (
     id TEXT PRIMARY KEY,
-    code_hash TEXT NOT NULL UNIQUE,
+    code_hash TEXT NOT NULL UNIQUE,                -- HMAC-SHA256 Blind-Index des Einladungscodes
     group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-    default_role TEXT NOT NULL CHECK (default_role IN ('co_head', 'editor', 'viewer')) DEFAULT 'viewer',
+    default_role TEXT NOT NULL,                    -- AES-GCM verschluesselt (co_head/editor/viewer)
     created_by TEXT NOT NULL REFERENCES users(id),
     created_at INTEGER NOT NULL,
     expires_at INTEGER,
@@ -43,8 +44,8 @@ CREATE TABLE IF NOT EXISTS group_invites (
 
 CREATE TABLE IF NOT EXISTS group_movies (
     group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-    movie_key TEXT NOT NULL,
-    payload_json TEXT NOT NULL,
+    movie_key TEXT NOT NULL,                       -- HMAC-SHA256 Blind-Index
+    payload_json TEXT NOT NULL,                    -- AES-GCM verschluesselt
     updated_by TEXT NOT NULL REFERENCES users(id),
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (group_id, movie_key)
@@ -52,8 +53,8 @@ CREATE TABLE IF NOT EXISTS group_movies (
 
 CREATE TABLE IF NOT EXISTS user_movies (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    movie_key TEXT NOT NULL,
-    payload_json TEXT NOT NULL,
+    movie_key TEXT NOT NULL,                       -- HMAC-SHA256 Blind-Index
+    payload_json TEXT NOT NULL,                    -- AES-GCM verschluesselt
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, movie_key)
 );
