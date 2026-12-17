@@ -1,5 +1,5 @@
 const TTL=2592e6,ITER=1e5,ROLES=new Set(['head','co_head','editor','viewer']),ASSIGN=new Set(['co_head','editor','viewer']),WRITE=new Set(['head','co_head','editor']),ADMIN=new Set(['head','co_head']),te=new TextEncoder(),td=new TextDecoder(),cs=crypto.subtle;
-let sDone=false;
+let sInit=null;
 const getDb=e=>e&&(e.DB||e['filmsammlung-db']),prep=(d,s,a)=>d.prepare(s).bind(...a),one=(d,s,...a)=>prep(d,s,a).first(),all=(d,s,...a)=>prep(d,s,a).all(),run=(d,s,...a)=>prep(d,s,a).run();
 class E extends Error{constructor(m,s){super(m);this.s=s;}}
 const H=(m,s=400)=>{throw new E(m,s);};
@@ -10,19 +10,19 @@ const SQL=[
 "CREATE TABLE IF NOT EXISTS group_members(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN('head','co_head','editor','viewer')),joined_at INTEGER NOT NULL,PRIMARY KEY(group_id,user_id))",
 "CREATE TABLE IF NOT EXISTS group_invites(id TEXT PRIMARY KEY,code_hash TEXT NOT NULL UNIQUE,group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,default_role TEXT NOT NULL CHECK(default_role IN('co_head','editor','viewer')) DEFAULT 'viewer',created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,expires_at INTEGER,max_uses INTEGER,uses INTEGER NOT NULL DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS group_movies(group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,movie_key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_by TEXT NOT NULL REFERENCES users(id),updated_at INTEGER NOT NULL,PRIMARY KEY(group_id,movie_key))",
-"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)",
 "CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id)",
 "CREATE INDEX IF NOT EXISTS idx_group_invites_group ON group_invites(group_id)",
 "CREATE INDEX IF NOT EXISTS idx_group_movies_group_updated ON group_movies(group_id,updated_at)"
 ];
-async function init(d){
-if(sDone)return;
+function init(d){
+if(!sInit)sInit=(async()=>{
 await d.batch(SQL.map(s=>d.prepare(s)));
-const{results}=await d.prepare('PRAGMA table_info(users)').all(),c=new Set((results||[]).map(r=>r.name)),m=[];
-if(!c.has('username_lookup'))m.push(d.prepare('ALTER TABLE users ADD COLUMN username_lookup TEXT'));
-if(!c.has('password_hash'))m.push(d.prepare('ALTER TABLE users ADD COLUMN password_hash TEXT'));
-m.push(d.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)'));
-await d.batch(m);sDone=true;
+const{results}=await d.prepare('PRAGMA table_info(users)').all(),c=new Set((results||[]).map(r=>r.name));
+if(!c.has('username_lookup'))try{await d.prepare('ALTER TABLE users ADD COLUMN username_lookup TEXT').run();}catch(e){if(!String(e).includes('duplicate column'))throw e;}
+if(!c.has('password_hash'))try{await d.prepare('ALTER TABLE users ADD COLUMN password_hash TEXT').run();}catch(e){if(!String(e).includes('duplicate column'))throw e;}
+await d.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lookup ON users(username_lookup)').run();
+})().catch(e=>{sInit=null;throw e;});
+return sInit;
 }
 export default{async fetch(req,env){
 const o=req.headers.get('Origin')||'',c=mkC(o,env);
