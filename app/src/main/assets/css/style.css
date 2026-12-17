@@ -1291,3 +1291,24 @@ html[data-device="tablet"][data-orientation="portrait"] .action-buttons hr {
     gap: 8px;
     flex-wrap: wrap;
 }
+
+.recovery-update-details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+}
+
+.recovery-update-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+}
+
+.recovery-update-details[open] summary {
+    margin-bottom: 10px;
+}
+

@@ -78,12 +78,13 @@ function computeMovieSyncKey(movie) {
 
 function translateSyncError(status, rawMessage) {
     const msg = String(rawMessage || '');
-    if (status === 401) return 'Sitzung abgelaufen oder Zugangsdaten ungültig.';
-    if (status === 403) return 'Keine Berechtigung für diese Aktion in der Gruppe.';
-    if (status === 404) return 'Eintrag oder Einladungscode nicht gefunden / abgelaufen.';
+    if (status === 401) return msg || 'Sitzung abgelaufen oder Zugangsdaten ungültig.';
+    if (status === 403) return msg || 'Keine Berechtigung für diese Aktion in der Gruppe.';
+    if (status === 404) return msg || 'Eintrag oder Einladungscode nicht gefunden / abgelaufen.';
     if (status === 409) return 'Dieser Benutzername ist bereits vergeben.';
     if (status === 410) return 'Einladungscode wurde bereits maximal oft verwendet.';
     if (msg.includes('AUTH_SECRET')) return 'Server-Konfiguration unvollständig (AUTH_SECRET fehlt).';
+    if (msg.includes('DATA_ENC_KEY')) return 'Server-Konfiguration unvollständig (DATA_ENC_KEY fehlt).';
     if (msg.includes('D1_MISSING')) return 'Cloudflare-Fehler: Das D1-Binding (DB / filmsammlung-db) fehlt beim Worker.';
     if (msg.includes('no such table')) return 'Cloudflare-Fehler: Tabellen fehlen in D1 (Worker-Code aktualisieren oder schema.sql ausführen).';
     if (status >= 500) {
@@ -205,7 +206,7 @@ function renderSyncBar() {
             <span class="sync-status-text">Nicht angemeldet · Filme werden nur auf diesem Gerät gespeichert</span>`;
         actions.innerHTML = `
             <button type="button" onclick="openAccountDialog('register')" class="btn btn-small btn-primary">👤 Konto erstellen</button>
-            <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">🔓 Wiederherstellen</button>`;
+            <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">🔓 Anmelden</button>`;
         if (roBanner) roBanner.style.display = 'none';
         return;
     }
@@ -217,6 +218,7 @@ function renderSyncBar() {
     }
 
     const userLabel = escapeHtml(syncState.user.displayName);
+    const unameLabel = syncState.user.username ? ` <span class="sync-meta">(@${escapeHtml(syncState.user.username)})</span>` : '';
 
     let groupHtml = '<span class="sync-pill local">💾 Lokaler Modus</span>';
     if (syncState.activeGroupId) {
@@ -231,7 +233,7 @@ function renderSyncBar() {
     }
 
     bar.innerHTML = `
-        <div class="sync-user-line">👤 <b>${userLabel}</b></div>
+        <div class="sync-user-line">👤 <b>${userLabel}</b>${unameLabel}</div>
         <div class="sync-group-line">${groupHtml}</div>`;
 
     const syncBtn = syncState.activeGroupId
@@ -315,18 +317,27 @@ function renderAccountDialogBody() {
         container.innerHTML = `
             <div class="account-summary-box">
                 <div><b>Anzeigename:</b> ${escapeHtml(syncState.user.displayName)}</div>
+                <div><b>Benutzername:</b> ${syncState.user.username ? `@${escapeHtml(syncState.user.username)}` : '<span class="hint">Nicht festgelegt</span>'}</div>
                 <div class="hint">Konto-ID: <code>${escapeHtml(syncState.user.userId)}</code></div>
             </div>
             ${recHtml}
             <form onsubmit="event.preventDefault(); submitUpdateCredentials();" class="sync-form-stack">
                 <fieldset>
-                    <legend>Anzeigename ändern</legend>
+                    <legend>Kontodaten &amp; Passwort bearbeiten</legend>
                     <div class="dialog-field">
                         <label for="cred-display-name">Anzeigename</label>
                         <input type="text" id="cred-display-name" value="${escapeHtml(syncState.user.displayName)}" maxlength="40" required>
                     </div>
+                    <div class="dialog-field">
+                        <label for="cred-username">Benutzername (für Passwort-Login)</label>
+                        <input type="text" id="cred-username" value="${escapeHtml(syncState.user.username || '')}" placeholder="3–24 Zeichen (A–Z, 0–9, _ . -)" maxlength="24" autocomplete="username">
+                    </div>
+                    <div class="dialog-field">
+                        <label for="cred-password">Neues Passwort (mind. 8 Zeichen, optional)</label>
+                        <input type="password" id="cred-password" placeholder="Leer lassen, um Passwort beizubehalten" autocomplete="new-password">
+                    </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" class="btn btn-primary">💾 Name speichern</button>
+                        <button type="submit" id="btn-save-creds" class="btn btn-primary">💾 Kontodaten speichern</button>
                     </div>
                 </fieldset>
             </form>
@@ -343,17 +354,25 @@ function renderAccountDialogBody() {
     const tabs = `
         <div class="tab-row">
             <button type="button" class="btn btn-small ${accountDialogMode === 'register' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('register')">👤 Neues Konto</button>
-            <button type="button" class="btn btn-small ${accountDialogMode === 'login' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('login')">🔓 Wiederherstellen</button>
+            <button type="button" class="btn btn-small ${accountDialogMode === 'login' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('login')">🔓 Anmelden</button>
         </div>`;
 
     if (accountDialogMode === 'register') {
         container.innerHTML = `
             ${tabs}
-            <p class="hint" style="margin-top:0;">Kein Google-Konto und keine E-Mail nötig. Du erhältst sofort ein Geräte-Konto mit einem persönlichen Recovery-Code.</p>
+            <p class="hint" style="margin-top:0;">Kein Google-Konto und keine E-Mail nötig. Du erhältst sofort ein Konto mit Recovery-Code und kannst optional direkt Benutzername &amp; Passwort festlegen.</p>
             <form onsubmit="event.preventDefault(); submitRegisterAccount();" class="sync-form-stack">
                 <div class="dialog-field">
                     <label for="reg-display-name">Dein Name</label>
                     <input type="text" id="reg-display-name" placeholder="z. B. Luca" maxlength="40" required>
+                </div>
+                <div class="dialog-field">
+                    <label for="reg-username">Benutzername (optional, für Passwort-Login)</label>
+                    <input type="text" id="reg-username" placeholder="z. B. luca_ch (3–24 Zeichen)" maxlength="24" autocomplete="username">
+                </div>
+                <div class="dialog-field">
+                    <label for="reg-password">Passwort (optional, mind. 8 Zeichen)</label>
+                    <input type="password" id="reg-password" placeholder="Mindestens 8 Zeichen" autocomplete="new-password">
                 </div>
                 <div class="dialog-actions">
                     <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Abbrechen</button>
@@ -363,18 +382,58 @@ function renderAccountDialogBody() {
     } else {
         container.innerHTML = `
             ${tabs}
+            <form onsubmit="event.preventDefault(); submitPasswordLogin();" class="sync-form-stack">
+                <fieldset>
+                    <legend>Mit Benutzername &amp; Passwort anmelden</legend>
+                    <div class="dialog-field">
+                        <label for="login-username">Benutzername</label>
+                        <input type="text" id="login-username" placeholder="Dein Benutzername" maxlength="24" autocomplete="username" required>
+                    </div>
+                    <div class="dialog-field">
+                        <label for="login-password">Passwort oder Passphrase</label>
+                        <input type="password" id="login-password" placeholder="Passwort eingeben" autocomplete="current-password" required>
+                    </div>
+                    <div class="dialog-actions" style="justify-content:flex-start;">
+                        <button type="submit" id="btn-submit-pw-login" class="btn btn-primary">🔓 Anmelden</button>
+                    </div>
+                </fieldset>
+            </form>
             <form onsubmit="event.preventDefault(); submitRecoveryLogin();" class="sync-form-stack">
                 <fieldset>
-                    <legend>Mit Recovery-Code wiederherstellen</legend>
+                    <legend>Mit Recovery-Code anmelden</legend>
                     <div class="dialog-field">
                         <label for="recover-code">Recovery-Code</label>
                         <input type="text" id="recover-code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
                     </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" class="btn btn-primary">🔓 Konto wiederherstellen</button>
+                        <button type="submit" id="btn-submit-recover" class="btn btn-outline">🔑 Mit Recovery-Code anmelden</button>
                     </div>
                 </fieldset>
             </form>
+            <details class="recovery-update-details">
+                <summary>🔧 Passwort / Benutzername / Name per Recovery-Code ändern</summary>
+                <form onsubmit="event.preventDefault(); submitUpdateWithRecovery();" class="sync-form-stack">
+                    <div class="dialog-field">
+                        <label for="rec-upd-code">Recovery-Code (erforderlich)</label>
+                        <input type="text" id="rec-upd-code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
+                    </div>
+                    <div class="dialog-field">
+                        <label for="rec-upd-display-name">Neuer Anzeigename (optional)</label>
+                        <input type="text" id="rec-upd-display-name" placeholder="Leer lassen, um beizubehalten" maxlength="40">
+                    </div>
+                    <div class="dialog-field">
+                        <label for="rec-upd-username">Neuer Benutzername (optional)</label>
+                        <input type="text" id="rec-upd-username" placeholder="3–24 Zeichen (A–Z, 0–9, _ . -)" maxlength="24">
+                    </div>
+                    <div class="dialog-field">
+                        <label for="rec-upd-password">Neues Passwort (optional, mind. 8 Zeichen)</label>
+                        <input type="password" id="rec-upd-password" placeholder="Mindestens 8 Zeichen" autocomplete="new-password">
+                    </div>
+                    <div class="dialog-actions" style="justify-content:flex-start;">
+                        <button type="submit" id="btn-submit-rec-upd" class="btn btn-primary">💾 Kontodaten mit Recovery-Code aktualisieren</button>
+                    </div>
+                </form>
+            </details>
             <div class="dialog-actions">
                 <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Schliessen</button>
             </div>`;
@@ -383,6 +442,22 @@ function renderAccountDialogBody() {
 
 async function submitRegisterAccount() {
     const displayName = (document.getElementById('reg-display-name')?.value || '').trim() || 'Film-Fan';
+    const username = (document.getElementById('reg-username')?.value || '').trim();
+    const password = document.getElementById('reg-password')?.value || '';
+
+    if ((username && !password) || (!username && password)) {
+        showToast('Für Passwort-Login bitte sowohl Benutzername als auch Passwort angeben.');
+        return;
+    }
+    if (username && !/^[A-Za-z0-9_.-]{3,24}$/.test(username)) {
+        showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+        return;
+    }
+    if (password && password.length < 8) {
+        showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+        return;
+    }
+
     const btn = document.getElementById('btn-submit-register');
     if (btn) btn.disabled = true;
 
@@ -396,10 +471,63 @@ async function submitRegisterAccount() {
         syncState.user = { userId: reg.userId, displayName: reg.displayName, username: null };
         lastGeneratedRecoveryCode = reg.recoveryCode || null;
 
+        let credNotice = '';
+        if (username && password) {
+            try {
+                await syncApi('/auth/credentials', {
+                    method: 'PATCH',
+                    body: { username, password }
+                });
+                syncState.user.username = username;
+            } catch (credErr) {
+                credNotice = ` (Login-Daten: ${credErr.message})`;
+            }
+        }
+
         saveSyncState();
         renderSyncBar();
         renderAccountDialogBody();
-        showToast('Konto erstellt! Bitte Recovery-Code sichern.');
+        showToast(`Konto erstellt! Bitte Recovery-Code sichern.${credNotice}`);
+    } catch (e) {
+        showToast(e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function finishAuthenticatedLogin(res, toastText) {
+    lastGeneratedRecoveryCode = null;
+    syncState.token = res.token;
+    syncState.user = { userId: res.userId, displayName: res.displayName, username: res.username || null };
+    syncState.activeGroupId = null;
+    syncState.activeGroupName = null;
+    syncState.activeGroupRole = null;
+    saveSyncState();
+
+    const groupsRes = await syncApi('/groups');
+    syncGroupsCache = groupsRes.groups || [];
+    renderSyncBar();
+    applyRolePermissionsUI();
+    renderAccountDialogBody();
+    showToast(toastText);
+}
+
+async function submitPasswordLogin() {
+    const username = (document.getElementById('login-username')?.value || '').trim();
+    const password = document.getElementById('login-password')?.value || '';
+    if (!username || !password) {
+        showToast('Bitte Benutzername und Passwort eingeben.');
+        return;
+    }
+    const btn = document.getElementById('btn-submit-pw-login');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await syncApi('/auth/login', {
+            method: 'POST',
+            auth: false,
+            body: { username, password }
+        });
+        await finishAuthenticatedLogin(res, `Angemeldet als ${res.displayName}`);
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -409,44 +537,109 @@ async function submitRegisterAccount() {
 
 async function submitRecoveryLogin() {
     const recoveryCode = (document.getElementById('recover-code')?.value || '').trim();
+    const btn = document.getElementById('btn-submit-recover');
+    if (btn) btn.disabled = true;
     try {
         const res = await syncApi('/auth/recover', {
             method: 'POST',
             auth: false,
             body: { recoveryCode }
         });
-        lastGeneratedRecoveryCode = null;
-        syncState.token = res.token;
-        syncState.user = { userId: res.userId, displayName: res.displayName, username: res.username || null };
-        syncState.activeGroupId = null;
-        syncState.activeGroupName = null;
-        syncState.activeGroupRole = null;
-        saveSyncState();
-
-        const groupsRes = await syncApi('/groups');
-        syncGroupsCache = groupsRes.groups || [];
-        renderSyncBar();
-        applyRolePermissionsUI();
-        renderAccountDialogBody();
-        showToast(`Konto wiederhergestellt: ${syncState.user.displayName}`);
+        await finishAuthenticatedLogin(res, `Konto wiederhergestellt: ${res.displayName}`);
     } catch (e) {
         showToast(e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function submitUpdateWithRecovery() {
+    const recovery_key = (document.getElementById('rec-upd-code')?.value || '').trim();
+    const new_display_name = (document.getElementById('rec-upd-display-name')?.value || '').trim();
+    const new_username = (document.getElementById('rec-upd-username')?.value || '').trim();
+    const new_password = document.getElementById('rec-upd-password')?.value || '';
+
+    if (!recovery_key) {
+        showToast('Bitte deinen Recovery-Code eingeben.');
+        return;
+    }
+    const body = { recovery_key };
+    if (new_display_name) body.new_display_name = new_display_name;
+    if (new_username) {
+        if (!/^[A-Za-z0-9_.-]{3,24}$/.test(new_username)) {
+            showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+            return;
+        }
+        body.new_username = new_username;
+    }
+    if (new_password) {
+        if (new_password.length < 8) {
+            showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+            return;
+        }
+        body.new_password = new_password;
+    }
+    if (!new_display_name && !new_username && !new_password) {
+        showToast('Bitte mindestens ein Feld (Name, Benutzername oder Passwort) ausfüllen.');
+        return;
+    }
+
+    const btn = document.getElementById('btn-submit-rec-upd');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await syncApi('/api/account/update-with-recovery', {
+            method: 'POST',
+            auth: false,
+            body
+        });
+        const loginUserEl = document.getElementById('login-username');
+        if (loginUserEl && res.username) loginUserEl.value = res.username;
+        const pwEl = document.getElementById('rec-upd-password');
+        if (pwEl) pwEl.value = '';
+        showToast('Kontodaten aktualisiert! Du kannst dich jetzt oben anmelden.');
+    } catch (e) {
+        showToast(e.message);
+    } finally {
+        if (btn) btn.disabled = false;
     }
 }
 
 async function submitUpdateCredentials() {
     const displayName = (document.getElementById('cred-display-name')?.value || '').trim();
+    const username = (document.getElementById('cred-username')?.value || '').trim();
+    const password = document.getElementById('cred-password')?.value || '';
     if (!displayName) return;
 
+    const payload = { displayName };
+    if (username && username !== (syncState.user.username || '')) {
+        if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username)) {
+            showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+            return;
+        }
+        payload.username = username;
+    }
+    if (password) {
+        if (password.length < 8) {
+            showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+            return;
+        }
+        payload.password = password;
+    }
+
+    const btn = document.getElementById('btn-save-creds');
+    if (btn) btn.disabled = true;
     try {
-        await syncApi('/auth/credentials', { method: 'PATCH', body: { displayName } });
+        await syncApi('/auth/credentials', { method: 'PATCH', body: payload });
         syncState.user.displayName = displayName;
+        if (payload.username) syncState.user.username = payload.username;
         saveSyncState();
         renderSyncBar();
         renderAccountDialogBody();
-        showToast('Anzeigename gespeichert!');
+        showToast('Kontodaten gespeichert!');
     } catch (e) {
         showToast(e.message);
+    } finally {
+        if (btn) btn.disabled = false;
     }
 }
 
