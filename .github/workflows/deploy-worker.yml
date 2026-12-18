@@ -28,4 +28,12 @@ jobs:
             echo "CLOUDFLARE_API_TOKEN nicht gesetzt – Deploy übersprungen."
             exit 0
           fi
+          if [ ! -f src/worker.js ]; then
+            echo "cloudflare-d1-worker/src/worker.js nicht im Repository – Deploy übersprungen. Stelle src/worker.js aus deinem vorherigen Git-Commit wieder her."
+            exit 0
+          fi
+          if grep -q "PASTE_YOUR_D1_DATABASE_ID_HERE" wrangler.jsonc; then
+            echo "wrangler.jsonc enthält noch Platzhalter database_id – Deploy übersprungen."
+            exit 0
+          fi
           npx --yes wrangler deploy

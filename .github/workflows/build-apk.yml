@@ -117,7 +117,42 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
-          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          python3 - <<'PY'
+          import base64, os, re, sys
+
+          raw = os.environ.get("UPLOAD_KEYSTORE_BASE64", "")
+          # Strip optional PEM/certutil header/footer lines and all whitespace
+          lines = [ln for ln in raw.splitlines() if not ln.strip().startswith("-----")]
+          cleaned = re.sub(r"\s+", "", "".join(lines))
+          if not cleaned:
+              print("::error::UPLOAD_KEYSTORE_BASE64 is empty after trimming whitespace.")
+              sys.exit(1)
+
+          pad = (-len(cleaned)) % 4
+          if pad:
+              cleaned += "=" * pad
+
+          decoded = None
+          for fn in (
+              lambda s: base64.b64decode(s, validate=True),
+              lambda s: base64.b64decode(s.replace("-", "+").replace("_", "/"), validate=True),
+          ):
+              try:
+                  candidate = fn(cleaned)
+                  if candidate:
+                      decoded = candidate
+                      break
+              except Exception:
+                  pass
+
+          if not decoded:
+              print(f"::error::UPLOAD_KEYSTORE_BASE64 is not valid base64 (length={len(cleaned)}). Re-encode your .jks file with: base64 -w 0 my-upload-key.jks")
+              sys.exit(1)
+
+          with open("my-upload-key.jks", "wb") as f:
+              f.write(decoded)
+          print(f"Decoded my-upload-key.jks ({len(decoded)} bytes).")
+          PY
           ALIAS="${UPLOAD_KEY_ALIAS:-upload}"
           if [ "$ALIAS" != "upload" ]; then
             keytool -changealias \
