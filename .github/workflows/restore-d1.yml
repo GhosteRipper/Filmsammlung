@@ -79,22 +79,37 @@ jobs:
           fi
 
           if [ "${DROP_EXISTING}" = "true" ]; then
-            echo "Prepending DROP TABLE statements for clean overwrite..."
-            {
-              echo "PRAGMA foreign_keys = OFF;"
-              echo "DROP TABLE IF EXISTS group_shares;"
-              echo "DROP TABLE IF EXISTS group_movies;"
-              echo "DROP TABLE IF EXISTS group_invites;"
-              echo "DROP TABLE IF EXISTS group_members;"
-              echo "DROP TABLE IF EXISTS groups;"
-              echo "DROP TABLE IF EXISTS api_cache;"
-              echo "DROP TABLE IF EXISTS rate_limits;"
-              echo "DROP TABLE IF EXISTS users;"
-              echo "DROP TABLE IF EXISTS d1_migrations;"
-              echo ""
-              cat "${RAW_SQL}"
-              echo "PRAGMA foreign_keys = ON;"
-            } > "${SQL_FILE}"
+            echo "Dynamically extracting tables and prepending DROP TABLE statements..."
+            python3 - <<'PY'
+            import re
+
+            raw_path = "${RAW_SQL}"
+            out_path = "${SQL_FILE}"
+
+            with open(raw_path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+
+            # Find all CREATE TABLE [IF NOT EXISTS] statements
+            tables = re.findall(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"\[]?\w+[`\"\]]?)", content, re.IGNORECASE)
+            # Clean table identifiers (remove quotes/brackets)
+            clean_tables = []
+            seen = set()
+            for t in tables:
+                name = t.strip('`"[]')
+                if name.lower() not in seen:
+                    seen.add(name.lower())
+                    clean_tables.append(name)
+
+            drops = ["PRAGMA foreign_keys = OFF;"]
+            for t in clean_tables:
+                drops.append(f"DROP TABLE IF EXISTS {t};")
+            drops.append("")
+
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(drops) + "\n" + content + "\nPRAGMA foreign_keys = ON;\n")
+
+            print(f"Generated restore script with DROP TABLE for {len(clean_tables)} tables: {clean_tables}")
+            PY
           else
             cp "${RAW_SQL}" "${SQL_FILE}"
           fi
