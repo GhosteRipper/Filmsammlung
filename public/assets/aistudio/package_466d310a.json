@@ -1,6 +1,0 @@
-{
-  "name": "filmsammlung",
-  "private": true,
-  "type": "module",
-  "description": "Filmsammlung – FSK-Kategorisierer mit DoesTheDogDie-Triggerwarnungen"
-}
