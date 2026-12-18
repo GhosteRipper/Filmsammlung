@@ -6,8 +6,8 @@
     <title>Filmsammlung - FSK-Kategorisierer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <link rel="stylesheet" href="css/style.css">
+    <script src="./js/vendor/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
     <header class="app-header">
@@ -97,7 +97,7 @@
                     <option value="triggers-desc">Triggerwarnungen (meiste zuerst)</option>
                 </select>
                 <button id="btn-random-movie" onclick="pickRandomMovie()" class="btn btn-small btn-outline" title="Zufälligen Film aus den aktuellen Filtern wählen">🎲 Zufallsfilm</button>
-                <button id="btn-print-list" onclick="window.print()" class="btn btn-small btn-outline" title="Gefilterte Filmliste drucken oder als PDF speichern">🖨️ Drucken / PDF</button>
+                <button id="btn-print-list" onclick="openExportDialog('pdf')" class="btn btn-small btn-outline" title="Druck- / PDF-Ansicht konfigurieren (Auswahl, Spalten, Gruppierung)">🖨️ Drucken / PDF</button>
                 <button id="btn-refetch-missing" onclick="refetchMissing()" class="btn btn-small">🔄 Fehlende Infos neu suchen</button>
                 <button id="btn-remove-duplicates" onclick="removeDuplicates()" class="btn btn-small">🔍 Duplikate entfernen</button>
                 <button id="btn-clear-all" onclick="clearAll()" class="btn btn-small btn-danger">🗑️ Liste leeren</button>
@@ -478,22 +478,24 @@
         </div>
     </div>
 
-    <!-- Export Dialog -->
+    <!-- Export & Print Dialog -->
     <div id="export-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <form class="dialog-body" onsubmit="event.preventDefault(); runExport();" onchange="updateExportSummary()">
-                <h2>📥 Export-Konfigurator</h2>
+                <h2>📥 Export- &amp; Druck-Konfigurator</h2>
                 
                 <div class="export-grid">
                     <fieldset>
-                        <legend>Dateiformat</legend>
+                        <legend>Ausgabeformat</legend>
                         <label class="radio-inline"><input type="radio" name="export-format" value="xlsx" checked> Excel (.xlsx)</label>
                         <label class="radio-inline"><input type="radio" name="export-format" value="csv"> CSV (.csv, Semikolon)</label>
+                        <label class="radio-inline"><input type="radio" name="export-format" value="pdf"> 🖨️ Drucken / PDF</label>
                     </fieldset>
                     <fieldset>
-                        <legend>Export-Bereich</legend>
+                        <legend>Auswahl / Bereich</legend>
                         <label class="radio-inline"><input type="radio" name="export-scope" value="all" checked> Alle Filme</label>
                         <label class="radio-inline"><input type="radio" name="export-scope" value="filtered"> Nur aktuell gefilterte Filme</label>
+                        <label class="radio-inline" id="export-scope-selected-label"><input type="radio" name="export-scope" value="selected" id="export-scope-selected"> Nur ausgewählte Filme (<span id="export-selected-count">0</span>)</label>
                     </fieldset>
                     <fieldset>
                         <legend><label for="export-dialog-sort">Sortierung</label></legend>
@@ -507,6 +509,25 @@
                         </select>
                     </fieldset>
                 </div>
+
+                <fieldset id="export-pdf-options" style="display:none;">
+                    <legend>Druck- &amp; PDF-Optionen</legend>
+                    <div class="export-pdf-options-grid">
+                        <div class="setting-item">
+                            <label for="export-dialog-group">Gruppierung:</label>
+                            <select id="export-dialog-group">
+                                <option value="">Nicht gruppieren</option>
+                                <option value="shelf">Nach Regal-Fach gruppieren</option>
+                                <option value="fsk">Nach FSK gruppieren</option>
+                                <option value="genre">Nach Genre gruppieren</option>
+                            </select>
+                        </div>
+                        <label class="checkbox-inline" style="align-self:end;">
+                            <input type="checkbox" id="export-pdf-posters" checked>
+                            <span>Poster-Vorschaubilder mitdrucken</span>
+                        </label>
+                    </div>
+                </fieldset>
                 
                 <fieldset>
                     <legend>Spalten / Informationen auswählen</legend>
@@ -520,7 +541,7 @@
                 <div class="dialog-actions">
                     <span class="hint export-summary" id="export-summary"></span>
                     <button type="button" onclick="document.getElementById('export-dialog').close()" class="btn btn-secondary">Abbrechen</button>
-                    <button type="submit" class="btn btn-success">⬇️ Herunterladen</button>
+                    <button type="submit" id="export-submit-btn" class="btn btn-success">⬇️ Herunterladen</button>
                 </div>
             </form>
         </div>
@@ -652,19 +673,24 @@
             </div>
         </div>
         <div class="bulk-bar-actions">
+            <button type="button" id="btn-bulk-print" onclick="openPrintForSelection()" class="btn btn-small btn-outline">🖨️ Auswahl drucken / PDF</button>
             <button type="button" id="btn-bulk-apply" onclick="applyBulkEdits()" class="btn btn-small btn-primary">✓ Änderungen anwenden</button>
             <button type="button" id="btn-bulk-dtdd" onclick="bulkReloadTriggers()" class="btn btn-small btn-outline">🔄 Trigger neu laden</button>
         </div>
     </div>
 
+    <!-- Printable PDF Sheet (populated dynamically on print) -->
+    <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
+
     <!-- Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- JavaScript Modules -->
-    <script src="js/config.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/xlsx-handler.js"></script>
-    <script src="js/sync.js"></script>
-    <script src="js/app.js"></script>
+    <script src="./js/config.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/xlsx-handler.js"></script>
+    <script src="./js/invite.js"></script>
+    <script src="./js/sync.js"></script>
+    <script src="./js/app.js"></script>
 </body>
 </html>

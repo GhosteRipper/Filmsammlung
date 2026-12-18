@@ -71,7 +71,16 @@ const rk=o._syncKey||r.movie_key;o._syncKey=rk;const hk=await hLook(rk,k),ep=awa
 try{await run(d,'UPDATE user_movies SET movie_key=?,payload_json=? WHERE user_id=? AND movie_key=?',hk,ep,r.user_id,r.movie_key);}catch{await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key=?',r.user_id,r.movie_key);}
 }
 }
+const APP_PACKAGE_NAME='com.aistudio.filmsammlung.chvklm';
+const DEFAULT_PLAY_SIGNING_SHA256='REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT';
 export default{async fetch(req,env){
+const reqUrl=new URL(req.url),rawPath=reqUrl.pathname;
+if((rawPath==='/.well-known/assetlinks.json'||rawPath==='/.well-known/assetlinks.json/')&&(req.method==='GET'||req.method==='HEAD')){
+return serveAssetLinks(req,env);
+}
+if((rawPath==='/invite'||rawPath.startsWith('/invite/'))&&(req.method==='GET'||req.method==='HEAD')){
+return serveInviteLanding(req,reqUrl,env);
+}
 const o=req.headers.get('Origin')||'',c=mkC(o,env);
 if(req.method==='OPTIONS')return okO(o,env)?new Response(null,{status:204,headers:c}):new Response('Origin nicht erlaubt',{status:403});
 if(o&&!okO(o,env))return err('Origin nicht erlaubt',403,c);
@@ -273,3 +282,85 @@ const res=(d,s,c)=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Ty
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>{const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.slice(i*2,i*2+2),16);return o;};
 const b64e=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},b64d=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
 const tsEq=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];return d===0;};
+const escHtml=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function parsePublicInviteCode(reqUrl){
+let raw=(reqUrl.searchParams.get('code')??reqUrl.searchParams.get('invite')??'').trim();
+if(!raw&&reqUrl.pathname.startsWith('/invite/')){
+const seg=reqUrl.pathname.slice('/invite/'.length).split('/')[0]||'';
+try{raw=decodeURIComponent(seg).trim();}catch{raw=seg.trim();}
+}
+if(!raw){
+raw=(reqUrl.searchParams.get('group')??'').trim();
+}
+if(!raw)return{code:'',reason:'missing'};
+const clean=raw.replace(/[\s-]+/g,'');
+if(!/^[A-Za-z0-9]+$/.test(clean))return{code:'',reason:'malformed'};
+if(/^[a-f0-9]{32}$/i.test(clean))return{code:clean.toLowerCase(),reason:null};
+if(/^[A-Za-z0-9]{8}$/.test(clean))return{code:clean.toUpperCase(),reason:null};
+return{code:'',reason:'malformed'};
+}
+function serveAssetLinks(req,env){
+const rawFp=String(env.ANDROID_SHA256_FINGERPRINTS||DEFAULT_PLAY_SIGNING_SHA256);
+const fps=rawFp.split(',').map(s=>s.trim()).filter(Boolean);
+const pkg=String(env.ANDROID_PACKAGE_NAME||APP_PACKAGE_NAME).trim()||APP_PACKAGE_NAME;
+const payload=JSON.stringify([{
+relation:['delegate_permission/common.handle_all_urls'],
+target:{namespace:'android_app',package_name:pkg,sha256_cert_fingerprints:fps.length?fps:[DEFAULT_PLAY_SIGNING_SHA256]}
+}],null,2);
+return new Response(req.method==='HEAD'?null:payload,{
+status:200,
+headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'}
+});
+}
+function serveInviteLanding(req,reqUrl,env){
+const parsed=parsePublicInviteCode(reqUrl),code=parsed.code;
+const webBase=String(env.WEB_APP_URL||'').trim();
+const hasWebApp=Boolean(webBase&&/^https:\/\//i.test(webBase)&&!webBase.includes('YOUR_DOMAIN.com'));
+const webUrl=hasWebApp&&code?`${webBase}${webBase.includes('?')?'&':'?'}code=${encodeURIComponent(code)}`:'';
+const appUrl=code?`filmsammlung://join?code=${encodeURIComponent(code)}`:'filmsammlung://join';
+const statusMsg=code?'Mit diesem Einladungscode kannst du der geteilten Filmsammlung-Gruppe beitreten.':(parsed.reason==='malformed'?'Der Einladungscode in diesem Link ist ungültig formatiert. Öffne die App und gib den Code manuell ein.':'In diesem Einladungs-Link fehlt der Code. Öffne die App und gib den 8-stelligen Code manuell ein.');
+const codeBlock=code?`<div class="code-box"><code id="invite-code">${escHtml(code)}</code><button type="button" id="copy-btn" onclick="copyInviteCode()">📋 Code kopieren</button></div>`:'';
+const webBtn=webUrl?`<a class="btn btn-secondary" href="${escHtml(webUrl)}">🌐 Im Browser öffnen</a>`:'';
+const html=`<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Filmsammlung – Gruppeneinladung</title>
+<style>
+body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;min-height:100vh;align-items:center;justify-content:center;box-sizing:border-box}
+.card{max-width:460px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+h1{margin:0 0 8px;font-size:1.4rem}
+p{margin:0 0 16px;color:#cbd5e1;line-height:1.5}
+.code-box{display:flex;gap:8px;align-items:center;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:16px}
+.code-box code{flex:1;font-size:1.15rem;font-weight:700;letter-spacing:.08em;word-break:break-all}
+.actions{display:flex;flex-direction:column;gap:10px}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;padding:12px 16px;border-radius:10px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:0.95rem}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-secondary{background:#334155;color:#f8fafc}
+#copy-btn{background:#334155;color:#f8fafc;padding:8px 12px;font-size:.85rem}
+.hint{margin-top:14px;font-size:.82rem;color:#94a3b8}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>🎬 Filmsammlung-Einladung</h1>
+<p>${escHtml(statusMsg)}</p>
+${codeBlock}
+<div class="actions">
+<a class="btn btn-primary" href="${escHtml(appUrl)}">📱 In der Filmsammlung-App öffnen</a>
+${webBtn}
+</div>
+<p class="hint">Falls sich die App nicht automatisch öffnet, kopiere den Code und füge ihn in der App unter «Konto &amp; Cloud-Sync → Gruppen &amp; Rechte» ein.</p>
+</main>
+<script>
+function copyInviteCode(){var el=document.getElementById('invite-code'),b=document.getElementById('copy-btn');if(!el)return;var txt=el.textContent||'';function done(){if(b)b.textContent='✓ Kopiert';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else{fallback();}function fallback(){try{var t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.top='-9999px';document.body.appendChild(t);t.select();if(document.execCommand('copy'))done();document.body.removeChild(t);}catch(e){}}}
+</script>
+</body>
+</html>`;
+return new Response(req.method==='HEAD'?null:html,{
+status:200,
+headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}
+});
+}

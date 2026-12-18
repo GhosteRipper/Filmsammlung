@@ -1,0 +1,29 @@
+{
+  "name": "filmsammlung-db",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  "routes": [
+    {
+      "pattern": "invite.filmsammlung.ch",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    // Kommagetrennte erlaubte Origins (inkl. Android WebView Origin https://filmsammlung.local)
+    "ALLOWED_ORIGINS": "https://filmsammlung.local,https://invite.filmsammlung.ch",
+    // Android Package Name für Digital Asset Links
+    "ANDROID_PACKAGE_NAME": "com.aistudio.filmsammlung.chvklm",
+    // Play App Signing SHA-256 Fingerprint (aus Google Play Console -> App-Signatur; mehrere kommagetrennt)
+    "ANDROID_SHA256_FINGERPRINTS": "REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT",
+    // Optional: Web-App-URL für Desktop-Fallback auf /invite*
+    "WEB_APP_URL": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "filmsammlung-db",
+      // Nach `npx wrangler d1 create filmsammlung-db` hier die echte database_id eintragen:
+      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
+    }
+  ]
+}

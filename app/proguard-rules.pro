@@ -5,17 +5,35 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve JavaScript interface annotations and attributes for WebView bridges
+-keepattributes JavascriptInterface,RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep all WebView @JavascriptInterface classes and methods
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}
+
+-keep class com.example.AndroidDownloadBridge {
+    public *;
+}
+
+-keepclassmembers class com.example.AndroidDownloadBridge {
+    public *;
+}
+
+-keep class com.example.AndroidPrintBridge {
+    public *;
+}
+
+-keepclassmembers class com.example.AndroidPrintBridge {
+    public *;
+}
+
+# Preserve line numbers and obfuscated source filename for release stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

@@ -1,8 +1,19 @@
 // Service Worker: Offline-Cache für Filmbilder (Cache "filmsammlung-images-v1") und App-Shell
 const IMAGE_CACHE = 'filmsammlung-images-v1';
-const APP_CACHE = 'filmsammlung-app-v1';
+const APP_CACHE = 'filmsammlung-app-v3';
 const IMAGE_MAX_ENTRIES = 600;
-const APP_SHELL = ['/', '/filmsammlung.html', '/css/style.css', '/js/config.js', '/js/api.js', '/js/app.js', '/js/xlsx-handler.js'];
+const APP_SHELL = [
+    './',
+    './filmsammlung.html',
+    './css/style.css',
+    './js/vendor/xlsx.full.min.js',
+    './js/config.js',
+    './js/api.js',
+    './js/xlsx-handler.js',
+    './js/invite.js',
+    './js/sync.js',
+    './js/app.js'
+];
 
 self.addEventListener('install', event => {
     event.waitUntil(
@@ -13,7 +24,15 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(
+        caches.keys()
+            .then(keys => Promise.all(
+                keys
+                    .filter(key => key !== APP_CACHE && key !== IMAGE_CACHE)
+                    .map(key => caches.delete(key))
+            ))
+            .then(() => self.clients.claim())
+    );
 });
 
 self.addEventListener('fetch', event => {
@@ -52,7 +71,7 @@ async function networkFirst(req) {
         if (res.ok) cache.put(req, res.clone());
         return res;
     } catch (err) {
-        const hit = await cache.match(req) || (req.mode === 'navigate' ? await cache.match('/filmsammlung.html') : null);
+        const hit = await cache.match(req) || (req.mode === 'navigate' ? await cache.match('./filmsammlung.html') : null);
         return hit || Response.error();
     }
 }

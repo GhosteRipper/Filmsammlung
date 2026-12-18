@@ -19,56 +19,7 @@ let syncState = {
 let syncGroupsCache = [];
 let lastGeneratedRecoveryCode = null;
 let lastCreatedInvite = null;
-let pendingInviteCode = null;
 let syncBusy = false;
-
-function parseInviteInput(raw) {
-    let text = String(raw || '').trim();
-    if (!text) return '';
-    try {
-        if (/^[a-z]+:\/\//i.test(text) || text.includes('?')) {
-            const url = new URL(text, 'https://filmsammlung.local');
-            const qp = url.searchParams.get('invite') || url.searchParams.get('code');
-            if (qp) text = qp;
-        }
-    } catch (e) {
-        const m = text.match(/[?&](?:invite|code)=([^&#\s]+)/i);
-        if (m) text = decodeURIComponent(m[1]);
-    }
-    const clean = text.replace(/[^A-Za-z0-9]/g, '');
-    if (/^[a-f0-9]{32}$/i.test(clean)) return clean.toLowerCase();
-    if (/^[A-Za-z0-9]{8}$/.test(clean)) return clean.toUpperCase();
-    return '';
-}
-
-function buildInviteLink(code) {
-    const cleanCode = parseInviteInput(code) || String(code || '').trim();
-    let base = 'https://filmsammlung.local/filmsammlung.html';
-    try {
-        if (window.location && /^https?:$/i.test(window.location.protocol)) {
-            base = `${window.location.origin}${window.location.pathname || '/filmsammlung.html'}`;
-        }
-    } catch (e) {}
-    return `${base}?invite=${encodeURIComponent(cleanCode)}`;
-}
-
-window.handleIncomingInviteCode = async function(raw) {
-    const code = parseInviteInput(raw);
-    if (!code) return;
-    pendingInviteCode = code;
-    toggleSyncSection(true);
-    if (!isSyncAuthenticated()) {
-        openAccountDialog('register');
-        showToast(`Einladung (${code}) erkannt. Bitte zuerst Konto erstellen oder anmelden.`);
-        return;
-    }
-    await openGroupsDialog();
-    const input = document.getElementById('join-invite-code');
-    if (input) input.value = code;
-    if (confirm(`Möchtest du der Gruppe mit Einladungscode „${code}“ beitreten?`)) {
-        await joinSyncGroupByCode(code);
-    }
-};
 
 function loadSyncState() {
     try {
@@ -265,33 +216,33 @@ function toggleSyncSection(force) {
 }
 
 async function initSync() {
+    syncInitCompleted = false;
     loadSyncState();
+    loadInviteFlowState();
     startAutoSyncListeners();
+    if (typeof bindInviteNavigationListeners === 'function') {
+        bindInviteNavigationListeners();
+    }
     try {
         if (localStorage.getItem('filmsammlung_sync_expanded') === '1') {
             toggleSyncSection(true);
         }
     } catch (e) {}
-    try {
-        const params = new URLSearchParams(window.location.search || '');
-        const urlInvite = parseInviteInput(params.get('invite') || params.get('code') || '');
-        if (urlInvite) {
-            pendingInviteCode = urlInvite;
-            params.delete('invite');
-            params.delete('code');
-            const qs = params.toString();
-            const cleanUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash || ''}`;
-            try { window.history.replaceState({}, '', cleanUrl); } catch (e) {}
-        }
-    } catch (e) {}
+
+    lastHandledLocationHref = (window.location && window.location.href) || null;
+    const urlInviteDetails = extractInviteFromLocation();
+    if (urlInviteDetails.detected) {
+        setIncomingInviteState(urlInviteDetails);
+        cleanInviteFromLocationUrl();
+    }
+
     renderSyncBar();
     applyRolePermissionsUI();
 
     if (!isSyncAuthenticated()) {
-        if (pendingInviteCode) {
-            toggleSyncSection(true);
-            openAccountDialog('register');
-            showToast(`Einladung (${pendingInviteCode}) erkannt. Bitte zuerst Konto erstellen oder anmelden.`);
+        syncInitCompleted = true;
+        if (inviteFlowState.pending) {
+            await routePendingInviteAfterTrigger();
         }
         return;
     }
@@ -323,10 +274,11 @@ async function initSync() {
     } catch (e) {
         console.warn('Cloud-Sync beim Start offline/nicht möglich:', e.message);
     } finally {
+        syncInitCompleted = true;
         renderSyncBar();
         applyRolePermissionsUI();
-        if (pendingInviteCode) {
-            window.handleIncomingInviteCode(pendingInviteCode);
+        if (inviteFlowState.pending) {
+            await routePendingInviteAfterTrigger();
         }
     }
 }
@@ -481,12 +433,15 @@ function renderAccountDialogBody() {
                 </div>
             </div>` : '';
 
-        const pendingInvHtml = pendingInviteCode ? `
+        const pendingInvCode = inviteFlowState.pending ? inviteFlowState.code : '';
+        const pendingInvHtml = (pendingInvCode || (inviteFlowState.pending && inviteFlowState.error)) ? `
             <div class="recovery-box">
-                <div><b>🎟️ Offene Gruppeneinladung: <code>${escapeHtml(pendingInviteCode)}</code></b></div>
-                <p class="hint" style="margin-top:2px;">Sichere zuerst deinen Recovery-Code oben und tritt dann der Gruppe bei.</p>
+                <div><b>🎟️ ${pendingInvCode ? `Offene Gruppeneinladung: <code>${escapeHtml(pendingInvCode)}</code>` : 'Offene Gruppeneinladung'}</b></div>
+                <p class="hint" style="margin-top:2px;">${pendingInvCode
+                    ? 'Sichere zuerst deinen Recovery-Code oben und öffne dann die Gruppen-Einladung.'
+                    : escapeHtml(inviteFlowState.error)}</p>
                 <div class="dialog-actions" style="justify-content:flex-start; margin-top:6px;">
-                    <button type="button" onclick="joinPendingInviteFromAccountDialog()" class="btn btn-small btn-primary">👥 Jetzt Gruppe beitreten</button>
+                    <button type="button" onclick="joinPendingInviteFromAccountDialog()" class="btn btn-small btn-primary">👥 Zur Gruppen-Einladung</button>
                 </div>
             </div>` : '';
 
@@ -534,9 +489,20 @@ function renderAccountDialogBody() {
             <button type="button" class="btn btn-small ${accountDialogMode === 'login' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('login')">🔓 Anmelden</button>
         </div>`;
 
+    const pendingPreAuthBanner = inviteFlowState.pending ? `
+        <div class="recovery-box">
+            <div><b>🎟️ ${inviteFlowState.code
+                ? `Einladungscode vorgemerkt: <code>${escapeHtml(inviteFlowState.code)}</code>`
+                : 'Gruppeneinladung vorgemerkt'}</b></div>
+            <p class="hint" style="margin-top:2px;">${inviteFlowState.error
+                ? escapeHtml(inviteFlowState.error)
+                : 'Nach der Anmeldung wird der Code automatisch in das Beitrittsfeld eingefügt.'}</p>
+        </div>` : '';
+
     if (accountDialogMode === 'register') {
         container.innerHTML = `
             ${tabs}
+            ${pendingPreAuthBanner}
             <p class="hint" style="margin-top:0;">Kein Google-Konto und keine E-Mail nötig. Du erhältst sofort ein Konto mit Recovery-Code und kannst optional direkt Benutzername &amp; Passwort festlegen.</p>
             <form onsubmit="event.preventDefault(); submitRegisterAccount();" class="sync-form-stack">
                 <div class="dialog-field">
@@ -559,6 +525,7 @@ function renderAccountDialogBody() {
     } else {
         container.innerHTML = `
             ${tabs}
+            ${pendingPreAuthBanner}
             <form onsubmit="event.preventDefault(); submitPasswordLogin();" class="sync-form-stack">
                 <fieldset>
                     <legend>Mit Benutzername &amp; Passwort anmelden</legend>
@@ -664,10 +631,10 @@ async function submitRegisterAccount() {
         saveSyncState();
         renderSyncBar();
         renderAccountDialogBody();
-        showToast(pendingInviteCode
-            ? `Konto erstellt! Bitte Recovery-Code sichern und danach der Gruppe (${pendingInviteCode}) beitreten.${credNotice}`
+        showToast(inviteFlowState.pending && inviteFlowState.code
+            ? `Konto erstellt! Bitte Recovery-Code sichern und danach zur Gruppe (${inviteFlowState.code}) wechseln.${credNotice}`
             : `Konto erstellt! Bitte Recovery-Code sichern.${credNotice}`);
-        if (!pendingInviteCode && movies.length > 0) {
+        if (!inviteFlowState.pending && movies.length > 0) {
             await syncCloudNow({ silent: true });
         }
     } catch (e) {
@@ -678,20 +645,19 @@ async function submitRegisterAccount() {
 }
 
 async function joinPendingInviteFromAccountDialog() {
-    if (!pendingInviteCode || !isSyncAuthenticated()) return;
-    const code = pendingInviteCode;
+    if (!isSyncAuthenticated()) return;
     document.getElementById('account-dialog')?.close();
-    await openGroupsDialog();
-    await joinSyncGroupByCode(code);
+    await openGroupsDialog({ focusInvite: true });
 }
 
 async function handlePendingInviteAfterAuth() {
-    if (!pendingInviteCode || !isSyncAuthenticated()) return;
-    const code = pendingInviteCode;
-    if (confirm(`Möchtest du jetzt der Gruppe mit Einladungscode „${code}“ beitreten?`)) {
-        document.getElementById('account-dialog')?.close();
-        await openGroupsDialog();
-        await joinSyncGroupByCode(code);
+    if (!inviteFlowState.pending || !isSyncAuthenticated()) return;
+    document.getElementById('account-dialog')?.close();
+    await openGroupsDialog({ focusInvite: true });
+    if (inviteFlowState.error) {
+        showToast(inviteFlowState.error);
+    } else if (inviteFlowState.code) {
+        showToast(`Einladungscode „${inviteFlowState.code}“ wurde vorausgefüllt.`);
     }
 }
 
@@ -710,7 +676,7 @@ async function finishAuthenticatedLogin(res, toastText) {
     applyRolePermissionsUI();
     renderAccountDialogBody();
     showToast(toastText);
-    if (pendingInviteCode) {
+    if (inviteFlowState.pending) {
         await handlePendingInviteAfterAuth();
     } else {
         await syncCloudNow({ silent: false });
@@ -892,20 +858,22 @@ async function deleteSyncAccount() {
 // Gruppen, Einladungen & Rollenverwaltung (#groups-dialog)
 // ===================================================================
 
-async function openGroupsDialog() {
+async function openGroupsDialog(options = {}) {
     if (!isSyncAuthenticated()) {
         openAccountDialog('register');
         showToast('Bitte zuerst ein Konto erstellen oder anmelden.');
         return;
     }
     const dlg = document.getElementById('groups-dialog');
-    if (dlg) dlg.showModal();
-    await refreshGroupsDialog();
+    if (dlg && !isSyncDialogOpen(dlg)) dlg.showModal();
+    await refreshGroupsDialog(options);
 }
 
-async function refreshGroupsDialog() {
+async function refreshGroupsDialog(options = {}) {
     const body = document.getElementById('groups-dialog-content');
     if (!body) return;
+    const existingInput = document.getElementById('join-invite-code');
+    const preservedInput = existingInput ? existingInput.value : undefined;
     body.innerHTML = '<p class="hint">Lade Gruppen und Berechtigungen…</p>';
 
     try {
@@ -937,7 +905,10 @@ async function refreshGroupsDialog() {
 
         renderSyncBar();
         applyRolePermissionsUI();
-        renderGroupsDialogHtml(body, activeGroup, activeMembers, activeInvites);
+        renderGroupsDialogHtml(body, activeGroup, activeMembers, activeInvites, {
+            ...options,
+            preservedInput
+        });
     } catch (e) {
         body.innerHTML = `
             <p class="hint" style="color:var(--danger);">${escapeHtml(e.message)}</p>
@@ -948,7 +919,7 @@ async function refreshGroupsDialog() {
     }
 }
 
-function renderGroupsDialogHtml(container, activeGroup, members, invites) {
+function renderGroupsDialogHtml(container, activeGroup, members, invites, options = {}) {
     const groupsListHtml = syncGroupsCache.length
         ? syncGroupsCache.map(g => {
             const isActive = g.id === syncState.activeGroupId;
@@ -1123,8 +1094,15 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
             <fieldset>
                 <legend>🎟️ Gruppe per Code oder Link beitreten</legend>
                 <form onsubmit="event.preventDefault(); joinSyncGroupByCode();" class="sync-form-stack">
-                    <input type="text" id="join-invite-code" value="${escapeHtml(pendingInviteCode || '')}" placeholder="8-stelligen Code oder Einladungs-Link einfügen" required>
-                    <button type="submit" class="btn btn-small btn-outline">✅ Beitreten</button>
+                    <input type="text" id="join-invite-code" value="${escapeHtml(
+                        inviteFlowState.pending
+                            ? (inviteFlowState.code || inviteFlowState.draftValue || '')
+                            : (options.preservedInput !== undefined
+                                ? options.preservedInput
+                                : (inviteFlowState.userEdited || inviteFlowState.error ? (inviteFlowState.draftValue || '') : ''))
+                    )}" oninput="onJoinInviteInputChange(this.value)" placeholder="8-stelligen Code oder Einladungs-Link einfügen" required>
+                    <p id="join-invite-feedback" class="hint" style="display:none; margin:0;"></p>
+                    <button type="submit" id="btn-join-group-submit" class="btn btn-small btn-outline">✅ Beitreten</button>
                 </form>
             </fieldset>
         </div>
@@ -1132,6 +1110,11 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites) {
         <div class="dialog-actions">
             <button type="button" onclick="document.getElementById('groups-dialog').close()" class="btn btn-secondary">Schliessen</button>
         </div>`;
+
+    applyInviteStateToJoinInput({
+        focus: !!options.focusInvite || !!inviteFlowState.pending,
+        preservedValue: options.preservedInput
+    });
 }
 
 async function createNewSyncGroup() {
@@ -1164,22 +1147,47 @@ async function createNewSyncGroup() {
 }
 
 async function joinSyncGroupByCode(rawOverride) {
+    const inputEl = document.getElementById('join-invite-code');
     const raw = typeof rawOverride === 'string'
         ? rawOverride
-        : (document.getElementById('join-invite-code')?.value || '');
-    const inviteCode = parseInviteInput(raw);
-    if (!inviteCode) {
-        showToast('Bitte gültigen 8-stelligen Code oder Einladungs-Link einfügen.');
+        : (inputEl?.value || '');
+    const details = parseInviteDetails(raw);
+    if (!details.code) {
+        const msg = details.error || 'Bitte gültigen 8-stelligen Code oder Einladungs-Link eingeben.';
+        inviteAppliedNotice = null;
+        inviteFlowState.error = msg;
+        inviteFlowState.pending = false;
+        inviteFlowState.draftValue = String(raw || '').trim();
+        saveInviteFlowState();
+        renderJoinInviteFeedback();
+        if (inputEl) inputEl.focus();
+        showToast(msg);
         return;
     }
+
+    if (inputEl && inputEl.value !== details.code) {
+        inputEl.value = details.code;
+    }
+    const submitBtn = document.getElementById('btn-join-group-submit');
+    if (submitBtn) submitBtn.disabled = true;
     try {
-        const joined = await syncApi('/groups/join', { method: 'POST', body: { inviteCode } });
-        pendingInviteCode = null;
+        const joined = await syncApi('/groups/join', { method: 'POST', body: { inviteCode: details.code } });
+        clearInviteFlowState();
+        if (inputEl) inputEl.value = '';
         await selectSyncGroup(joined.groupId);
         showToast(joined.alreadyMember ? 'Du bist bereits in dieser Gruppe.' : `Gruppe beigetreten (${ROLE_LABELS[joined.role] || joined.role})!`);
         await refreshGroupsDialog();
     } catch (e) {
+        inviteAppliedNotice = null;
+        inviteFlowState.error = e.message;
+        inviteFlowState.pending = false;
+        inviteFlowState.draftValue = inputEl ? inputEl.value : details.code;
+        saveInviteFlowState();
+        renderJoinInviteFeedback();
+        if (inputEl) inputEl.focus();
         showToast(e.message);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
     }
 }
 
@@ -1716,10 +1724,5 @@ async function syncOnCollectionReplaced(removedMovies, currentMovies) {
 }
 
 async function copyTextToClipboard(text, toastMsg) {
-    try {
-        await navigator.clipboard.writeText(text);
-        showToast(toastMsg || 'Kopiert');
-    } catch (e) {
-        showToast('Kopieren fehlgeschlagen');
-    }
+    return copyInviteText(text, toastMsg);
 }

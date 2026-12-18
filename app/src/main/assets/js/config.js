@@ -913,7 +913,9 @@ const DEFAULT_SETTINGS = {
     metadataSource: 'auto',
     shelfCategories: DEFAULT_SHELF_CATEGORIES,
     exportColumns: DEFAULT_EXPORT_COLUMNS,
-    exportFormat: 'xlsx'
+    exportFormat: 'xlsx',
+    exportGroupBy: '',
+    exportIncludePosters: true
 };
 
 let settings = { ...DEFAULT_SETTINGS };
@@ -1321,7 +1323,7 @@ document.addEventListener('keydown', (e) => {
 // ===== Offline-Bildcache (Service Worker, Cache Storage "filmsammlung-images-v1") =====
 if ('serviceWorker' in navigator && 'caches' in window && location.protocol.startsWith('http') && !window.AndroidDownloadBridge) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => console.warn('Offline-Cache nicht verfügbar:', err));
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline-Cache nicht verfügbar:', err));
     });
 }
 document.addEventListener('error', e => {

@@ -1044,6 +1044,17 @@ function clearMovieSelection() {
     updateBulkSelectionUI();
 }
 
+function openPrintForSelection() {
+    pruneMovieSelection();
+    if (selectedMovies.size === 0) {
+        showToast('Bitte zuerst mindestens einen Film auswählen.');
+        return;
+    }
+    if (typeof openExportDialog === 'function') {
+        openExportDialog('pdf', 'selected');
+    }
+}
+
 function populateBulkShelfSelect() {
     const select = document.getElementById('bulk-shelf-select');
     if (!select) return;

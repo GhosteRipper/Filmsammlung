@@ -9,7 +9,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintManager
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.JavascriptInterface
@@ -30,10 +36,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.Keep
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,45 +53,83 @@ import com.example.ui.theme.MyApplicationTheme
 import java.io.ByteArrayInputStream
 
 private const val LOCAL_ORIGIN = "https://filmsammlung.local"
+private const val APP_LINK_HOST = "invite.filmsammlung.ch"
+private const val KEY_LAST_HANDLED_INTENT_URI = "last_handled_intent_uri"
 
 class MainActivity : ComponentActivity() {
-  private var initialInviteCode: String? = null
-  private var newIntentInviteCode by mutableStateOf<String?>(null)
+  private var pendingInvitePayload by mutableStateOf<String?>(null)
+  private var lastHandledIntentUri: String? = null
 
-  private fun extractInviteCode(intent: Intent?): String? {
-    val data = intent?.data ?: return null
-    val raw = data.getQueryParameter("invite") ?: data.getQueryParameter("code") ?: return null
-    val clean = raw.replace(Regex("[^A-Za-z0-9]"), "")
-    return if (clean.length in 8..32) clean else null
+  private fun extractInvitePayload(intent: Intent?): Pair<String, String>? {
+    val rawUri = intent?.dataString?.trim().orEmpty()
+    if (rawUri.isNotEmpty()) {
+      return when (val parsed = InviteDeepLinkParser.parse(rawUri)) {
+        is InviteParseResult.Valid -> rawUri to parsed.code
+        is InviteParseResult.Invalid -> rawUri to parsed.rawUri
+        InviteParseResult.None -> null
+      }
+    }
+    val extraRaw = (
+      intent?.getStringExtra("invite_code")
+        ?: intent?.getStringExtra("code")
+        ?: intent?.getStringExtra("group")
+      )?.trim().orEmpty()
+    if (extraRaw.isNotEmpty()) {
+      return when (val parsed = InviteDeepLinkParser.parse("https://$APP_LINK_HOST/invite?code=${Uri.encode(extraRaw)}")) {
+        is InviteParseResult.Valid -> "extra:$extraRaw" to parsed.code
+        is InviteParseResult.Invalid -> "extra:$extraRaw" to parsed.rawUri
+        InviteParseResult.None -> null
+      }
+    }
+    return null
+  }
+
+  private fun handleIncomingIntent(intent: Intent?) {
+    val extracted = extractInvitePayload(intent) ?: return
+    val (intentKey, payload) = extracted
+    if (intentKey == lastHandledIntentUri) return
+    lastHandledIntentUri = intentKey
+    pendingInvitePayload = payload
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    initialInviteCode = extractInviteCode(intent)
+    lastHandledIntentUri = savedInstanceState?.getString(KEY_LAST_HANDLED_INTENT_URI)
+    handleIncomingIntent(intent)
     enableEdgeToEdge()
     setContent {
       MyApplicationTheme {
         Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
           FilmsammlungWebViewScreen(
-            initialInviteCode = initialInviteCode,
-            newIntentInviteCode = newIntentInviteCode,
-            onNewInviteDispatched = { newIntentInviteCode = null }
+            pendingInvitePayload = pendingInvitePayload,
+            onInviteDispatched = { pendingInvitePayload = null }
           )
         }
       }
     }
   }
 
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_LAST_HANDLED_INTENT_URI, lastHandledIntentUri)
+  }
+
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    extractInviteCode(intent)?.let { code ->
-      newIntentInviteCode = code
-    }
+    lastHandledIntentUri = null
+    handleIncomingIntent(intent)
+  }
+
+  override fun onResume() {
+    super.onResume()
+    handleIncomingIntent(intent)
   }
 }
 
+@Keep
 private class AndroidDownloadBridge(private val context: Context) {
+  @Keep
   @JavascriptInterface
   fun saveBase64File(base64Data: String, mimeType: String, fileName: String) {
     val cleanName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "export.bin" }
@@ -128,16 +174,92 @@ private class AndroidDownloadBridge(private val context: Context) {
   }
 }
 
+@Keep
+private class AndroidPrintBridge(
+  private val context: Context,
+  private val webViewProvider: () -> WebView?
+) {
+  @Keep
+  @JavascriptInterface
+  fun printPage(jobName: String?) {
+    val webView = webViewProvider() ?: return
+    val cleanTitle = (jobName ?: "Filmsammlung").trim().ifBlank { "Filmsammlung" }
+    webView.post {
+      try {
+        val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+        if (printManager == null) {
+          Toast.makeText(context, "Druckdienst ist auf diesem Gerät nicht verfügbar.", Toast.LENGTH_LONG).show()
+          return@post
+        }
+        val baseAdapter = webView.createPrintDocumentAdapter(cleanTitle)
+        val wrappedAdapter = object : PrintDocumentAdapter() {
+          override fun onStart() {
+            baseAdapter.onStart()
+          }
+
+          override fun onLayout(
+            oldAttributes: PrintAttributes?,
+            newAttributes: PrintAttributes,
+            cancellationSignal: CancellationSignal?,
+            callback: LayoutResultCallback,
+            extras: Bundle?
+          ) {
+            baseAdapter.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras)
+          }
+
+          override fun onWrite(
+            pages: Array<out PageRange>?,
+            destination: ParcelFileDescriptor?,
+            cancellationSignal: CancellationSignal?,
+            callback: WriteResultCallback
+          ) {
+            baseAdapter.onWrite(pages, destination, cancellationSignal, callback)
+          }
+
+          override fun onFinish() {
+            try {
+              baseAdapter.onFinish()
+            } finally {
+              webView.post {
+                webView.evaluateJavascript("window.onNativePrintFinished && window.onNativePrintFinished();", null)
+              }
+            }
+          }
+        }
+        printManager.print(
+          cleanTitle,
+          wrappedAdapter,
+          PrintAttributes.Builder().build()
+        )
+      } catch (e: Exception) {
+        Toast.makeText(context, "Drucken fehlgeschlagen: ${e.message}", Toast.LENGTH_LONG).show()
+        webView.evaluateJavascript("window.onNativePrintFinished && window.onNativePrintFinished();", null)
+      }
+    }
+  }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun FilmsammlungWebViewScreen(
-  initialInviteCode: String? = null,
-  newIntentInviteCode: String? = null,
-  onNewInviteDispatched: () -> Unit = {}
+  pendingInvitePayload: String? = null,
+  onInviteDispatched: () -> Unit = {}
 ) {
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
-  val initialInvite = remember { initialInviteCode }
+  var isPageLoaded by remember { mutableStateOf(false) }
   val callbackHolder = remember { object { var pending: ValueCallback<Array<Uri>>? = null } }
+
+  LaunchedEffect(webViewRef, isPageLoaded, pendingInvitePayload) {
+    val view = webViewRef ?: return@LaunchedEffect
+    val payload = pendingInvitePayload ?: return@LaunchedEffect
+    if (!isPageLoaded || payload.isBlank()) return@LaunchedEffect
+    val quoted = org.json.JSONObject.quote(payload)
+    view.evaluateJavascript(
+      "window.handleIncomingInviteCode && window.handleIncomingInviteCode($quoted);",
+      null
+    )
+    onInviteDispatched()
+  }
 
   val filePickerLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.StartActivityForResult()
@@ -179,6 +301,7 @@ fun FilmsammlungWebViewScreen(
         }
 
         addJavascriptInterface(AndroidDownloadBridge(ctx), "AndroidDownloadBridge")
+        addJavascriptInterface(AndroidPrintBridge(ctx) { webViewRef }, "AndroidPrintBridge")
 
         setDownloadListener { url, _, contentDisposition, mimeType, _ ->
           if (url.startsWith("blob:") || url.startsWith("data:")) {
@@ -216,6 +339,23 @@ fun FilmsammlungWebViewScreen(
             val url = request?.url ?: return false
             if (url.scheme == "https" && url.host == "filmsammlung.local") {
               return false
+            }
+            if ((url.scheme == "https" && url.host.equals(APP_LINK_HOST, ignoreCase = true) && (url.path?.startsWith("/invite") == true)) ||
+              url.scheme == "filmsammlung" || url.scheme == "app"
+            ) {
+              val payload = when (val parsed = InviteDeepLinkParser.parse(url.toString())) {
+                is InviteParseResult.Valid -> parsed.code
+                is InviteParseResult.Invalid -> parsed.rawUri
+                InviteParseResult.None -> null
+              }
+              if (payload != null) {
+                val quoted = org.json.JSONObject.quote(payload)
+                view?.evaluateJavascript(
+                  "window.handleIncomingInviteCode && window.handleIncomingInviteCode($quoted);",
+                  null
+                )
+              }
+              return true
             }
             if (url.scheme == "https" || url.scheme == "http") {
               try {
@@ -265,6 +405,13 @@ fun FilmsammlungWebViewScreen(
             super.onPageFinished(view, url)
             val hookScript = """
               (function() {
+                if (window.__androidPrintHooked) return;
+                window.__androidPrintHooked = true;
+                window.print = function() {
+                  if (window.AndroidPrintBridge && typeof window.AndroidPrintBridge.printPage === 'function') {
+                    window.AndroidPrintBridge.printPage(document.title || 'Filmsammlung');
+                  }
+                };
                 if (window.__androidDownloadHooked) return;
                 window.__androidDownloadHooked = true;
                 document.addEventListener('click', function(e) {
@@ -283,6 +430,7 @@ fun FilmsammlungWebViewScreen(
               })();
             """.trimIndent()
             view?.evaluateJavascript(hookScript, null)
+            isPageLoaded = true
           }
         }
 
@@ -362,20 +510,8 @@ fun FilmsammlungWebViewScreen(
           }
         }
 
-        val startUrl = if (!initialInvite.isNullOrBlank()) {
-          "$LOCAL_ORIGIN/filmsammlung.html?invite=${Uri.encode(initialInvite)}"
-        } else {
-          "$LOCAL_ORIGIN/filmsammlung.html"
-        }
-        loadUrl(startUrl)
+        loadUrl("$LOCAL_ORIGIN/filmsammlung.html")
         webViewRef = this
-      }
-    },
-    update = { view ->
-      if (!newIntentInviteCode.isNullOrBlank()) {
-        val quoted = org.json.JSONObject.quote(newIntentInviteCode)
-        view.evaluateJavascript("window.handleIncomingInviteCode && window.handleIncomingInviteCode($quoted);", null)
-        onNewInviteDispatched()
       }
     }
   )

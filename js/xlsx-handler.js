@@ -615,8 +615,151 @@ function sortMoviesForExport(list, sortValue) {
     });
 }
 
+function getExportSourceMovies(scope) {
+    if (scope === 'selected') {
+        return typeof selectedMovies !== 'undefined'
+            ? movies.filter(m => selectedMovies.has(m))
+            : [];
+    }
+    if (scope === 'filtered') {
+        return filteredMovies;
+    }
+    return movies;
+}
+
+function getPrintGroupLabel(movie, groupBy) {
+    if (groupBy === 'fsk') {
+        return movie.fsk === 'unknown' || movie.fsk == null ? 'Unbekannt / Prüfung' : `FSK ${movie.fsk}`;
+    }
+    if (groupBy === 'genre') {
+        return (movie.genres && movie.genres.length > 0) ? toSwissGerman(movie.genres[0]) : 'Kein Genre';
+    }
+    if (groupBy === 'shelf') {
+        return movie.shelfCategory ? toSwissGerman(movie.shelfCategory) : 'Nicht zugeordnet';
+    }
+    return '';
+}
+
+function buildPrintSheetHtml(list, columns, groupBy, includePosters, scope) {
+    const seriesStatus = columns.some(c => c.key === 'series') && typeof computeSeriesStatus === 'function'
+        ? computeSeriesStatus()
+        : null;
+    const scopeLabel = scope === 'selected'
+        ? 'Ausgewählte Filme'
+        : (scope === 'filtered' ? 'Aktuell gefilterte Filme' : 'Alle Filme');
+    const dateStr = new Date().toLocaleDateString('de-CH');
+    const totalCols = columns.length + (includePosters ? 1 : 0);
+
+    const headerCells = [
+        ...(includePosters ? ['<th style="width:36px;">Bild</th>'] : []),
+        ...columns.map(c => `<th>${escapeHtml(c.label)}</th>`)
+    ].join('');
+
+    const renderPrintRow = (movie) => {
+        const posterCell = includePosters
+            ? `<td class="print-poster-cell">${movie.posterUrl
+                ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)}">`
+                : '<div class="print-poster-empty">🎬</div>'}</td>`
+            : '';
+
+        const cells = columns.map(col => {
+            if (col.key === 'fsk') {
+                const fskCls = movie.fsk === 'unknown' || movie.fsk == null ? '' : `fsk-${movie.fsk}`;
+                const fskTxt = movie.fsk === 'unknown' || movie.fsk == null ? 'Unbekannt / Prüfung' : `FSK ${movie.fsk}`;
+                return `<td><span class="fsk-badge ${fskCls}">${escapeHtml(fskTxt)}</span></td>`;
+            }
+            if (col.key === 'shelf') {
+                return movie.shelfCategory
+                    ? `<td><span class="shelf-badge">${escapeHtml(toSwissGerman(movie.shelfCategory))}</span></td>`
+                    : '<td>–</td>';
+            }
+            if (col.key === 'title') {
+                return `<td><b>${escapeHtml(movie.title || '')}</b></td>`;
+            }
+            const val = getExportCellValue(movie, col.key, seriesStatus);
+            return `<td>${val !== '' && val != null ? escapeHtml(String(val)) : '–'}</td>`;
+        }).join('');
+
+        return `<tr>${posterCell}${cells}</tr>`;
+    };
+
+    let bodyHtml = '';
+    if (groupBy) {
+        const groups = new Map();
+        for (const movie of list) {
+            const label = getPrintGroupLabel(movie, groupBy);
+            if (!groups.has(label)) groups.set(label, []);
+            groups.get(label).push(movie);
+        }
+        for (const [groupLabel, groupMovies] of groups.entries()) {
+            bodyHtml += `<tr class="print-group-row"><td colspan="${totalCols}">${escapeHtml(groupLabel)} (${groupMovies.length})</td></tr>`;
+            bodyHtml += groupMovies.map(renderPrintRow).join('');
+        }
+    } else {
+        bodyHtml = list.map(renderPrintRow).join('');
+    }
+
+    return `
+        <div class="print-sheet-header">
+            <h1>🎬 Filmsammlung – Druckübersicht</h1>
+            <div class="print-sheet-meta">${escapeHtml(scopeLabel)} · ${list.length} ${list.length === 1 ? 'Film' : 'Filme'} · Stand: ${escapeHtml(dateStr)}</div>
+        </div>
+        <table class="print-sheet-table">
+            <thead><tr>${headerCells}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
+        </table>
+    `;
+}
+
+function cleanupCustomPrint() {
+    document.body.classList.remove('custom-print-active');
+    const sheet = document.getElementById('print-sheet');
+    if (sheet) {
+        sheet.innerHTML = '';
+        sheet.setAttribute('aria-hidden', 'true');
+    }
+}
+
+window.onNativePrintFinished = cleanupCustomPrint;
+window.addEventListener('afterprint', cleanupCustomPrint);
+
+function printMovies(scope, sortValue, columnKeys, groupBy, includePosters) {
+    const source = getExportSourceMovies(scope);
+    if (source.length === 0) {
+        throw new Error('Keine Filme für die ausgewählte Option vorhanden.');
+    }
+    const list = sortMoviesForExport(source, sortValue);
+    const columns = EXPORT_COLUMNS.filter(c => columnKeys.includes(c.key));
+    if (columns.length === 0) throw new Error('Bitte mindestens eine Spalte auswählen.');
+
+    const sheet = document.getElementById('print-sheet');
+    if (!sheet) {
+        throw new Error('Druckbereich konnte nicht initialisiert werden.');
+    }
+
+    sheet.innerHTML = buildPrintSheetHtml(list, columns, groupBy, includePosters, scope);
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('custom-print-active');
+
+    const jobTitle = `Filmsammlung_${new Date().toISOString().slice(0, 10)}`;
+    const launch = () => {
+        if (window.AndroidPrintBridge && typeof window.AndroidPrintBridge.printPage === 'function') {
+            window.AndroidPrintBridge.printPage(jobTitle);
+        } else {
+            window.print();
+        }
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(launch, 60));
+    } else {
+        setTimeout(launch, 60);
+    }
+    return list.length;
+}
+
 function exportMovies(format, scope, sortValue, columnKeys) {
-    const source = scope === 'filtered' ? filteredMovies : movies;
+    const source = getExportSourceMovies(scope);
     const list = sortMoviesForExport(source, sortValue);
     const columns = EXPORT_COLUMNS.filter(c => columnKeys.includes(c.key));
     if (columns.length === 0) throw new Error('Bitte mindestens eine Spalte auswählen.');
@@ -651,29 +794,57 @@ function exportMovies(format, scope, sortValue, columnKeys) {
     return list.length;
 }
 
-function openExportDialog(format) {
+function openExportDialog(format, forcedScope) {
     if (movies.length === 0) {
-        showToast('Keine Filme zum Exportieren vorhanden.');
+        showToast('Keine Filme zum Exportieren oder Drucken vorhanden.');
         return;
     }
     const dialog = document.getElementById('export-dialog');
     if (!dialog) return;
 
+    const selectedCount = typeof selectedMovies !== 'undefined' ? selectedMovies.size : 0;
+    const selectedCountEl = document.getElementById('export-selected-count');
+    if (selectedCountEl) selectedCountEl.textContent = selectedCount;
+    const selectedRadio = document.getElementById('export-scope-selected');
+    const selectedLabel = document.getElementById('export-scope-selected-label');
+    if (selectedRadio) selectedRadio.disabled = selectedCount === 0;
+    if (selectedLabel) selectedLabel.classList.toggle('disabled', selectedCount === 0);
+
     const fmt = format || settings.exportFormat || 'xlsx';
     const fmtInput = dialog.querySelector(`input[name="export-format"][value="${fmt}"]`);
     if (fmtInput) fmtInput.checked = true;
-    const scopeInput = dialog.querySelector(`input[name="export-scope"][value="${settings.exportScope || 'all'}"]`);
+
+    let targetScope = forcedScope || settings.exportScope || 'all';
+    if (!forcedScope && fmt === 'pdf') {
+        targetScope = selectedCount > 0 ? 'selected' : 'filtered';
+    }
+    if (targetScope === 'selected' && selectedCount === 0) {
+        targetScope = 'filtered';
+    }
+    const scopeInput = dialog.querySelector(`input[name="export-scope"][value="${targetScope}"]`);
     if (scopeInput) scopeInput.checked = true;
 
     const sortSelect = document.getElementById('export-dialog-sort');
     const validSorts = ['title-asc', 'year-desc', 'fsk-asc', 'shelf-asc', 'triggers-desc', 'triggers-asc'];
     sortSelect.value = validSorts.includes(settings.exportSortBy) ? settings.exportSortBy : 'title-asc';
 
-    const selected = Array.isArray(settings.exportColumns) && settings.exportColumns.length ? settings.exportColumns : DEFAULT_EXPORT_COLUMNS;
+    const groupSelect = document.getElementById('export-dialog-group');
+    if (groupSelect) {
+        const uiGroup = document.getElementById('group-by')?.value || '';
+        const savedGroup = settings.exportGroupBy !== undefined ? settings.exportGroupBy : uiGroup;
+        groupSelect.value = ['shelf', 'fsk', 'genre'].includes(savedGroup) ? savedGroup : '';
+    }
+
+    const posterCheck = document.getElementById('export-pdf-posters');
+    if (posterCheck) {
+        posterCheck.checked = settings.exportIncludePosters !== false;
+    }
+
+    const selectedCols = Array.isArray(settings.exportColumns) && settings.exportColumns.length ? settings.exportColumns : DEFAULT_EXPORT_COLUMNS;
     const container = document.getElementById('export-columns');
     container.innerHTML = EXPORT_COLUMNS.map(c => `
         <label class="export-col">
-            <input type="checkbox" value="${c.key}" ${selected.includes(c.key) ? 'checked' : ''}>
+            <input type="checkbox" value="${c.key}" ${selectedCols.includes(c.key) ? 'checked' : ''}>
             <span>${escapeHtml(c.label)}</span>
         </label>`).join('');
 
@@ -690,11 +861,31 @@ function updateExportSummary() {
     const dialog = document.getElementById('export-dialog');
     const el = document.getElementById('export-summary');
     if (!dialog || !el) return;
-    const scope = (dialog.querySelector('input[name="export-scope"]:checked') || {}).value || 'all';
-    const count = scope === 'filtered' ? filteredMovies.length : movies.length;
+
+    const selectedCount = typeof selectedMovies !== 'undefined' ? selectedMovies.size : 0;
+    let scope = (dialog.querySelector('input[name="export-scope"]:checked') || {}).value || 'all';
+    if (scope === 'selected' && selectedCount === 0) {
+        scope = 'filtered';
+        const filteredRadio = dialog.querySelector('input[name="export-scope"][value="filtered"]');
+        if (filteredRadio) filteredRadio.checked = true;
+    }
+
+    const count = scope === 'selected'
+        ? selectedCount
+        : (scope === 'filtered' ? filteredMovies.length : movies.length);
     const cols = document.querySelectorAll('#export-columns input:checked').length;
     const fmt = (dialog.querySelector('input[name="export-format"]:checked') || {}).value || 'xlsx';
-    el.textContent = `${count} Filme · ${cols} Spalten · .${fmt}`;
+
+    const pdfOpts = document.getElementById('export-pdf-options');
+    if (pdfOpts) pdfOpts.style.display = fmt === 'pdf' ? '' : 'none';
+
+    const submitBtn = document.getElementById('export-submit-btn');
+    if (submitBtn) {
+        submitBtn.textContent = fmt === 'pdf' ? '🖨️ Drucken / Als PDF speichern' : '⬇️ Herunterladen';
+    }
+
+    const fmtLabel = fmt === 'pdf' ? 'Druck / PDF' : `.${fmt}`;
+    el.textContent = `${count} Filme · ${cols} Spalten · ${fmtLabel}`;
 }
 
 function runExport() {
@@ -702,6 +893,8 @@ function runExport() {
     const format = (dialog.querySelector('input[name="export-format"]:checked') || {}).value || 'xlsx';
     const scope = (dialog.querySelector('input[name="export-scope"]:checked') || {}).value || 'all';
     const sortValue = document.getElementById('export-dialog-sort').value;
+    const groupBy = document.getElementById('export-dialog-group')?.value || '';
+    const includePosters = document.getElementById('export-pdf-posters')?.checked !== false;
     const columnKeys = [...document.querySelectorAll('#export-columns input:checked')].map(cb => cb.value);
 
     if (columnKeys.length === 0) {
@@ -710,15 +903,25 @@ function runExport() {
     }
 
     settings.exportFormat = format;
-    settings.exportScope = scope;
+    if (scope !== 'selected') settings.exportScope = scope;
     settings.exportSortBy = sortValue;
     settings.exportColumns = columnKeys;
+    if (format === 'pdf') {
+        settings.exportGroupBy = groupBy;
+        settings.exportIncludePosters = includePosters;
+    }
     saveSettings();
 
     try {
-        const count = exportMovies(format, scope, sortValue, columnKeys);
-        dialog.close();
-        showToast(`${count} Filme als ${format === 'csv' ? 'CSV' : 'Excel'}-Datei exportiert.`);
+        if (format === 'pdf') {
+            const count = printMovies(scope, sortValue, columnKeys, groupBy, includePosters);
+            dialog.close();
+            showToast(`Druck- / PDF-Ansicht für ${count} Film(e) wird geöffnet…`);
+        } else {
+            const count = exportMovies(format, scope, sortValue, columnKeys);
+            dialog.close();
+            showToast(`${count} Filme als ${format === 'csv' ? 'CSV' : 'Excel'}-Datei exportiert.`);
+        }
     } catch (error) {
         showToast(`Export-Fehler: ${error.message}`);
         console.error('Export-Fehler:', error);

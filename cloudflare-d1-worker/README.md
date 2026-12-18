@@ -23,7 +23,7 @@ npx wrangler login
 npx wrangler d1 create filmsammlung-db
 ```
 
-Wrangler gibt dir eine `database_id` (UUID) aus. Trage diese in `wrangler.toml` bei `database_id = "..."` ein.
+Wrangler gibt dir eine `database_id` (UUID) aus. Trage diese in `wrangler.jsonc` bei `"database_id": "..."` ein.
 
 Anschliessend die Tabellen aus `schema.sql` erstellen:
 
@@ -35,33 +35,56 @@ npx wrangler d1 execute filmsammlung-db --remote --file=./schema.sql
 
 ## 3. Signing-Secret setzen & CORS konfigurieren
 
-1. Öffne `wrangler.toml` und passe `ALLOWED_ORIGINS` an (z. B. `https://filmsammlung.local` für die Android-App plus deine Web-Domain).
-2. Setze ein kryptografisch zufälliges `AUTH_SECRET` (mind. 32 Zeichen, bleibt serverseitig bei Cloudflare):
+1. Öffne `wrangler.jsonc` und prüfe `ALLOWED_ORIGINS` (`https://filmsammlung.local,https://invite.filmsammlung.ch` plus ggf. deine Web-App-Domain).
+2. Setze ein kryptografisch zufälliges `AUTH_SECRET` und `DATA_ENC_KEY` (je mind. 32 Zeichen, bleiben serverseitig bei Cloudflare):
 
 ```bash
 # Beispiel zum Erzeugen eines Secrets unter Linux/macOS:
 openssl rand -hex 32
 
-# Secret hochladen (Wert bei Aufforderung einfügen):
+# Secrets hochladen (Werte bei Aufforderung einfügen):
 npx wrangler secret put AUTH_SECRET
+npx wrangler secret put DATA_ENC_KEY
 ```
 
 ---
 
-## 4. Worker deployen
+## 4. Verifizierte Android App Links (`invite.filmsammlung.ch`) konfigurieren
 
+1. Öffne in der Google Play Console **Einrichtung → App-Signatur** (App Integrity → Play App Signing) und kopiere den **SHA-256-Zertifikatsfingerabdruck** (App-Signaturschlüssel, Format `AA:BB:CC:...`).
+2. Trage ihn in `cloudflare-d1-worker/wrangler.jsonc` unter `ANDROID_SHA256_FINGERPRINTS` ein (für Play- + Debug-Tests können mehrere Fingerabdrücke kommagetrennt angegeben werden).
+3. In `wrangler.jsonc` ist die Custom Domain `invite.filmsammlung.ch` (`"custom_domain": true`) bereits als Route eingetragen.
+
+---
+
+## 5. Worker initialisieren, deployen & später aktualisieren
+
+### A) Per CLI (lokal)
 ```bash
+cd cloudflare-d1-worker
+
+# Einmalig anmelden
+npx wrangler login
+
+# Worker erstmalig deployen oder nach Änderungen an src/worker.js / wrangler.jsonc aktualisieren
 npx wrangler deploy
 ```
 
-Danach erhältst du deine URL, z. B.:
-`https://filmsammlung-db.<dein-subdomain>.workers.dev`
-
-Testen:
+Prüfen (ohne 301/302-Redirect, HTTP 200):
 ```bash
-curl https://filmsammlung-db.<dein-subdomain>.workers.dev/health
-# Erwartete Antwort: {"ok":true}
+curl -i https://invite.filmsammlung.ch/.well-known/assetlinks.json
+curl -i https://invite.filmsammlung.ch/invite/AB12CD34
+curl -i https://filmsammlung-db.<dein-subdomain>.workers.dev/health
 ```
+
+### B) Per Cloudflare Dashboard (ohne APK-Neuveröffentlichung)
+Um den **SHA-256-Fingerabdruck** oder die **Invite-Landingpage** später ohne neues APK zu aktualisieren:
+1. Im Cloudflare Dashboard **Workers & Pages → filmsammlung-db → Settings → Variables and Secrets** öffnen.
+2. `ANDROID_SHA256_FINGERPRINTS` (oder `WEB_APP_URL`) bearbeiten und **Deploy** klicken – Änderungen greifen sofort ohne APK-Update.
+3. Für Code-Anpassungen an `/invite*` im Dashboard **Edit code** wählen, `src/worker.js` anpassen und **Deploy** klicken.
+
+### C) Per GitHub Actions
+Der Workflow `.github/workflows/deploy-worker.yml` deployt Änderungen unter `cloudflare-d1-worker/` automatisch, sobald die Repository-Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` in GitHub hinterlegt sind.
 
 ---
 
