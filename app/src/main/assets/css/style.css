@@ -1733,7 +1733,8 @@ tr.row-selected {
     }
 
     body.custom-print-active .app-header,
-    body.custom-print-active main.container {
+    body.custom-print-active main.container,
+    body.custom-print-active .app-footer {
         display: none !important;
     }
 
@@ -1830,6 +1831,71 @@ tr.row-selected {
         background: #f1f5f9;
         color: #64748b;
         font-size: 10pt;
+    }
+}
+
+/* App Footer: TMDB Attribution & Legal Links */
+.app-footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 0 32px;
+    margin-top: 24px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.app-footer .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.tmdb-attribution {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tmdb-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #0d253f;
+    color: #01b4e4;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+}
+
+.footer-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.footer-links a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 6px 8px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+}
+
+@media print {
+    .app-footer {
+        display: none !important;
     }
 }
 

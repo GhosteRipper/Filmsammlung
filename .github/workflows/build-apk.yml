@@ -73,3 +73,91 @@ jobs:
           else
             gh release create "$TAG" Filmsammlung.apk --title "Filmsammlung ($TAG)" --notes "Automated Android APK build"
           fi
+
+  build-release-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check release signing secrets
+        id: check_secrets
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$UPLOAD_KEYSTORE_BASE64" ] || [ -z "$UPLOAD_STORE_PASSWORD" ] || [ -z "$UPLOAD_KEY_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets (UPLOAD_KEYSTORE_BASE64, UPLOAD_STORE_PASSWORD, UPLOAD_KEY_PASSWORD) not configured; skipping signed AAB build."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Decode release upload keystore
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+        run: |
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          ALIAS="${UPLOAD_KEY_ALIAS:-upload}"
+          if [ "$ALIAS" != "upload" ]; then
+            keytool -changealias \
+              -keystore my-upload-key.jks \
+              -storepass "$UPLOAD_STORE_PASSWORD" \
+              -alias "$ALIAS" \
+              -destalias upload
+          fi
+
+      - name: Build Signed Release AAB
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab Filmsammlung-release.aab
+
+      - name: Clean up release keystore
+        if: always()
+        run: rm -f my-upload-key.jks
+
+      - name: Upload Release AAB Artifact
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Filmsammlung-release-aab
+          path: Filmsammlung-release.aab
+
+      - name: Publish Release AAB to GitHub Release (tags & manual dispatch)
+        if: steps.check_secrets.outputs.ready == 'true' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG="latest"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Filmsammlung-release.aab --clobber
+          else
+            gh release create "$TAG" Filmsammlung-release.aab --title "Filmsammlung ($TAG)" --notes "Automated Android APK & signed Release AAB build"
+          fi
