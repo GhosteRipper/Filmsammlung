@@ -32,23 +32,27 @@ class InviteDeepLinkParserTest {
   fun parsesPathInviteFormats() {
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
-      InviteDeepLinkParser.parse("https://invite.filmsammlung.ch/invite/xy98zw76")
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite/xy98zw76")
     )
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
-      InviteDeepLinkParser.parse("https://invite.filmsammlung.ch/invite?code=xy98-zw76")
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite?code=xy98-zw76")
     )
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
-      InviteDeepLinkParser.parse("https://invite.filmsammlung.ch/invite?group=xy98zw76")
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite/index.html?code=xy98-zw76")
     )
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
-      InviteDeepLinkParser.parse("https://invite.filmsammlung.ch/invite/xy98zw76?group=Familie")
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite?group=xy98zw76")
     )
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
-      InviteDeepLinkParser.parse("https://invite.filmsammlung.ch/invite?code=xy98zw76&group=Familie")
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite/xy98zw76?group=Familie")
+    )
+    assertEquals(
+      InviteParseResult.Valid("XY98ZW76"),
+      InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite?code=xy98zw76&group=Familie")
     )
     assertEquals(
       InviteParseResult.Valid("XY98ZW76"),
@@ -99,6 +103,9 @@ class InviteDeepLinkParserTest {
 
     val missingPath = InviteDeepLinkParser.parse("https://example.com/invite/")
     assertTrue(missingPath is InviteParseResult.Invalid && missingPath.reason == "missing")
+
+    val missingIndexHtml = InviteDeepLinkParser.parse("https://filmsammlung.github.io/invite/index.html")
+    assertTrue(missingIndexHtml is InviteParseResult.Invalid && missingIndexHtml.reason == "missing")
 
     val malformedShort = InviteDeepLinkParser.parse("app://invite?code=abc")
     assertTrue(malformedShort is InviteParseResult.Invalid && malformedShort.reason == "malformed")

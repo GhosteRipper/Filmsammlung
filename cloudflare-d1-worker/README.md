@@ -35,7 +35,7 @@ npx wrangler d1 execute filmsammlung-db --remote --file=./schema.sql
 
 ## 3. Signing-Secret setzen & CORS konfigurieren
 
-1. Öffne `wrangler.jsonc` und prüfe `ALLOWED_ORIGINS` (`https://filmsammlung.local,https://invite.filmsammlung.ch` plus ggf. deine Web-App-Domain).
+1. Öffne `wrangler.jsonc` und prüfe `ALLOWED_ORIGINS` (`https://filmsammlung.local,https://filmsammlung.github.io` plus ggf. deine Web-App-Domain).
 2. Setze ein kryptografisch zufälliges `AUTH_SECRET` und `DATA_ENC_KEY` (je mind. 32 Zeichen, bleiben serverseitig bei Cloudflare):
 
 ```bash
@@ -49,11 +49,11 @@ npx wrangler secret put DATA_ENC_KEY
 
 ---
 
-## 4. Verifizierte Android App Links (`invite.filmsammlung.ch`) konfigurieren
+## 4. Verifizierte Android App Links (`filmsammlung.github.io`) konfigurieren
 
 1. Öffne in der Google Play Console **Einrichtung → App-Signatur** (App Integrity → Play App Signing) und kopiere den **SHA-256-Zertifikatsfingerabdruck** (App-Signaturschlüssel, Format `AA:BB:CC:...`).
-2. Trage ihn in `cloudflare-d1-worker/wrangler.jsonc` unter `ANDROID_SHA256_FINGERPRINTS` ein (für Play- + Debug-Tests können mehrere Fingerabdrücke kommagetrennt angegeben werden).
-3. In `wrangler.jsonc` ist die Custom Domain `invite.filmsammlung.ch` (`"custom_domain": true`) bereits als Route eingetragen.
+2. `https://filmsammlung.github.io/.well-known/assetlinks.json` und `/invite/index.html` werden über GitHub Pages ausgeliefert (dort den SHA-256-Fingerabdruck für `com.aistudio.filmsammlung.chvklm` hinterlegen).
+3. In `wrangler.jsonc` ist `https://filmsammlung.github.io` bereits in `ALLOWED_ORIGINS` und als `WEB_APP_URL` eingetragen.
 
 ---
 
@@ -72,8 +72,8 @@ npx wrangler deploy
 
 Prüfen (ohne 301/302-Redirect, HTTP 200):
 ```bash
-curl -i https://invite.filmsammlung.ch/.well-known/assetlinks.json
-curl -i https://invite.filmsammlung.ch/invite/AB12CD34
+curl -i https://filmsammlung.github.io/.well-known/assetlinks.json
+curl -i https://filmsammlung.github.io/invite/AB12CD34
 curl -i https://filmsammlung-db.<dein-subdomain>.workers.dev/health
 ```
 

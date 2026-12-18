@@ -53,7 +53,7 @@ import com.example.ui.theme.MyApplicationTheme
 import java.io.ByteArrayInputStream
 
 private const val LOCAL_ORIGIN = "https://filmsammlung.local"
-private const val APP_LINK_HOST = "invite.filmsammlung.ch"
+private const val APP_LINK_HOST = "filmsammlung.github.io"
 private const val KEY_LAST_HANDLED_INTENT_URI = "last_handled_intent_uri"
 
 class MainActivity : ComponentActivity() {

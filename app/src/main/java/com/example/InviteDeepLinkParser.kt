@@ -115,7 +115,8 @@ object InviteDeepLinkParser {
     for (i in segments.indices) {
       if (segments[i].equals("invite", ignoreCase = true)) {
         val next = segments.getOrNull(i + 1)?.trim().orEmpty()
-        return decodeComponent(next)
+        val decoded = decodeComponent(next)
+        return if (decoded.equals("index.html", ignoreCase = true) || decoded.equals("index.htm", ignoreCase = true)) "" else decoded
       }
     }
     return null

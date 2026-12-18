@@ -1,6 +1,6 @@
 // Filmsammlung - Gruppen-Einladungs-Links, Deep-Link-Parsing & Pending-Invite-Status (de-CH)
 
-const INVITE_APP_LINK_ORIGIN = 'https://invite.filmsammlung.ch';
+const INVITE_APP_LINK_ORIGIN = 'https://filmsammlung.github.io';
 const STORAGE_KEY_PENDING_INVITE = 'filmsammlung_pending_invite_v1';
 
 let pendingInviteCode = null;
@@ -69,6 +69,9 @@ function parseInvitePathSegment(rawPath) {
     for (let i = 0; i < segments.length; i++) {
         if (String(segments[i]).toLowerCase() === 'invite') {
             const next = segments[i + 1] != null ? decodeInviteSegment(segments[i + 1]).trim() : '';
+            if (next.toLowerCase() === 'index.html' || next.toLowerCase() === 'index.htm') {
+                return '';
+            }
             return next;
         }
     }
