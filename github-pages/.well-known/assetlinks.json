@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.filmsammlung.chvklm",
+      "sha256_cert_fingerprints": [
+        "48:65:9A:CB:CF:B6:52:C2:8A:01:35:4A:DF:EA:43:B7:F8:4B:F0:58:A5:32:A2:1C:B1:32:81:6A:35:BC:E1:AF"
+      ]
+    }
+  }
+]

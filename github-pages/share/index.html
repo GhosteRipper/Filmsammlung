@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Geteilte Filmliste – Filmsammlung</title>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="/assets/site.js" defer></script>
+    <style>
+        .share-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+        .share-toolbar input,
+        .share-toolbar select {
+            flex: 1 1 200px;
+            min-height: 48px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 14px;
+        }
+        .movie-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface-subtle);
+            display: flex;
+            flex-direction: column;
+        }
+        .movie-poster {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            background: rgba(148, 163, 184, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .movie-info {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.88rem;
+        }
+        .movie-title {
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .movie-meta {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        .fsk-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: var(--primary-soft);
+            color: var(--primary);
+            width: fit-content;
+        }
+    </style>
+</head>
+<body data-page="home">
+    <main class="page-wrap">
+        <section class="card">
+            <h1 id="share-title">Geteilte Filmliste</h1>
+            <p class="lead" id="share-subtitle">Schreibgeschützte Ansicht – kein Konto erforderlich.</p>
+
+            <div class="share-toolbar" id="share-toolbar" style="display:none;">
+                <input type="search" id="share-search" placeholder="Titel, Genre oder Regie suchen …" autocomplete="off">
+                <select id="share-fsk" aria-label="Nach FSK filtern">
+                    <option value="">Alle FSK-Freigaben</option>
+                    <option value="0">FSK 0</option>
+                    <option value="6">FSK 6</option>
+                    <option value="12">FSK 12</option>
+                    <option value="16">FSK 16</option>
+                    <option value="18">FSK 18</option>
+                </select>
+            </div>
+
+            <div id="share-status" class="status" role="status" aria-live="polite">Lade Filmliste …</div>
+            <div id="movie-grid" class="movie-grid"></div>
+        </section>
+    </main>
+
+    <script>
+        let allMovies = [];
+
+        function renderMovies() {
+            const q = (document.getElementById('share-search').value || '').trim().toLowerCase();
+            const fsk = document.getElementById('share-fsk').value;
+            const grid = document.getElementById('movie-grid');
+            const status = document.getElementById('share-status');
+
+            const filtered = allMovies.filter((m) => {
+                if (fsk !== '' && String(m.fsk) !== fsk) return false;
+                if (!q) return true;
+                const hay = [m.title, m.director, m.shelfCategory, ...(m.genres || [])].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+
+            grid.innerHTML = '';
+            status.textContent = filtered.length + ' von ' + allMovies.length + ' Filmen';
+            status.className = 'status';
+
+            for (const m of filtered) {
+                const card = document.createElement('article');
+                card.className = 'movie-card';
+
+                if (m.posterUrl && String(m.posterUrl).startsWith('https://')) {
+                    const img = document.createElement('img');
+                    img.className = 'movie-poster';
+                    img.src = m.posterUrl;
+                    img.alt = m.title || 'Film-Poster';
+                    img.loading = 'lazy';
+                    card.appendChild(img);
+                } else {
+                    const ph = document.createElement('div');
+                    ph.className = 'movie-poster';
+                    ph.textContent = '🎬';
+                    card.appendChild(ph);
+                }
+
+                const info = document.createElement('div');
+                info.className = 'movie-info';
+
+                const title = document.createElement('div');
+                title.className = 'movie-title';
+                title.textContent = m.title + (m.year ? ' (' + m.year + ')' : '');
+                info.appendChild(title);
+
+                if (m.fsk !== null && m.fsk !== undefined && m.fsk !== 'unknown') {
+                    const pill = document.createElement('span');
+                    pill.className = 'fsk-pill';
+                    pill.textContent = 'FSK ' + m.fsk;
+                    info.appendChild(pill);
+                }
+
+                const meta = document.createElement('div');
+                meta.className = 'movie-meta';
+                meta.textContent = [m.director, (m.genres || []).slice(0, 2).join(', '), m.shelfCategory].filter(Boolean).join(' · ');
+                info.appendChild(meta);
+
+                card.appendChild(info);
+                grid.appendChild(card);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const token = (params.get('token') || '').trim();
+            const status = document.getElementById('share-status');
+
+            if (!token) {
+                status.textContent = 'Kein Freigabe-Token in der URL gefunden.';
+                status.className = 'status err';
+                return;
+            }
+
+            try {
+                const res = await fetch(window.FSite.WORKER_ORIGIN + '/public/share/' + encodeURIComponent(token), {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'omit',
+                    cache: 'no-store'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.error || 'Freigabelink konnte nicht geladen werden (HTTP ' + res.status + ').');
+                }
+                document.getElementById('share-title').textContent = data.label || 'Geteilte Filmliste';
+                document.title = (data.label || 'Geteilte Filmliste') + ' – Filmsammlung';
+                allMovies = Array.isArray(data.movies) ? data.movies : [];
+                document.getElementById('share-toolbar').style.display = 'flex';
+                renderMovies();
+            } catch (err) {
+                status.textContent = err && err.message ? err.message : 'Verbindung fehlgeschlagen.';
+                status.className = 'status err';
+            }
+
+            document.getElementById('share-search').addEventListener('input', renderMovies);
+            document.getElementById('share-fsk').addEventListener('change', renderMovies);
+        });
+    </script>
+</body>
+</html>

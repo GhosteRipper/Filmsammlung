@@ -34,6 +34,22 @@
     public *;
 }
 
+-keep class com.filmsammlung.chvklm.AndroidWidgetBridge {
+    public *;
+}
+
+-keepclassmembers class com.filmsammlung.chvklm.AndroidWidgetBridge {
+    public *;
+}
+
+-keep class com.filmsammlung.chvklm.AndroidBarcodeBridge {
+    public *;
+}
+
+-keepclassmembers class com.filmsammlung.chvklm.AndroidBarcodeBridge {
+    public *;
+}
+
 # Preserve line numbers and obfuscated source filename for release stack traces
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

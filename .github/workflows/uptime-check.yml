@@ -1,0 +1,42 @@
+name: Uptime & Health Check (Pages & Worker)
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (07:00 CET / 08:00 CEST)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  check-endpoints:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify GitHub Pages and Cloudflare Worker endpoints
+        run: |
+          set -e
+          URLS=(
+            "https://filmsammlung.github.io/"
+            "https://filmsammlung.github.io/.well-known/assetlinks.json"
+            "https://filmsammlung.github.io/privacy/"
+            "https://filmsammlung.github.io/delete-account/"
+            "https://filmsammlung.github.io/invite/"
+            "https://filmsammlung-db.luca-mathias.workers.dev/health"
+          )
+          FAILED=0
+          for URL in "${URLS[@]}"; do
+            CODE=$(curl -sS -o /tmp/resp_body -w "%{http_code}" --max-time 15 "$URL" || echo "000")
+            echo "$URL -> HTTP $CODE"
+            if [ "$CODE" != "200" ]; then
+              echo "::error::Endpoint $URL returned HTTP $CODE"
+              FAILED=1
+            fi
+          done
+
+          echo "Checking Worker /health JSON payload..."
+          HEALTH=$(curl -sS --max-time 15 "https://filmsammlung-db.luca-mathias.workers.dev/health")
+          echo "$HEALTH"
+          echo "$HEALTH" | grep -q '"ok":true' || { echo "::error::Worker /health did not report ok:true"; FAILED=1; }
+
+          echo "Checking assetlinks.json validity..."
+          curl -sS --max-time 15 "https://filmsammlung.github.io/.well-known/assetlinks.json" | python3 -m json.tool > /dev/null || { echo "::error::assetlinks.json is invalid JSON"; FAILED=1; }
+
+          exit $FAILED

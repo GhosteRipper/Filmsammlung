@@ -1177,6 +1177,20 @@ function saveMovies(movies) {
     } catch (e) {
         console.warn('Konnte Filme nicht speichern:', e);
     }
+    try {
+        if (window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.syncMoviesSnapshot === 'function') {
+            const snapshot = (Array.isArray(movies) ? movies : []).slice(0, 500).map(m => ({
+                title: m && m.title ? String(m.title) : '',
+                year: m && m.year ? Number(m.year) || 0 : 0,
+                fsk: m && m.fsk != null ? String(m.fsk) : '',
+                genre: m && Array.isArray(m.genres) && m.genres.length > 0 ? String(m.genres[0]) : '',
+                shelf: m && m.shelfCategory ? String(m.shelfCategory) : ''
+            })).filter(x => x.title);
+            window.AndroidWidgetBridge.syncMoviesSnapshot(JSON.stringify(snapshot));
+        }
+    } catch (e) {
+        // Widget sync is optional and must never block saving movies.
+    }
 }
 
 let toastTimeout;

@@ -112,6 +112,7 @@ async function addMovies() {
         let added = 0;
         const synced = [];
         for (const movie of newMovies) {
+            if (typeof stampMovieEditor === 'function') stampMovieEditor(movie, 'added');
             const existingIndex = movies.findIndex(m => m.id === movie.id && movie.id !== null);
             if (existingIndex >= 0) {
                 if (settings.duplicateAction === 'replace') {
@@ -621,13 +622,25 @@ function renderMovieRow(movie, index) {
         ? `<span class="shelf-badge">${escapeHtml(toSwissGerman(movie.shelfCategory))}</span>`
         : '<span>-</span>';
 
+    const historyText = (movie._lastEditedBy || movie._lastEditedAt)
+        ? (() => {
+            const actionLabel = movie._lastAction === 'added' ? 'Hinzugefügt' : 'Bearbeitet';
+            const who = movie._lastEditedBy ? `${escapeHtml(movie._lastEditedBy)}` : '';
+            const when = movie._lastEditedAt
+                ? new Date(movie._lastEditedAt).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })
+                : '';
+            const parts = [who, when].filter(Boolean).join(' · ');
+            return parts ? `<div class="history-meta" title="${actionLabel} am ${when}">${actionLabel}: ${parts}</div>` : '';
+        })()
+        : '';
+
     return `
         <tr data-id="${movie.id || ''}" data-index="${index}" class="${isSelected ? 'row-selected' : ''}">
             <td class="select-col">
                 <input type="checkbox" class="row-select-cb" data-index="${index}" ${isSelected ? 'checked' : ''} onchange="toggleMovieSelection(${index}, this.checked)" aria-label="${escapeHtml(movie.title)} auswählen">
             </td>
             <td class="poster-cell">${posterHtml}</td>
-            <td><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}</td>
+            <td><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}${historyText}</td>
             <td>${movie.year || '-'}</td>
             <td><span class="fsk-badge ${fskClass}">${fskText}</span></td>
             <td>${genresHtml || '<span>-</span>'}</td>
@@ -641,6 +654,15 @@ function renderMovieRow(movie, index) {
             </td>
         </tr>
     `;
+}
+
+function stampMovieEditor(movie, action) {
+    if (!movie || typeof movie !== 'object') return;
+    movie._lastEditedAt = Date.now();
+    movie._lastAction = action === 'added' ? 'added' : 'edited';
+    if (typeof syncState !== 'undefined' && syncState && syncState.user && syncState.user.displayName) {
+        movie._lastEditedBy = String(syncState.user.displayName).trim();
+    }
 }
 
 function editMovie(index) {
@@ -680,6 +702,22 @@ function editMovie(index) {
             option.selected = true;
         }
         shelfSelect.appendChild(option);
+    }
+
+    const historyMetaEl = document.getElementById('edit-history-meta');
+    if (historyMetaEl) {
+        if (movie._lastEditedBy || movie._lastEditedAt) {
+            const actionLabel = movie._lastAction === 'added' ? 'Hinzugefügt' : 'Zuletzt bearbeitet';
+            const who = movie._lastEditedBy ? `von ${movie._lastEditedBy}` : '';
+            const when = movie._lastEditedAt
+                ? `am ${new Date(movie._lastEditedAt).toLocaleString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                : '';
+            historyMetaEl.textContent = [actionLabel, who, when].filter(Boolean).join(' ');
+            historyMetaEl.style.display = 'block';
+        } else {
+            historyMetaEl.textContent = '';
+            historyMetaEl.style.display = 'none';
+        }
     }
 
     const editDialog = document.getElementById('edit-dialog');
@@ -730,6 +768,7 @@ function handleEditSubmit(event) {
 
     const shelfValue = document.getElementById('edit-shelf').value;
     movie.shelfCategory = shelfValue || null;
+    stampMovieEditor(movie, 'edited');
     delete movie._syncKey;
 
     saveMovies(movies);
@@ -755,7 +794,7 @@ function deleteMovie(index) {
 
     showToast(`"${removed.title}" gelöscht.`, {
         label: 'Rückgängig',
-        durationMs: 5000,
+        durationMs: 10000,
         onClick: () => {
             if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
             const insertAt = Math.min(Math.max(0, index), movies.length);
@@ -845,7 +884,7 @@ function removeDuplicates() {
 
     showToast(`${duplicatesFound} Duplikat(e) entfernt.`, {
         label: 'Rückgängig',
-        durationMs: 5000,
+        durationMs: 10000,
         onClick: () => {
             if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
             movies = prevSnapshot.slice();
@@ -872,7 +911,7 @@ function clearAll() {
 
     showToast('Alle Filme gelöscht.', {
         label: 'Rückgängig',
-        durationMs: 5000,
+        durationMs: 10000,
         onClick: () => {
             if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
             movies = prev.slice();

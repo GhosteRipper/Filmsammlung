@@ -239,6 +239,68 @@ private class AndroidPrintBridge(
   }
 }
 
+@Keep
+private class AndroidWidgetBridge(private val context: Context) {
+  @Keep
+  @JavascriptInterface
+  fun syncMoviesSnapshot(snapshotJson: String?) {
+    val payload = snapshotJson ?: "[]"
+    RandomMovieWidgetProvider.saveSnapshotAndRefresh(context.applicationContext, payload)
+  }
+}
+
+@Keep
+private class AndroidBarcodeBridge(
+  private val activityProvider: () -> Activity?,
+  private val webViewProvider: () -> WebView?
+) {
+  @Keep
+  @JavascriptInterface
+  fun scanBarcode() {
+    val webView = webViewProvider() ?: return
+    webView.post {
+      val activity = activityProvider()
+      if (activity == null || activity.isFinishing) {
+        webView.evaluateJavascript(
+          "window.onBarcodeScanError && window.onBarcodeScanError('Scanner konnte nicht gestartet werden.');",
+          null
+        )
+        return@post
+      }
+      BarcodeScannerHelper.startScan(
+        activity = activity,
+        onResult = { code, formatName ->
+          val qCode = org.json.JSONObject.quote(code)
+          val qFmt = org.json.JSONObject.quote(formatName)
+          webView.post {
+            webView.evaluateJavascript(
+              "window.onBarcodeScanResult && window.onBarcodeScanResult($qCode, $qFmt);",
+              null
+            )
+          }
+        },
+        onCancel = {
+          webView.post {
+            webView.evaluateJavascript(
+              "window.onBarcodeScanCancelled && window.onBarcodeScanCancelled();",
+              null
+            )
+          }
+        },
+        onError = { message ->
+          val qMsg = org.json.JSONObject.quote(message)
+          webView.post {
+            webView.evaluateJavascript(
+              "window.onBarcodeScanError && window.onBarcodeScanError($qMsg);",
+              null
+            )
+          }
+        }
+      )
+    }
+  }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun FilmsammlungWebViewScreen(
@@ -302,6 +364,14 @@ fun FilmsammlungWebViewScreen(
 
         addJavascriptInterface(AndroidDownloadBridge(ctx), "AndroidDownloadBridge")
         addJavascriptInterface(AndroidPrintBridge(ctx) { webViewRef }, "AndroidPrintBridge")
+        addJavascriptInterface(AndroidWidgetBridge(ctx), "AndroidWidgetBridge")
+        addJavascriptInterface(
+          AndroidBarcodeBridge(
+            activityProvider = { ctx as? Activity },
+            webViewProvider = { webViewRef }
+          ),
+          "AndroidBarcodeBridge"
+        )
 
         setDownloadListener { url, _, contentDisposition, mimeType, _ ->
           if (url.startsWith("blob:") || url.startsWith("data:")) {

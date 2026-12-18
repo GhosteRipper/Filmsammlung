@@ -41,6 +41,19 @@
                 <data android:scheme="filmsammlung" android:host="join" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".RandomMovieWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.filmsammlung.chvklm.ACTION_WIDGET_NEXT_MOVIE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/random_movie_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

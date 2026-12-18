@@ -79,6 +79,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Check release signing secrets
         id: check_secrets
@@ -125,6 +127,21 @@ jobs:
               -destalias upload
           fi
 
+      - name: Verify versionCode and versionName
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: |
+          VERSION_CODE=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -n 1 | grep -oE '[0-9]+')
+          VERSION_NAME=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "Detected versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          if [ -z "$VERSION_CODE" ] || [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read versionCode or versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            echo "Tag version=$TAG_VER (gradle versionName=$VERSION_NAME)"
+          fi
+
       - name: Build Signed Release AAB
         if: steps.check_secrets.outputs.ready == 'true'
         env:
@@ -156,8 +173,14 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
             TAG="latest"
           fi
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+          if [ -n "$PREV_TAG" ]; then
+            NOTES=$(git log --pretty=format:"- %s" "${PREV_TAG}..HEAD" | head -n 40)
+          else
+            NOTES=$(git log --pretty=format:"- %s" -n 20)
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" Filmsammlung-release.aab --clobber
           else
-            gh release create "$TAG" Filmsammlung-release.aab --title "Filmsammlung ($TAG)" --notes "Automated Android APK & signed Release AAB build"
+            gh release create "$TAG" Filmsammlung-release.aab --title "Filmsammlung ($TAG)" --notes "$NOTES"
           fi

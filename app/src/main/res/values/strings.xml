@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Filmsammlung</string>
+    <string name="widget_name">Zufallsfilm</string>
+    <string name="widget_description">Zeigt einen zufälligen Film aus deiner Filmsammlung direkt auf dem Startbildschirm.</string>
+    <string name="widget_empty_title">Keine Filme gespeichert</string>
+    <string name="widget_empty_subtitle">App öffnen und Filme hinzufügen</string>
+    <string name="widget_next_label">🎲 Neu</string>
+    <string name="widget_label">Zufallsfilm</string>
 </resources>

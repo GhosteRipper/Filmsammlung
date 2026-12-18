@@ -50,6 +50,16 @@ function saveSyncState() {
 const STORAGE_KEY_PENDING_DELETES = 'filmsammlung_sync_pending_deletes_v1';
 let autoSyncListenersBound = false;
 let autoSyncTimer = null;
+let versionPollTimer = null;
+let remoteVersionState = {
+    groupId: null,
+    etag: null,
+    version: null,
+    hasRemoteChanges: false,
+    endpointSupported: true
+};
+let groupSharesCache = [];
+let sharesEndpointSupported = true;
 
 function isSyncAuthenticated() {
     return !!(syncState.token && syncState.user && syncState.user.userId);
@@ -308,6 +318,71 @@ function startAutoSyncListeners() {
             syncCloudNow({ silent: true });
         }
     }, 120000);
+
+    if (versionPollTimer) clearInterval(versionPollTimer);
+    versionPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && isSyncActive() && navigator.onLine !== false && !syncBusy) {
+            checkGroupVersion();
+        }
+    }, 60000);
+}
+
+async function checkGroupVersion() {
+    if (!isSyncActive() || !remoteVersionState.endpointSupported) return;
+    const groupId = syncState.activeGroupId;
+    if (!groupId || !syncState.token) return;
+
+    if (remoteVersionState.groupId !== groupId) {
+        remoteVersionState = {
+            groupId,
+            etag: null,
+            version: null,
+            hasRemoteChanges: false,
+            endpointSupported: true
+        };
+    }
+
+    const baseUrl = (typeof SYNC_WORKER_ORIGIN !== 'undefined' && SYNC_WORKER_ORIGIN)
+        ? SYNC_WORKER_ORIGIN
+        : 'https://filmsammlung-db.luca-mathias.workers.dev';
+
+    const headers = {
+        Authorization: `Bearer ${syncState.token}`
+    };
+    if (remoteVersionState.etag) {
+        headers['If-None-Match'] = remoteVersionState.etag;
+    }
+
+    try {
+        const res = await fetch(`${baseUrl}/groups/${encodeURIComponent(groupId)}/version`, {
+            method: 'GET',
+            headers
+        });
+        if (res.status === 404 || res.status === 405) {
+            // Worker add-on noch nicht deployed -> still pausieren
+            remoteVersionState.endpointSupported = false;
+            return;
+        }
+        if (res.status === 304) return;
+        if (!res.ok) return;
+
+        const etag = res.headers.get('ETag') || null;
+        const data = await res.json().catch(() => null);
+        const nextVersion = data && (data.version || data.updatedAt || data.etag) ? String(data.version || data.updatedAt || data.etag) : etag;
+
+        const hadBaseline = !!(remoteVersionState.version || remoteVersionState.etag);
+        const changed = hadBaseline && nextVersion && nextVersion !== remoteVersionState.version && nextVersion !== remoteVersionState.etag;
+
+        if (etag) remoteVersionState.etag = etag;
+        if (nextVersion) remoteVersionState.version = nextVersion;
+
+        if (changed) {
+            remoteVersionState.hasRemoteChanges = true;
+            renderSyncBar();
+        }
+    } catch (e) {
+        // Offline / Netzwerkfehler still ignorieren
+    }
 }
 
 function renderSyncBar() {
@@ -351,9 +426,13 @@ function renderSyncBar() {
             <span class="sync-meta">${escapeHtml(syncTime)}</span>`;
     }
 
+    const remoteChangeHtml = (syncState.activeGroupId && remoteVersionState.groupId === syncState.activeGroupId && remoteVersionState.hasRemoteChanges)
+        ? `<button type="button" onclick="syncCloudNow()" class="sync-update-pill" title="Ein Gruppenmitglied hat Änderungen vorgenommen – jetzt aktualisieren">🔔 Neue Änderungen – Aktualisieren</button>`
+        : '';
+
     bar.innerHTML = `
         <div class="sync-user-line">👤 <b>${userLabel}</b>${unameLabel}</div>
-        <div class="sync-group-line">${groupHtml}</div>`;
+        <div class="sync-group-line">${groupHtml}${remoteChangeHtml}</div>`;
 
     const syncBtn = `<button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success" ${syncBusy ? 'disabled' : ''}>${syncBusy ? '⏳ Synchronisiere…' : '🔄 Mit Cloud synchronisieren'}</button>`;
 
@@ -377,7 +456,7 @@ function applyRolePermissionsUI() {
     document.body.classList.toggle('sync-readonly', readOnly);
 
     const writeIds = [
-        'btn-add-movies', 'label-import-xlsx', 'label-load-json',
+        'btn-add-movies', 'btn-scan-barcode', 'label-import-xlsx', 'label-load-json',
         'btn-refetch-missing', 'btn-remove-duplicates', 'btn-clear-all',
         'btn-add-tmdb-link', 'btn-reload-all-triggers', 'btn-check-remaining-movies',
         'btn-bulk-apply', 'btn-bulk-dtdd', 'bulk-shelf-select', 'bulk-shelf-custom',
@@ -895,6 +974,9 @@ async function refreshGroupsDialog(options = {}) {
             if (activeGroup.role === 'head' || activeGroup.role === 'co_head') {
                 const invRes = await syncApi(`/groups/${encodeURIComponent(activeGroup.id)}/invites`);
                 activeInvites = invRes.invites || [];
+                await loadGroupShares(activeGroup.id);
+            } else {
+                groupSharesCache = [];
             }
         } else if (syncState.activeGroupId) {
             syncState.activeGroupId = null;
@@ -1048,7 +1130,8 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                         ${openInvites}
                     </div>
                     ${headActions}
-                </fieldset>`;
+                </fieldset>
+                ${renderPublicSharesFieldset(activeGroup)}`;
         }
 
         const leaveBtn = !isHead
@@ -1611,6 +1694,7 @@ async function syncCloudNow(opts = {}) {
     } catch (e) {
         if (!opts.silent) showToast(e.message);
     } finally {
+        remoteVersionState.hasRemoteChanges = false;
         syncBusy = false;
         renderSyncBar();
         applyRolePermissionsUI();
@@ -1725,4 +1809,124 @@ async function syncOnCollectionReplaced(removedMovies, currentMovies) {
 
 async function copyTextToClipboard(text, toastMsg) {
     return copyInviteText(text, toastMsg);
+}
+
+// ===================================================================
+// Öffentliche Read-Only Lese-Links (ohne Konto)
+// ===================================================================
+
+function buildPublicShareLink(token) {
+    return `https://filmsammlung.github.io/share/?token=${encodeURIComponent(String(token || ''))}`;
+}
+
+async function loadGroupShares(groupId) {
+    if (!groupId || !isSyncAuthenticated()) {
+        groupSharesCache = [];
+        return;
+    }
+    try {
+        const res = await syncApi(`/groups/${encodeURIComponent(groupId)}/shares`);
+        sharesEndpointSupported = true;
+        groupSharesCache = Array.isArray(res && res.shares) ? res.shares : [];
+    } catch (e) {
+        const msg = String(e && e.message || '');
+        if (/404|405|nicht gefunden|not found/i.test(msg)) {
+            sharesEndpointSupported = false;
+            groupSharesCache = [];
+        } else {
+            groupSharesCache = [];
+        }
+    }
+}
+
+function renderPublicSharesFieldset(activeGroup) {
+    if (!sharesEndpointSupported) {
+        return `
+            <fieldset>
+                <legend>🌐 Öffentlicher Lese-Link (ohne Konto)</legend>
+                <p class="hint" style="margin:0;">Noch nicht auf dem Cloudflare Worker aktiviert. Führe zuerst <code>migration_002_features.sql</code> aus und binde <code>addons/features.js</code> in den Worker ein.</p>
+            </fieldset>`;
+    }
+
+    const shareRows = groupSharesCache.length
+        ? groupSharesCache.map(s => {
+            const label = s.label ? escapeHtml(s.label) : 'Freigabe-Link';
+            const created = s.createdAt ? new Date(s.createdAt).toLocaleDateString('de-CH') : '';
+            const expires = s.expiresAt ? ` · Gültig bis ${new Date(s.expiresAt).toLocaleDateString('de-CH')}` : ' · Ohne Ablauf';
+            const url = s.token ? buildPublicShareLink(s.token) : '';
+            const copyBtn = url
+                ? `<button type="button" onclick="copyTextToClipboard('${escapeHtml(url)}', 'Lese-Link kopiert')" class="btn btn-small btn-outline">🔗 Kopieren</button>`
+                : '';
+            return `
+                <div class="share-row">
+                    <div>
+                        <b>${label}</b>
+                        <div class="hint">${created ? `Erstellt ${created}` : ''}${expires}</div>
+                    </div>
+                    <div class="group-row-actions">
+                        ${copyBtn}
+                        <button type="button" onclick="revokeGroupShare('${escapeHtml(activeGroup.id)}', '${escapeHtml(s.id)}')" class="btn btn-small btn-danger">Widerrufen</button>
+                    </div>
+                </div>`;
+        }).join('')
+        : '<p class="hint">Keine aktiven öffentlichen Lese-Links.</p>';
+
+    return `
+        <fieldset>
+            <legend>🌐 Öffentlicher Lese-Link (ohne Konto)</legend>
+            <p class="hint" style="margin-top:0;">Freunde können deine Liste im Browser ansehen, ohne ein Konto zu erstellen oder deiner Gruppe beizutreten. Jederzeit widerrufbar.</p>
+            <div class="share-create-row">
+                <input type="text" id="share-label-input" placeholder="Bezeichnung (z. B. Für Familie)" maxlength="60" style="flex:1;">
+                <button type="button" onclick="createGroupShare('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-primary">➕ Lese-Link erstellen</button>
+            </div>
+            <div id="share-created-box"></div>
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+                ${shareRows}
+            </div>
+        </fieldset>`;
+}
+
+async function createGroupShare(groupId) {
+    if (!groupId || !isSyncAuthenticated()) return;
+    const labelInput = document.getElementById('share-label-input');
+    const label = labelInput ? labelInput.value.trim() : '';
+    try {
+        const res = await syncApi(`/groups/${encodeURIComponent(groupId)}/shares`, {
+            method: 'POST',
+            body: { label: label || 'Freigabe-Link' }
+        });
+        const token = res && (res.token || (res.share && res.share.token));
+        await refreshGroupsDialog();
+        if (token) {
+            const link = buildPublicShareLink(token);
+            const box = document.getElementById('share-created-box');
+            if (box) {
+                box.innerHTML = `
+                    <div class="recovery-box" style="margin-top:8px;">
+                        <div><b>Neuer Lese-Link erstellt:</b></div>
+                        <div class="code-copy-row">
+                            <code>${escapeHtml(link)}</code>
+                            <button type="button" onclick="copyTextToClipboard('${escapeHtml(link)}', 'Lese-Link kopiert')" class="btn btn-small btn-primary">📋 Kopieren</button>
+                        </div>
+                    </div>`;
+            }
+            showToast('Öffentlicher Lese-Link erstellt.');
+        }
+    } catch (e) {
+        showToast(e.message || 'Lese-Link konnte nicht erstellt werden.');
+    }
+}
+
+async function revokeGroupShare(groupId, shareId) {
+    if (!groupId || !shareId || !isSyncAuthenticated()) return;
+    if (!confirm('Möchtest du diesen öffentlichen Lese-Link wirklich sofort widerrufen?')) return;
+    try {
+        await syncApi(`/groups/${encodeURIComponent(groupId)}/shares/${encodeURIComponent(shareId)}`, {
+            method: 'DELETE'
+        });
+        showToast('Lese-Link widerrufen.');
+        await refreshGroupsDialog();
+    } catch (e) {
+        showToast(e.message || 'Widerrufen fehlgeschlagen.');
+    }
 }

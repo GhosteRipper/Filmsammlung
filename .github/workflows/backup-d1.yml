@@ -1,0 +1,288 @@
+name: Automated Encrypted D1 Backup to R2
+
+on:
+  schedule:
+    # Runs once daily at 03:00 UTC (~30 runs/month, well within free-tier quotas)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional subfolder label (e.g. manual, pre-migration)"
+        required: false
+        default: "manual"
+      force_upload:
+        description: "Upload even if D1 contents are identical to the latest snapshot"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: d1-backup-to-r2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Hard free-tier safety ceilings (with >10% headroom under R2 10 GB / 1M Class A / 10M Class B):
+  # Note: Set matching R2 lifecycle rules (daily/ -> 30 days, manual/ -> 90 days).
+  MAX_BUCKET_BYTES: "9000000000"      # 9.0 GB (~8.38 GiB) hard cap below 10 GB/month
+  RETENTION_DAYS: "30"                # Expected daily lifecycle retention window
+  MAX_MONTHLY_CLASS_A_OPS: "5000"     # 0.5% of 1,000,000/month free Class A limit
+  MAX_MONTHLY_CLASS_B_OPS: "50000"    # 0.5% of 10,000,000/month free Class B limit
+
+jobs:
+  backup-d1-to-r2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required Cloudflare & encryption secrets
+        id: check_secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          MISSING=""
+          [ -z "$CLOUDFLARE_API_TOKEN" ] && MISSING="${MISSING} CLOUDFLARE_API_TOKEN"
+          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && MISSING="${MISSING} CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$BACKUP_ENCRYPTION_KEY" ] && MISSING="${MISSING} BACKUP_ENCRYPTION_KEY"
+          if [ -n "$MISSING" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping D1 backup because required secret(s) are not configured:${MISSING}. See cloudflare-d1-worker/addons/R2_BACKUP_SETUP.md."
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "::error::Missing required secret(s):${MISSING}"
+              exit 1
+            fi
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Enforce R2 monthly Class A / Class B and storage usage caps
+        id: preflight
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'filmsammlung-backups' }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="${RUNNER_TEMP}/d1-backup"
+          mkdir -p "$WORK_DIR"
+          META_FILE="${WORK_DIR}/latest-meta.json"
+          CURRENT_MONTH="$(date -u +%Y-%m)"
+
+          # 1) Read tracking manifest from R2 (counts as at most 1 Class B GET)
+          if ! npx --yes wrangler@4 r2 object get "${R2_BUCKET}/daily/latest-meta.json" \
+              --file="${META_FILE}" --remote >/dev/null 2>&1; then
+            echo '{}' > "${META_FILE}"
+          fi
+
+          # 2) Query Cloudflare R2 bucket usage API when permitted by token
+          USAGE_JSON="${WORK_DIR}/r2-usage.json"
+          curl -sS --max-time 15 \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${R2_BUCKET}/usage" \
+            > "${USAGE_JSON}" || echo '{}' > "${USAGE_JSON}"
+
+          python3 - <<'PY'
+          import json, os, sys
+
+          work_dir = os.path.join(os.environ['RUNNER_TEMP'], 'd1-backup')
+          meta_path = os.path.join(work_dir, 'latest-meta.json')
+          usage_path = os.path.join(work_dir, 'r2-usage.json')
+          current_month = os.popen('date -u +%Y-%m').read().strip()
+
+          max_bucket = int(os.environ['MAX_BUCKET_BYTES'])
+          max_a = int(os.environ['MAX_MONTHLY_CLASS_A_OPS'])
+          max_b = int(os.environ['MAX_MONTHLY_CLASS_B_OPS'])
+
+          try:
+              with open(meta_path, encoding='utf-8') as f:
+                  meta = json.load(f)
+              if not isinstance(meta, dict):
+                  meta = {}
+          except Exception:
+              meta = {}
+
+          same_month = meta.get('month') == current_month
+          used_a = int(meta.get('classAOps', 0)) if same_month else 0
+          used_b = (int(meta.get('classBOps', 0)) if same_month else 0) + 1  # +1 for GET above
+          last_sql_sha = str(meta.get('sqlSha256', '')) if same_month or meta.get('sqlSha256') else ''
+
+          if used_a + 3 > max_a:
+              print(f"::error::Aborting backup: monthly Class A safety cap reached ({used_a}/{max_a}, Cloudflare free limit is 1,000,000).")
+              sys.exit(1)
+          if used_b > max_b:
+              print(f"::error::Aborting backup: monthly Class B safety cap reached ({used_b}/{max_b}, Cloudflare free limit is 10,000,000).")
+              sys.exit(1)
+
+          bucket_bytes = -1
+          try:
+              with open(usage_path, encoding='utf-8') as f:
+                  u = json.load(f)
+              if u.get('success') and isinstance(u.get('result'), dict):
+                  r = u['result']
+                  bucket_bytes = int(r.get('payloadSize', 0)) + int(r.get('metadataSize', 0))
+          except Exception:
+              bucket_bytes = -1
+
+          if bucket_bytes >= 0:
+              print(f"Current R2 bucket usage: {bucket_bytes} bytes (cap: {max_bucket} bytes)")
+              if bucket_bytes >= max_bucket:
+                  print(f"::error::Aborting backup: R2 bucket usage ({bucket_bytes} bytes) reached safety cap ({max_bucket} bytes / 10 GB free limit).")
+                  sys.exit(1)
+          else:
+              print("R2 usage endpoint not readable by token; enforcing deterministic retention-size budget instead.")
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"month={current_month}\n")
+              out.write(f"used_a={used_a}\n")
+              out.write(f"used_b={used_b}\n")
+              out.write(f"bucket_bytes={bucket_bytes}\n")
+              out.write(f"last_sql_sha={last_sql_sha}\n")
+          PY
+
+      - name: Export D1, deduplicate, compress, encrypt, and check storage ceiling
+        id: export_db
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          D1_DATABASE_NAME: ${{ vars.D1_DATABASE_NAME || 'filmsammlung-db' }}
+          FORCE_UPLOAD: ${{ inputs.force_upload || 'false' }}
+          LAST_SQL_SHA: ${{ steps.preflight.outputs.last_sql_sha }}
+          BUCKET_BYTES: ${{ steps.preflight.outputs.bucket_bytes }}
+        run: |
+          set -euo pipefail
+          STAMP="$(date -u +%Y-%m-%d_%H%M%SZ)"
+          BASENAME="${D1_DATABASE_NAME}-${STAMP}"
+          WORK_DIR="${RUNNER_TEMP}/d1-backup"
+          mkdir -p "$WORK_DIR"
+
+          SQL_FILE="${WORK_DIR}/${BASENAME}.sql"
+          GZ_FILE="${WORK_DIR}/${BASENAME}.sql.gz"
+          ENC_FILE="${WORK_DIR}/${BASENAME}.sql.gz.enc"
+          SHA_FILE="${WORK_DIR}/${BASENAME}.sql.gz.enc.sha256"
+
+          echo "Exporting D1 database '${D1_DATABASE_NAME}'..."
+          npx --yes wrangler@4 d1 export "${D1_DATABASE_NAME}" --remote --output="${SQL_FILE}"
+
+          if [ ! -s "${SQL_FILE}" ]; then
+            echo "::error::Exported SQL file is empty."
+            exit 1
+          fi
+
+          # Hash SQL statements (ignoring comment lines) to avoid uploading redundant identical snapshots
+          SQL_SHA=$(grep -v '^--' "${SQL_FILE}" | sha256sum | awk '{print $1}')
+          if [ "${FORCE_UPLOAD}" != "true" ] && [ -n "${LAST_SQL_SHA}" ] && [ "${SQL_SHA}" = "${LAST_SQL_SHA}" ]; then
+            echo "No D1 changes since previous backup (hash ${SQL_SHA}); skipping R2 upload to save storage & Class A ops."
+            echo "upload_needed=false" >> "$GITHUB_OUTPUT"
+            echo "sql_sha=${SQL_SHA}" >> "$GITHUB_OUTPUT"
+            rm -f "${SQL_FILE}"
+            exit 0
+          fi
+
+          gzip -9 -n -c "${SQL_FILE}" > "${GZ_FILE}"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "${GZ_FILE}" \
+            -out "${ENC_FILE}" \
+            -pass env:BACKUP_ENCRYPTION_KEY
+
+          # Immediately remove plaintext SQL and gzip archive from disk
+          rm -f "${SQL_FILE}" "${GZ_FILE}"
+
+          ENC_BYTES=$(wc -c < "${ENC_FILE}")
+          sha256sum "${ENC_FILE}" | awk '{print $1}' > "${SHA_FILE}"
+          ENC_SHA=$(cat "${SHA_FILE}")
+
+          # Enforce both live bucket headroom AND worst-case rolling retention window budget
+          MAX_SINGLE_BYTES=$(( MAX_BUCKET_BYTES / (RETENTION_DAYS + 5) ))
+          if [ "${ENC_BYTES}" -gt "${MAX_SINGLE_BYTES}" ]; then
+            echo "::error::Aborting upload: encrypted snapshot (${ENC_BYTES} bytes) exceeds per-snapshot free-tier budget (${MAX_SINGLE_BYTES} bytes for ${RETENTION_DAYS}-day retention under ${MAX_BUCKET_BYTES} bytes)."
+            exit 1
+          fi
+          if [ "${BUCKET_BYTES}" -ge 0 ] && [ $(( BUCKET_BYTES + ENC_BYTES + 4096 )) -gt "${MAX_BUCKET_BYTES}" ]; then
+            echo "::error::Aborting upload: adding ${ENC_BYTES} bytes would exceed ${MAX_BUCKET_BYTES}-byte free-tier safety cap (current: ${BUCKET_BYTES} bytes)."
+            exit 1
+          fi
+
+          echo "upload_needed=true" >> "$GITHUB_OUTPUT"
+          echo "basename=${BASENAME}" >> "$GITHUB_OUTPUT"
+          echo "enc_file=${ENC_FILE}" >> "$GITHUB_OUTPUT"
+          echo "sha_file=${SHA_FILE}" >> "$GITHUB_OUTPUT"
+          echo "enc_bytes=${ENC_BYTES}" >> "$GITHUB_OUTPUT"
+          echo "enc_sha=${ENC_SHA}" >> "$GITHUB_OUTPUT"
+          echo "sql_sha=${SQL_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted snapshot and update quota manifest in R2
+        if: steps.check_secrets.outputs.ready == 'true' && steps.export_db.outputs.upload_needed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'filmsammlung-backups' }}
+          DISPATCH_TAG: ${{ inputs.tag || '' }}
+          CURR_MONTH: ${{ steps.preflight.outputs.month }}
+          PREV_A: ${{ steps.preflight.outputs.used_a }}
+          PREV_B: ${{ steps.preflight.outputs.used_b }}
+        run: |
+          set -euo pipefail
+          BASENAME="${{ steps.export_db.outputs.basename }}"
+          ENC_FILE="${{ steps.export_db.outputs.enc_file }}"
+          SHA_FILE="${{ steps.export_db.outputs.sha_file }}"
+          ENC_BYTES="${{ steps.export_db.outputs.enc_bytes }}"
+          ENC_SHA="${{ steps.export_db.outputs.enc_sha }}"
+          SQL_SHA="${{ steps.export_db.outputs.sql_sha }}"
+
+          FOLDER="daily"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            SAFE_TAG=$(printf '%s' "${DISPATCH_TAG}" | tr -cd 'A-Za-z0-9_-')
+            FOLDER="${SAFE_TAG:-manual}"
+          fi
+          R2_KEY_BASE="${FOLDER}/${CURR_MONTH}/${BASENAME}.sql.gz.enc"
+
+          npx --yes wrangler@4 r2 object put "${R2_BUCKET}/${R2_KEY_BASE}" \
+            --file="${ENC_FILE}" \
+            --content-type="application/octet-stream" \
+            --remote
+
+          npx --yes wrangler@4 r2 object put "${R2_BUCKET}/${R2_KEY_BASE}.sha256" \
+            --file="${SHA_FILE}" \
+            --content-type="text/plain" \
+            --remote
+
+          NEXT_A=$(( PREV_A + 3 ))
+          META_OUT="${RUNNER_TEMP}/d1-backup/latest-meta.json"
+          export NEXT_A R2_KEY_BASE ENC_BYTES ENC_SHA SQL_SHA META_OUT
+          python3 - <<'PY'
+          import json, os
+          meta = {
+              "month": os.environ["CURR_MONTH"],
+              "classAOps": int(os.environ["NEXT_A"]),
+              "classBOps": int(os.environ["PREV_B"]),
+              "lastObjectKey": os.environ["R2_KEY_BASE"],
+              "lastBytes": int(os.environ["ENC_BYTES"]),
+              "encSha256": os.environ["ENC_SHA"],
+              "sqlSha256": os.environ["SQL_SHA"],
+          }
+          with open(os.environ["META_OUT"], "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          PY
+
+          npx --yes wrangler@4 r2 object put "${R2_BUCKET}/daily/latest-meta.json" \
+            --file="${META_OUT}" \
+            --content-type="application/json" \
+            --remote
+
+          echo "Uploaded encrypted backup (${ENC_BYTES} bytes) to r2://${R2_BUCKET}/${R2_KEY_BASE}"
+          echo "Monthly workflow quota used: Class A=${NEXT_A}/${MAX_MONTHLY_CLASS_A_OPS}, Class B=${PREV_B}/${MAX_MONTHLY_CLASS_B_OPS}"
+
+      - name: Clean up temporary backup files
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/d1-backup"

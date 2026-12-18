@@ -1,0 +1,37 @@
+name: Verify Web Assets & Mirror Parity
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  verify-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Check JS syntax with node --check
+        run: |
+          FAIL=0
+          for f in $(find js sw.js github-pages -name '*.js' 2>/dev/null); do
+            echo "Checking $f"
+            node --check "$f" || FAIL=1
+          done
+          exit $FAIL
+
+      - name: Verify root web files match app/src/main/assets verbatim
+        run: |
+          diff -qr js app/src/main/assets/js
+          diff -qr css app/src/main/assets/css
+          diff -u filmsammlung.html app/src/main/assets/filmsammlung.html
+          diff -u sw.js app/src/main/assets/sw.js
+          echo "All web assets match app/src/main/assets/."
