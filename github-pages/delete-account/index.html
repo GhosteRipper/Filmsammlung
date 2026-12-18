@@ -4,213 +4,85 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Konto &amp; Daten löschen – Filmsammlung</title>
-    <style>
-        :root {
-            color-scheme: light dark;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --primary: #dc2626;
-            --primary-hover: #b91c1c;
-            --success: #15803d;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0f172a;
-                --surface: #1e293b;
-                --text: #f1f5f9;
-                --muted: #94a3b8;
-                --border: #334155;
-                --primary: #ef4444;
-                --primary-hover: #dc2626;
-                --success: #4ade80;
-            }
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 32px 16px 48px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-        }
-        main {
-            max-width: 720px;
-            margin: 0 auto;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 32px;
-        }
-        h1 { margin: 0 0 8px; font-size: 1.7rem; }
-        h2 { margin: 26px 0 10px; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-        .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
-        ol, ul { padding-left: 22px; }
-        li { margin: 6px 0; }
-        a { color: var(--primary); }
-        code {
-            background: rgba(148, 163, 184, 0.18);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.92em;
-        }
-        .form-card {
-            margin-top: 14px;
-            padding: 18px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: rgba(148, 163, 184, 0.06);
-        }
-        .mode-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-        }
-        .tab-btn {
-            padding: 10px 14px;
-            min-height: 44px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--surface);
-            color: var(--text);
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .tab-btn.active {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-        label { display: block; font-weight: 600; font-size: 0.9rem; margin: 10px 0 4px; }
-        input[type="text"], input[type="password"] {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--surface);
-            color: var(--text);
-            font-size: 0.95rem;
-        }
-        .confirm-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin: 14px 0;
-            font-weight: 400;
-            font-size: 0.9rem;
-        }
-        .confirm-row input { margin-top: 4px; min-width: 18px; min-height: 18px; }
-        .btn-danger {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 48px;
-            padding: 12px 20px;
-            border: 0;
-            border-radius: 8px;
-            background: var(--primary);
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
-        .btn-danger:hover { background: var(--primary-hover); }
-        .btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
-        .status {
-            margin-top: 12px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            white-space: pre-wrap;
-        }
-        .status.ok { color: var(--success); }
-        .status.err { color: var(--primary); }
-        .note { color: var(--muted); font-size: 0.86rem; margin-top: 10px; }
-        .nav-links {
-            margin-top: 28px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            font-size: 0.95rem;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="/assets/site.js" defer></script>
 </head>
-<body>
-    <main>
-        <h1>Konto &amp; Daten dauerhaft löschen</h1>
-        <p class="meta">App: <strong>Filmsammlung</strong> (<code>com.filmsammlung.chvklm</code>) · Backend: <code>DELETE /auth/me</code></p>
+<body data-page="delete">
+    <main class="page-wrap">
+        <article class="card">
+            <h1>Konto &amp; Daten dauerhaft löschen</h1>
+            <p class="meta">App: <strong>Filmsammlung</strong> (<code>com.filmsammlung.chvklm</code>) · Backend: <code>DELETE /auth/me</code></p>
 
-        <p>Du kannst dein optionales Cloud-Sync-Konto und alle zugehörigen Serverdaten jederzeit <strong>direkt in der App</strong> oder <strong>hier im Browser ohne App-Installation</strong> dauerhaft löschen.</p>
+            <p>Du kannst dein optionales Cloud-Sync-Konto und alle zugehörigen Serverdaten jederzeit <strong>direkt in der App</strong> oder <strong>hier im Browser ohne App-Installation</strong> dauerhaft löschen.</p>
 
-        <h2>Was dabei gelöscht wird</h2>
-        <ul>
-            <li>Dein Benutzerkonto (<code>users</code>: Anzeigename, Benutzername, Passwort-/Recovery-Hashes).</li>
-            <li>Alle deine persönlichen synchronisierten Filme (<code>user_movies</code>).</li>
-            <li>Alle von dir erstellten Gruppen-Einladungen (<code>group_invites</code>).</li>
-            <li>Alle geteilten Gruppen, bei denen du <strong>Group Head</strong> bist (inklusive der Gruppen-Filmlisten und Mitgliedschaften).</li>
-            <li>In Gruppen, die anderen Personen gehören, wird deine Mitgliedschaft entfernt; von dir bearbeitete Filme bleiben dort unter dem jeweiligen Group Head erhalten.</li>
-            <li><strong>Lokale Filme auf deinem Gerät</strong> werden nicht vom Server gelöscht. Um sie ebenfalls zu entfernen, tippe in der App auf <em>Liste leeren</em> oder lösche die App-Daten bzw. deinstalliere die App.</li>
-        </ul>
+            <h2>Was dabei gelöscht wird</h2>
+            <ul>
+                <li>Dein Benutzerkonto (<code>users</code>: Anzeigename, Benutzername, Passwort-/Recovery-Hashes).</li>
+                <li>Alle deine persönlichen synchronisierten Filme (<code>user_movies</code>).</li>
+                <li>Alle von dir erstellten Gruppen-Einladungen (<code>group_invites</code>).</li>
+                <li>Alle geteilten Gruppen, bei denen du <strong>Group Head</strong> bist (inklusive der Gruppen-Filmlisten und Mitgliedschaften).</li>
+                <li>In Gruppen, die anderen Personen gehören, wird deine Mitgliedschaft entfernt; von dir bearbeitete Filme bleiben dort unter dem jeweiligen Group Head erhalten.</li>
+                <li><strong>Lokale Filme auf deinem Gerät</strong> werden nicht vom Server gelöscht. Um sie ebenfalls zu entfernen, tippe in der App auf <em>Liste leeren</em> oder lösche die App-Daten bzw. deinstalliere die App.</li>
+            </ul>
 
-        <h2>Option 1: Direkt in der Filmsammlung-App</h2>
-        <ol>
-            <li>Öffne die App <strong>Filmsammlung</strong> und scrolle nach unten zu <strong>☁️ Konto &amp; Cloud-Sync</strong>.</li>
-            <li>Tippe auf die Kopfzeile, um den Bereich aufzuklappen, und wähle <strong>Konto verwalten</strong>.</li>
-            <li>Falls du nicht angemeldet bist, melde dich zuerst mit <strong>Benutzername &amp; Passwort</strong> oder deinem <strong>Recovery-Code</strong> an.</li>
-            <li>Tippe auf <strong>Konto löschen</strong> und bestätige die Rückfrage. Die App führt sofort <code>DELETE /auth/me</code> mit deinem Bearer-Token aus und meldet dich lokal ab.</li>
-        </ol>
+            <h2>Option 1: Direkt in der Filmsammlung-App</h2>
+            <ol>
+                <li>Öffne die App <strong>Filmsammlung</strong> und scrolle nach unten zu <strong>Konto &amp; Cloud-Sync</strong>.</li>
+                <li>Tippe auf die Kopfzeile, um den Bereich aufzuklappen, und wähle <strong>Konto verwalten</strong>.</li>
+                <li>Falls du nicht angemeldet bist, melde dich zuerst mit <strong>Benutzername &amp; Passwort</strong> oder deinem <strong>Recovery-Code</strong> an.</li>
+                <li>Tippe auf <strong>Konto löschen</strong> und bestätige die Rückfrage. Die App führt sofort <code>DELETE /auth/me</code> mit deinem Bearer-Token aus und meldet dich lokal ab.</li>
+            </ol>
 
-        <h2>Option 2: Direkt im Browser löschen (ohne App)</h2>
-        <p>Melde dich mit deinem Recovery-Code oder Benutzername/Passwort an. Der Browser sendet die Anfrage verschlüsselt per HTTPS an <code>POST /auth/login</code> (bzw. <code>POST /auth/recover</code>) und löscht das Konto anschliessend sofort via <code>DELETE /auth/me</code>.</p>
+            <h2>Option 2: Direkt im Browser löschen (ohne App)</h2>
+            <p>Melde dich mit deinem Recovery-Code oder Benutzername/Passwort an. Der Browser sendet die Anfrage verschlüsselt per HTTPS an <code>POST /auth/login</code> (bzw. <code>POST /auth/recover</code>) und löscht das Konto anschliessend sofort via <code>DELETE /auth/me</code>.</p>
 
-        <div class="form-card">
-            <div class="mode-tabs" role="tablist" aria-label="Anmeldemethode">
-                <button type="button" class="tab-btn active" id="tab-recovery" role="tab" aria-selected="true" onclick="setMode('recovery')">Mit Recovery-Code</button>
-                <button type="button" class="tab-btn" id="tab-credentials" role="tab" aria-selected="false" onclick="setMode('credentials')">Mit Benutzername &amp; Passwort</button>
+            <div class="form-card">
+                <div class="mode-tabs" role="tablist" aria-label="Anmeldemethode">
+                    <button type="button" class="tab-btn active" id="tab-recovery" role="tab" aria-selected="true">Mit Recovery-Code</button>
+                    <button type="button" class="tab-btn" id="tab-credentials" role="tab" aria-selected="false">Mit Benutzername &amp; Passwort</button>
+                </div>
+
+                <form id="delete-form">
+                    <div id="fields-recovery">
+                        <label for="recovery-code">Recovery-Code (20 Zeichen)</label>
+                        <input type="text" id="recovery-code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX">
+                    </div>
+
+                    <div id="fields-credentials" style="display:none;">
+                        <label for="username">Benutzername</label>
+                        <input type="text" id="username" autocomplete="username" placeholder="Dein Benutzername">
+                        <label for="password">Passwort</label>
+                        <input type="password" id="password" autocomplete="current-password" placeholder="Dein Passwort">
+                    </div>
+
+                    <label class="confirm-row">
+                        <input type="checkbox" id="confirm-delete" required>
+                        <span>Ich verstehe, dass mein Konto, meine persönlichen Cloud-Filme und alle eigenen Gruppen dauerhaft und unwiderruflich gelöscht werden.</span>
+                    </label>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Konto dauerhaft löschen</button>
+                    <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+                </form>
             </div>
 
-            <form id="delete-form" onsubmit="handleDelete(event)">
-                <div id="fields-recovery">
-                    <label for="recovery-code">Recovery-Code (20 Zeichen)</label>
-                    <input type="text" id="recovery-code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX">
-                </div>
+            <h2>Option 3: Hilfe bei verlorenem Zugriff</h2>
+            <p>Falls du keinen Zugriff mehr auf die App hast oder das Browser-Formular nicht erreichbar ist, schreibe bitte an <a href="mailto:lucamathias44@gmail.com?subject=Filmsammlung%20Kontol%C3%B6schung">lucamathias44@gmail.com</a> und gib – sofern vorhanden – deinen Benutzernamen an. Kontolöschungen werden so rasch wie möglich durchgeführt (maximal innert 30 Tagen).</p>
 
-                <div id="fields-credentials" style="display:none;">
-                    <label for="username">Benutzername</label>
-                    <input type="text" id="username" autocomplete="username" placeholder="Dein Benutzername">
-                    <label for="password">Passwort</label>
-                    <input type="password" id="password" autocomplete="current-password" placeholder="Dein Passwort">
-                </div>
-
-                <label class="confirm-row">
-                    <input type="checkbox" id="confirm-delete" required>
-                    <span>Ich verstehe, dass mein Konto, meine persönlichen Cloud-Filme und alle eigenen Gruppen dauerhaft und unwiderruflich gelöscht werden.</span>
-                </label>
-
-                <button type="submit" id="submit-btn" class="btn-danger">Konto dauerhaft löschen</button>
-                <div id="status-msg" class="status" role="status" aria-live="polite"></div>
-            </form>
-
-            <p class="note">Hinweis: Für den direkten Browser-Aufruf muss <code>https://filmsammlung.github.io</code> in der Worker-Variable <code>ALLOWED_ORIGINS</code> hinterlegt sein.</p>
-        </div>
-
-        <h2>Option 3: Hilfe bei verlorenem Zugriff</h2>
-        <p>Falls du keinen Zugriff mehr auf die App hast oder das Browser-Formular nicht erreichbar ist, schreibe bitte an <a href="mailto:lucamathias44@gmail.com?subject=Filmsammlung%20Kontol%C3%B6schung">lucamathias44@gmail.com</a> und gib – sofern vorhanden – deinen Benutzernamen an. Kontolöschungen werden so rasch wie möglich durchgeführt (maximal innert 30 Tagen).</p>
-
-        <nav class="nav-links" aria-label="Weiterführende Links">
-            <a href="https://filmsammlung.github.io/privacy/">Datenschutzerklärung</a>
-        </nav>
+            <nav class="nav-links" aria-label="Weiterführende Links">
+                <a href="/">Zur Übersicht</a>
+                <a href="/privacy/">Datenschutzerklärung</a>
+            </nav>
+        </article>
     </main>
 
     <script>
-        const WORKER_ORIGIN = 'https://filmsammlung-db.luca-mathias.workers.dev';
         let activeMode = 'recovery';
+
+        function setStatus(msg, type) {
+            const el = document.getElementById('status-msg');
+            el.textContent = msg;
+            el.className = 'status' + (type ? ' ' + type : '');
+        }
 
         function setMode(mode) {
             activeMode = mode;
@@ -222,12 +94,6 @@
             document.getElementById('tab-recovery').setAttribute('aria-selected', String(isRec));
             document.getElementById('tab-credentials').setAttribute('aria-selected', String(!isRec));
             setStatus('', '');
-        }
-
-        function setStatus(msg, type) {
-            const el = document.getElementById('status-msg');
-            el.textContent = msg;
-            el.className = 'status' + (type ? ' ' + type : '');
         }
 
         async function handleDelete(event) {
@@ -263,7 +129,8 @@
             setStatus('Prüfe Zugangsdaten …', '');
 
             try {
-                const loginRes = await fetch(WORKER_ORIGIN + loginPath, {
+                const origin = window.FSite.WORKER_ORIGIN;
+                const loginRes = await fetch(origin + loginPath, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(loginBody),
@@ -277,7 +144,7 @@
                 }
 
                 setStatus('Lösche Konto und Serverdaten …', '');
-                const delRes = await fetch(WORKER_ORIGIN + '/auth/me', {
+                const delRes = await fetch(origin + '/auth/me', {
                     method: 'DELETE',
                     headers: { Authorization: 'Bearer ' + loginData.token },
                     mode: 'cors',
@@ -297,6 +164,12 @@
                 btn.disabled = false;
             }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('tab-recovery').addEventListener('click', () => setMode('recovery'));
+            document.getElementById('tab-credentials').addEventListener('click', () => setMode('credentials'));
+            document.getElementById('delete-form').addEventListener('submit', handleDelete);
+        });
     </script>
 </body>
 </html>

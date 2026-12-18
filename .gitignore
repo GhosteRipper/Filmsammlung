@@ -17,3 +17,24 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# AI Studio & non-APK artifacts
+public/assets/aistudio/
+.aistudio/
+.build-outputs/
+
+# Android module build outputs & binaries
+app/build/
+*.apk
+*.aab
+*.idsig
+
+# Private signing keys (keep debug.keystore.base64 tracked for CI)
+*.jks
+*.keystore
+
+# Local env & Node artifacts
+.env.local
+.env.*.local
+node_modules/
+npm-debug.log*
