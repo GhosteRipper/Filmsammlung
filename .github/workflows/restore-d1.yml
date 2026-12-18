@@ -11,6 +11,11 @@ on:
         description: "Target D1 database name (e.g. filmsammlung-db or filmsammlung-db-restored)"
         required: false
         default: "filmsammlung-db"
+      drop_existing:
+        description: "Drop and recreate existing tables before restoring (fixes 'table already exists' errors)"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -35,6 +40,7 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'filmsammlung-backups' }}
           BACKUP_KEY: ${{ inputs.backup_key }}
           TARGET_DB: ${{ inputs.target_db }}
+          DROP_EXISTING: ${{ inputs.drop_existing }}
         run: |
           set -euo pipefail
           WORK_DIR="${RUNNER_TEMP}/d1-restore"
@@ -43,6 +49,7 @@ jobs:
           ENC_FILE="${WORK_DIR}/backup.sql.gz.enc"
           SHA_FILE="${WORK_DIR}/backup.sql.gz.enc.sha256"
           GZ_FILE="${WORK_DIR}/backup.sql.gz"
+          RAW_SQL="${WORK_DIR}/raw.sql"
           SQL_FILE="${WORK_DIR}/restore.sql"
 
           echo "Downloading ${BACKUP_KEY} from R2 bucket '${R2_BUCKET}'..."
@@ -64,11 +71,32 @@ jobs:
             -out "${GZ_FILE}" \
             -pass env:BACKUP_ENCRYPTION_KEY
 
-          gunzip -c "${GZ_FILE}" > "${SQL_FILE}"
+          gunzip -c "${GZ_FILE}" > "${RAW_SQL}"
 
-          if [ ! -s "${SQL_FILE}" ]; then
+          if [ ! -s "${RAW_SQL}" ]; then
             echo "::error::Restored SQL file is empty."
             exit 1
+          fi
+
+          if [ "${DROP_EXISTING}" = "true" ]; then
+            echo "Prepending DROP TABLE statements for clean overwrite..."
+            {
+              echo "PRAGMA foreign_keys = OFF;"
+              echo "DROP TABLE IF EXISTS group_shares;"
+              echo "DROP TABLE IF EXISTS group_movies;"
+              echo "DROP TABLE IF EXISTS group_invites;"
+              echo "DROP TABLE IF EXISTS group_members;"
+              echo "DROP TABLE IF EXISTS groups;"
+              echo "DROP TABLE IF EXISTS api_cache;"
+              echo "DROP TABLE IF EXISTS rate_limits;"
+              echo "DROP TABLE IF EXISTS users;"
+              echo "DROP TABLE IF EXISTS d1_migrations;"
+              echo ""
+              cat "${RAW_SQL}"
+              echo "PRAGMA foreign_keys = ON;"
+            } > "${SQL_FILE}"
+          else
+            cp "${RAW_SQL}" "${SQL_FILE}"
           fi
 
           echo "Executing SQL restore against D1 database '${TARGET_DB}'..."
