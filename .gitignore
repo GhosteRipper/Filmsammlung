@@ -38,9 +38,3 @@ app/build/
 .env.*.local
 node_modules/
 npm-debug.log*
-
-# Kept local in this session (not pushed to APK GitHub repo)
-cloudflare-d1-worker/
-github-pages/
-changelog_agent.md
-worker_hardening.md
