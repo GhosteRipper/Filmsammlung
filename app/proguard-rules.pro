@@ -18,19 +18,19 @@
     @androidx.annotation.Keep *;
 }
 
--keep class com.example.AndroidDownloadBridge {
+-keep class com.filmsammlung.chvklm.AndroidDownloadBridge {
     public *;
 }
 
--keepclassmembers class com.example.AndroidDownloadBridge {
+-keepclassmembers class com.filmsammlung.chvklm.AndroidDownloadBridge {
     public *;
 }
 
--keep class com.example.AndroidPrintBridge {
+-keep class com.filmsammlung.chvklm.AndroidPrintBridge {
     public *;
 }
 
--keepclassmembers class com.example.AndroidPrintBridge {
+-keepclassmembers class com.filmsammlung.chvklm.AndroidPrintBridge {
     public *;
 }
 

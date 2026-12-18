@@ -6,7 +6,7 @@
     // Kommagetrennte erlaubte Origins (inkl. Android WebView Origin https://filmsammlung.local und GitHub Pages)
     "ALLOWED_ORIGINS": "https://filmsammlung.local,https://filmsammlung.github.io",
     // Android Package Name für Digital Asset Links
-    "ANDROID_PACKAGE_NAME": "com.aistudio.filmsammlung.chvklm",
+    "ANDROID_PACKAGE_NAME": "com.filmsammlung.chvklm",
     // Play App Signing SHA-256 Fingerprint (aus Google Play Console -> App-Signatur; mehrere kommagetrennt)
     "ANDROID_SHA256_FINGERPRINTS": "REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT",
     // Optional: Web-App-URL für Desktop-Fallback auf /invite*

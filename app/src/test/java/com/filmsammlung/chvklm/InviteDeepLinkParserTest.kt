@@ -1,4 +1,4 @@
-package com.example
+package com.filmsammlung.chvklm
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

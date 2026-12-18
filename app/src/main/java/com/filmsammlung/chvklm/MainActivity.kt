@@ -1,4 +1,4 @@
-package com.example
+package com.filmsammlung.chvklm
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -49,7 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.ui.theme.MyApplicationTheme
+import com.filmsammlung.chvklm.ui.theme.MyApplicationTheme
 import java.io.ByteArrayInputStream
 
 private const val LOCAL_ORIGIN = "https://filmsammlung.local"

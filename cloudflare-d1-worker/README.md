@@ -52,7 +52,7 @@ npx wrangler secret put DATA_ENC_KEY
 ## 4. Verifizierte Android App Links (`filmsammlung.github.io`) konfigurieren
 
 1. Öffne in der Google Play Console **Einrichtung → App-Signatur** (App Integrity → Play App Signing) und kopiere den **SHA-256-Zertifikatsfingerabdruck** (App-Signaturschlüssel, Format `AA:BB:CC:...`).
-2. `https://filmsammlung.github.io/.well-known/assetlinks.json` und `/invite/index.html` werden über GitHub Pages ausgeliefert (dort den SHA-256-Fingerabdruck für `com.aistudio.filmsammlung.chvklm` hinterlegen).
+2. `https://filmsammlung.github.io/.well-known/assetlinks.json` und `/invite/index.html` werden über GitHub Pages ausgeliefert (dort den SHA-256-Fingerabdruck für `com.filmsammlung.chvklm` hinterlegen).
 3. In `wrangler.jsonc` ist `https://filmsammlung.github.io` bereits in `ALLOWED_ORIGINS` und als `WEB_APP_URL` eingetragen.
 
 ---

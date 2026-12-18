@@ -1,4 +1,4 @@
-package com.example.ui.theme
+package com.filmsammlung.chvklm.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

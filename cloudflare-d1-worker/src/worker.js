@@ -71,7 +71,7 @@ const rk=o._syncKey||r.movie_key;o._syncKey=rk;const hk=await hLook(rk,k),ep=awa
 try{await run(d,'UPDATE user_movies SET movie_key=?,payload_json=? WHERE user_id=? AND movie_key=?',hk,ep,r.user_id,r.movie_key);}catch{await run(d,'DELETE FROM user_movies WHERE user_id=? AND movie_key=?',r.user_id,r.movie_key);}
 }
 }
-const APP_PACKAGE_NAME='com.aistudio.filmsammlung.chvklm';
+const APP_PACKAGE_NAME='com.filmsammlung.chvklm';
 const DEFAULT_PLAY_SIGNING_SHA256='REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT';
 export default{async fetch(req,env){
 const reqUrl=new URL(req.url),rawPath=reqUrl.pathname;
