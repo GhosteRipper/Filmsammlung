@@ -153,13 +153,17 @@ jobs:
               f.write(decoded)
           print(f"Decoded my-upload-key.jks ({len(decoded)} bytes).")
           PY
-          ALIAS="${UPLOAD_KEY_ALIAS:-upload}"
-          if [ "$ALIAS" != "upload" ]; then
-            keytool -changealias \
-              -keystore my-upload-key.jks \
-              -storepass "$UPLOAD_STORE_PASSWORD" \
-              -alias "$ALIAS" \
-              -destalias upload
+          ALIAS=$(printf '%s' "${UPLOAD_KEY_ALIAS:-upload}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          if [ -n "$ALIAS" ] && [ "${ALIAS,,}" != "upload" ]; then
+            if keytool -list -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+              echo "Keystore already contains alias 'upload'; skipping -changealias."
+            else
+              keytool -changealias \
+                -keystore my-upload-key.jks \
+                -storepass "$UPLOAD_STORE_PASSWORD" \
+                -alias "$ALIAS" \
+                -destalias upload
+            fi
           fi
 
       - name: Verify versionCode and versionName
