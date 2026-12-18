@@ -1,0 +1,81 @@
+name: Restore D1 Database from R2 Backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_key:
+        description: "Exact R2 object path of the encrypted backup (e.g. daily/2026-12/filmsammlung-db-2026-12-18_030000Z.sql.gz.enc)"
+        required: true
+        type: string
+      target_db:
+        description: "Target D1 database name (e.g. filmsammlung-db or filmsammlung-db-restored)"
+        required: false
+        default: "filmsammlung-db"
+
+permissions:
+  contents: read
+
+jobs:
+  restore-d1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Download, decrypt, and restore D1 backup from R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'filmsammlung-backups' }}
+          BACKUP_KEY: ${{ inputs.backup_key }}
+          TARGET_DB: ${{ inputs.target_db }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="${RUNNER_TEMP}/d1-restore"
+          mkdir -p "$WORK_DIR"
+
+          ENC_FILE="${WORK_DIR}/backup.sql.gz.enc"
+          SHA_FILE="${WORK_DIR}/backup.sql.gz.enc.sha256"
+          GZ_FILE="${WORK_DIR}/backup.sql.gz"
+          SQL_FILE="${WORK_DIR}/restore.sql"
+
+          echo "Downloading ${BACKUP_KEY} from R2 bucket '${R2_BUCKET}'..."
+          npx --yes wrangler@4 r2 object get "${R2_BUCKET}/${BACKUP_KEY}" --file="${ENC_FILE}" --remote
+          npx --yes wrangler@4 r2 object get "${R2_BUCKET}/${BACKUP_KEY}.sha256" --file="${SHA_FILE}" --remote
+
+          echo "Verifying SHA-256 integrity..."
+          EXPECTED_SHA=$(cat "${SHA_FILE}" | awk '{print $1}')
+          ACTUAL_SHA=$(sha256sum "${ENC_FILE}" | awk '{print $1}')
+          if [ "${EXPECTED_SHA}" != "${ACTUAL_SHA}" ]; then
+            echo "::error::Checksum mismatch! Expected ${EXPECTED_SHA}, got ${ACTUAL_SHA}"
+            exit 1
+          fi
+          echo "Checksum verified successfully."
+
+          echo "Decrypting and decompressing backup..."
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in "${ENC_FILE}" \
+            -out "${GZ_FILE}" \
+            -pass env:BACKUP_ENCRYPTION_KEY
+
+          gunzip -c "${GZ_FILE}" > "${SQL_FILE}"
+
+          if [ ! -s "${SQL_FILE}" ]; then
+            echo "::error::Restored SQL file is empty."
+            exit 1
+          fi
+
+          echo "Executing SQL restore against D1 database '${TARGET_DB}'..."
+          npx --yes wrangler@4 d1 execute "${TARGET_DB}" --remote --file="${SQL_FILE}"
+
+          echo "Successfully restored R2 backup into D1 database '${TARGET_DB}'!"
+
+      - name: Clean up temporary files
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/d1-restore"
