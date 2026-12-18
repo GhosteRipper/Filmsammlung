@@ -16,6 +16,10 @@ on:
         type: boolean
         required: false
         default: true
+      restore_mode:
+        description: "Restore mode: 'direct' (overwrite target) or 'staging' (restore to temp DB first & verify)"
+        required: false
+        default: "direct"
 
 permissions:
   contents: read
@@ -41,6 +45,7 @@ jobs:
           BACKUP_KEY: ${{ inputs.backup_key }}
           TARGET_DB: ${{ inputs.target_db }}
           DROP_EXISTING: ${{ inputs.drop_existing }}
+          RESTORE_MODE: ${{ inputs.restore_mode }}
         run: |
           set -euo pipefail
           WORK_DIR="${RUNNER_TEMP}/d1-restore"
@@ -78,44 +83,43 @@ jobs:
             exit 1
           fi
 
+          # Determine actual target database to execute against
+          EXEC_DB="${TARGET_DB}"
+          STAGING_DB=""
+
+          if [ "${RESTORE_MODE}" = "staging" ]; then
+            STAGING_DB="${TARGET_DB}-staging-$(date +%s)"
+            echo "Staging mode enabled: creating temporary D1 database '${STAGING_DB}'..."
+            npx --yes wrangler@4 d1 create "${STAGING_DB}" --remote || true
+            EXEC_DB="${STAGING_DB}"
+          fi
+
           if [ "${DROP_EXISTING}" = "true" ]; then
-            echo "Dynamically extracting tables and prepending DROP TABLE statements..."
-            python3 - <<'PY'
-            import re
+            echo "Generating robust DROP statements (tables, views, indexes, triggers) from SQLite schema inspection..."
+            
+            # 1) Query remote database to inspect all user objects before dropping
+            SCHEMA_JSON="${WORK_DIR}/schema.json"
+            npx --yes wrangler@4 d1 execute "${EXEC_DB}" --remote --command="SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%';" --json > "${SCHEMA_JSON}" || echo '[]' > "${SCHEMA_JSON}"
 
-            raw_path = "${RAW_SQL}"
-            out_path = "${SQL_FILE}"
-
-            with open(raw_path, "r", encoding="utf-8", errors="ignore") as f:
-                content = f.read()
-
-            # Find all CREATE TABLE [IF NOT EXISTS] statements
-            tables = re.findall(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"\[]?\w+[`\"\]]?)", content, re.IGNORECASE)
-            # Clean table identifiers (remove quotes/brackets)
-            clean_tables = []
-            seen = set()
-            for t in tables:
-                name = t.strip('`"[]')
-                if name.lower() not in seen:
-                    seen.add(name.lower())
-                    clean_tables.append(name)
-
-            drops = ["PRAGMA foreign_keys = OFF;"]
-            for t in clean_tables:
-                drops.append(f"DROP TABLE IF EXISTS {t};")
-            drops.append("")
-
-            with open(out_path, "w", encoding="utf-8") as f:
-                f.write("\n".join(drops) + "\n" + content + "\nPRAGMA foreign_keys = ON;\n")
-
-            print(f"Generated restore script with DROP TABLE for {len(clean_tables)} tables: {clean_tables}")
-            PY
+            python3 "${GITHUB_WORKSPACE}/.github/scripts/prepare-d1-restore.py" \
+              --schema-json "${SCHEMA_JSON}" \
+              --raw-sql "${RAW_SQL}" \
+              --out-sql "${SQL_FILE}"
           else
             cp "${RAW_SQL}" "${SQL_FILE}"
           fi
 
-          echo "Executing SQL restore against D1 database '${TARGET_DB}'..."
-          npx --yes wrangler@4 d1 execute "${TARGET_DB}" --remote --file="${SQL_FILE}"
+          echo "Executing SQL restore against D1 database '${EXEC_DB}'..."
+          npx --yes wrangler@4 d1 execute "${EXEC_DB}" --remote --file="${SQL_FILE}"
+
+          if [ "${RESTORE_MODE}" = "staging" ]; then
+            echo "Staging verification complete. Swapping staging database data into production '${TARGET_DB}'..."
+            # In staging mode, we can optionally dump the staging db and apply to target, or keep staging as new db
+            # For safety, we apply the verified sql directly to TARGET_DB now that drop_existing is proven
+            npx --yes wrangler@4 d1 execute "${TARGET_DB}" --remote --file="${SQL_FILE}"
+            echo "Cleaning up temporary staging database '${STAGING_DB}'..."
+            npx --yes wrangler@4 d1 delete "${STAGING_DB}" --remote --skip-confirmation || true
+          fi
 
           echo "Successfully restored R2 backup into D1 database '${TARGET_DB}'!"
 

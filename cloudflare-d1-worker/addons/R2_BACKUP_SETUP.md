@@ -45,9 +45,9 @@ npx wrangler r2 bucket lifecycle add filmsammlung-backups expire-manual-90d "man
 
 1. In **Cloudflare Dashboard → My Profile** (top-right) → **API Tokens → Create Token → Create Custom Token**.
 2. Grant **only** the minimum required permissions:
-   - **Account → D1 → Read**
+   - **Account → D1 → Edit** *(Required for remote `wrangler d1 export` and database restores)*
    - **Account → Workers R2 Storage → Edit**
-   *(If you reuse the `CLOUDFLARE_API_TOKEN` from `deploy-worker.yml`, make sure it has both `D1:Read` and `Workers R2 Storage:Edit` enabled.)*
+   *(If you reuse the `CLOUDFLARE_API_TOKEN` from `deploy-worker.yml`, make sure it has both `D1:Edit` and `Workers R2 Storage:Edit` enabled.)*
 3. Copy your **Account ID** from **Cloudflare Dashboard → Workers & Pages → Overview** (right sidebar).
 
 ---
