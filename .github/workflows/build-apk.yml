@@ -116,6 +116,7 @@ jobs:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
           python3 - <<'PY'
           import base64, os, re, sys
@@ -154,15 +155,27 @@ jobs:
           print(f"Decoded my-upload-key.jks ({len(decoded)} bytes).")
           PY
           ALIAS=$(printf '%s' "${UPLOAD_KEY_ALIAS:-upload}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          KEYPASS="${UPLOAD_KEY_PASSWORD:-$UPLOAD_STORE_PASSWORD}"
           if [ -n "$ALIAS" ] && [ "${ALIAS,,}" != "upload" ]; then
-            if keytool -list -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
-              echo "Keystore already contains alias 'upload'; skipping -changealias."
-            else
+            if keytool -list -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias "$ALIAS" >/dev/null 2>&1; then
+              if keytool -list -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+                echo "Temporary keystore already contains an 'upload' entry; replacing it with '$ALIAS'."
+                keytool -delete \
+                  -keystore my-upload-key.jks \
+                  -storepass "$UPLOAD_STORE_PASSWORD" \
+                  -alias upload
+              fi
               keytool -changealias \
                 -keystore my-upload-key.jks \
                 -storepass "$UPLOAD_STORE_PASSWORD" \
+                -keypass "$KEYPASS" \
                 -alias "$ALIAS" \
                 -destalias upload
+            elif keytool -list -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+              echo "::warning::Alias '$ALIAS' not found in keystore; keeping existing 'upload' alias."
+            else
+              echo "::error::Neither alias '$ALIAS' nor 'upload' exists in my-upload-key.jks."
+              exit 1
             fi
           fi
 
