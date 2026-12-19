@@ -576,19 +576,29 @@ function renderGroupedTable(groupBy) {
     const unknownFskLabel = typeof t === 'function' ? t('fsk_unknown_review', 'Unbekannt / Prüfung') : 'Unbekannt / Prüfung';
     const noGenreLabel = typeof t === 'function' ? t('group_no_genre', 'Kein Genre') : 'Kein Genre';
     const noShelfLabel = typeof t === 'function' ? t('filter_shelf_none', 'Nicht zugeordnet') : 'Nicht zugeordnet';
+    const noTriggerLabel = typeof t === 'function' ? t('group_no_triggers', 'Keine Triggerwarnungen') : 'Keine Triggerwarnungen';
     const groups = {};
     for (const movie of filteredMovies) {
-        let groupKey;
+        let groupKeys = [];
         if (groupBy === 'fsk') {
-            groupKey = movie.fsk === 'unknown' ? unknownFskLabel : `FSK ${movie.fsk}`;
+            groupKeys = [movie.fsk === 'unknown' ? unknownFskLabel : `FSK ${movie.fsk}`];
         } else if (groupBy === 'genre') {
-            groupKey = movie.genres.length > 0 ? movie.genres[0] : noGenreLabel;
+            groupKeys = movie.genres.length > 0 ? movie.genres : [noGenreLabel];
         } else if (groupBy === 'shelf') {
-            groupKey = movie.shelfCategory || noShelfLabel;
+            groupKeys = [movie.shelfCategory || noShelfLabel];
+        } else if (groupBy === 'trigger') {
+            const consolidated = typeof getConsolidatedTriggers === 'function' ? getConsolidatedTriggers(movie) : [];
+            if (consolidated.length > 0) {
+                groupKeys = consolidated.map(g => g.parent);
+            } else {
+                groupKeys = [noTriggerLabel];
+            }
         }
 
-        if (!groups[groupKey]) groups[groupKey] = [];
-        groups[groupKey].push(movie);
+        for (const groupKey of groupKeys) {
+            if (!groups[groupKey]) groups[groupKey] = [];
+            groups[groupKey].push(movie);
+        }
     }
 
     let html = '';
