@@ -1408,10 +1408,26 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// ===== Offline-Bildcache (Service Worker, Cache Storage "filmsammlung-images-v1") =====
+// ===== Offline-Bildcache & Auto-Update (Service Worker) =====
 if ('serviceWorker' in navigator && 'caches' in window && location.protocol.startsWith('http') && !window.AndroidDownloadBridge) {
+    let swRefreshing = false;
+    const hadSwController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadSwController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+    });
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline-Cache nicht verfügbar:', err));
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then(reg => {
+                reg.update().catch(() => {});
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        reg.update().catch(() => {});
+                    }
+                });
+            })
+            .catch(err => console.warn('Offline-Cache nicht verfügbar:', err));
     });
 }
 document.addEventListener('error', e => {

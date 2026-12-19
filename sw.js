@@ -1,6 +1,6 @@
 // Service Worker: Offline-Cache für Filmbilder (Cache "filmsammlung-images-v1") und App-Shell
 const IMAGE_CACHE = 'filmsammlung-images-v1';
-const APP_CACHE = 'filmsammlung-app-v14';
+const APP_CACHE = 'filmsammlung-app-v15';
 const IMAGE_MAX_ENTRIES = 600;
 const APP_SHELL = [
     './',
@@ -20,7 +20,11 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(APP_CACHE)
-            .then(cache => Promise.all(APP_SHELL.map(url => cache.add(url).catch(() => null))))
+            .then(cache => Promise.all(APP_SHELL.map(url =>
+                fetch(new Request(url, { cache: 'no-store' }))
+                    .then(res => (res.ok ? cache.put(url, res) : null))
+                    .catch(() => null)
+            )))
             .then(() => self.skipWaiting())
     );
 });
@@ -33,6 +37,18 @@ self.addEventListener('activate', event => {
                     .filter(key => key !== APP_CACHE && key !== IMAGE_CACHE)
                     .map(key => caches.delete(key))
             ))
+            .then(() => caches.open(APP_CACHE))
+            .then(async cache => {
+                const expectedPaths = new Set(
+                    APP_SHELL.map(p => new URL(p, self.registration.scope).pathname)
+                );
+                const cachedReqs = await cache.keys();
+                await Promise.all(
+                    cachedReqs
+                        .filter(req => !expectedPaths.has(new URL(req.url).pathname))
+                        .map(req => cache.delete(req))
+                );
+            })
             .then(() => self.clients.claim())
     );
 });
@@ -65,11 +81,14 @@ async function cacheFirstImage(req) {
     }
 }
 
-// App-Dateien: zuerst aus dem Netz (aktuelle Version), offline aus dem Cache
+// App-Dateien: zuerst frisch aus dem Netz (HTTP-Cache umgehen), offline aus dem Cache
 async function networkFirst(req) {
     const cache = await caches.open(APP_CACHE);
     try {
-        const res = await fetch(req);
+        const fetchOpts = (req.cache === 'only-if-cached' && req.mode !== 'same-origin')
+            ? {}
+            : { cache: 'no-store' };
+        const res = await fetch(req, fetchOpts);
         if (res.ok) cache.put(req, res.clone());
         return res;
     } catch (err) {

@@ -1085,7 +1085,8 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                 <select onchange="changeMemberRole('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', this.value)" aria-label="${escapeHtml(syncTr('grp_change_role_aria', 'Rolle ändern'))}">
                     <option value="viewer" ${m.role === 'viewer' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('viewer'))}</option>
                     <option value="editor" ${m.role === 'editor' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('editor'))}</option>
-                    ${isHead ? `<option value="co_head" ${m.role === 'co_head' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('co_head'))}</option>` : ''}
+                    <option value="co_head" ${m.role === 'co_head' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('co_head'))}</option>
+                    ${isHead ? `<option value="head">👑 ${escapeHtml(syncRoleLabel('head'))}</option>` : ''}
                 </select>
                 <button type="button" onclick="removeGroupMember('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', '${escapeHtml(m.displayName)}')" class="btn btn-small btn-danger" title="${escapeHtml(syncTr('grp_revoke_access_title', 'Zugriff entziehen'))}">🗑️</button>
             ` : `<span class="role-badge role-${escapeHtml(m.role)}">${escapeHtml(syncRoleLabel(m.role))}</span>`;
@@ -1156,11 +1157,20 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                         </div>
                         <div class="dialog-field">
                             <label for="inv-hours">${escapeHtml(syncTr('grp_inv_hours_label', 'Gültigkeit'))}</label>
-                            <select id="inv-hours">
-                                <option value="24">${escapeHtml(syncTr('grp_inv_24h', '24 Stunden'))}</option>
-                                <option value="168" selected>${escapeHtml(syncTr('grp_inv_7d', '7 Tage'))}</option>
-                                <option value="720">${escapeHtml(syncTr('grp_inv_30d', '30 Tage'))}</option>
-                            </select>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <select id="inv-hours" onchange="const custom=document.getElementById('inv-hours-custom'); if(custom) custom.style.display=this.value==='custom'?'block':'none';">
+                                    <option value="1">1 Stunde</option>
+                                    <option value="6">6 Stunden</option>
+                                    <option value="24" selected>24 Stunden (1 Tag)</option>
+                                    <option value="72">3 Tage</option>
+                                    <option value="168">7 Tage</option>
+                                    <option value="336">14 Tage</option>
+                                    <option value="720">30 Tage (1 Monat)</option>
+                                    <option value="2160">90 Tage (3 Monate)</option>
+                                    <option value="custom">Eigene Stunden…</option>
+                                </select>
+                            </div>
+                            <input type="number" id="inv-hours-custom" min="1" max="8760" value="48" placeholder="Stunden (z. B. 48)" style="display:none; margin-top:6px;" class="form-input">
                         </div>
                         <div class="dialog-field">
                             <label for="inv-max">${escapeHtml(syncTr('grp_inv_max_label', 'Max. Nutzungen'))}</label>
@@ -1374,7 +1384,13 @@ function switchToLocalMode() {
 
 async function createGroupInvite(groupId) {
     const defaultRole = document.getElementById('inv-role')?.value || 'viewer';
-    const expiresHours = parseInt(document.getElementById('inv-hours')?.value || '168', 10);
+    const hoursSelectVal = document.getElementById('inv-hours')?.value || '168';
+    let expiresHours = 168;
+    if (hoursSelectVal === 'custom') {
+        expiresHours = parseInt(document.getElementById('inv-hours-custom')?.value || '48', 10);
+    } else {
+        expiresHours = parseInt(hoursSelectVal, 10);
+    }
     const maxRaw = document.getElementById('inv-max')?.value || '';
     const maxUses = maxRaw ? parseInt(maxRaw, 10) : null;
 

@@ -2,9 +2,15 @@ name: Sync GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
     paths:
       - 'github-pages/**'
+      - 'filmsammlung.html'
+      - 'css/**'
+      - 'js/**'
+      - 'sw.js'
+      - 'README_GITHUB_PAGES.md'
+      - '.github/workflows/sync-pages.yml'
   workflow_dispatch:
 
 jobs:
@@ -21,18 +27,31 @@ jobs:
           token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
           path: pages-repo
 
-      - name: Copy & Sync Web Files
+      - name: Copy & Sync Site and Web App Files
         run: |
-          cd pages-repo
-          rm -rf *
-          cp -r ../github-pages/* ./
-          touch .nojekyll
+          find pages-repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a github-pages/. pages-repo/
+          touch pages-repo/.nojekyll
+          if [ -f README_GITHUB_PAGES.md ]; then
+            cp README_GITHUB_PAGES.md pages-repo/README.md
+          fi
+
+          mkdir -p pages-repo/app
+          cp filmsammlung.html pages-repo/app/index.html
+          cp filmsammlung.html pages-repo/app/filmsammlung.html
+          cp -r css pages-repo/app/css
+          cp -r js pages-repo/app/js
+          if [ -f js/web-barcode-scans.js ]; then
+            cp js/web-barcode-scans.js pages-repo/app/js/barcode-scan.js
+            rm -f pages-repo/app/js/web-barcode-scans.js
+          fi
+          cp sw.js pages-repo/app/sw.js
 
       - name: Commit and Push to Pages Repo
         run: |
           cd pages-repo
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.com"
-          git add .
-          git diff --quiet && git diff --cached --quiet || git commit -m "Auto-sync web files from GhosteRipper/Filmsammlung"
+          git add -A
+          git diff --cached --quiet || git commit -m "Auto-sync website & /app/ web app from GhosteRipper/Filmsammlung"
           git push origin main
