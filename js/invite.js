@@ -278,10 +278,11 @@ function buildInviteLink(code) {
 async function copyInviteText(text, toastMsg) {
     const val = String(text || '');
     if (!val) return false;
+    const inviteTr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
     try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             await navigator.clipboard.writeText(val);
-            if (typeof showToast === 'function') showToast(toastMsg || 'Kopiert');
+            if (typeof showToast === 'function') showToast(toastMsg || inviteTr('invite_copied', 'Kopiert'));
             return true;
         }
     } catch (e) {}
@@ -297,21 +298,23 @@ async function copyInviteText(text, toastMsg) {
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
         if (ok) {
-            if (typeof showToast === 'function') showToast(toastMsg || 'Kopiert');
+            if (typeof showToast === 'function') showToast(toastMsg || inviteTr('invite_copied', 'Kopiert'));
             return true;
         }
     } catch (e) {}
 
-    if (typeof showToast === 'function') showToast('Kopieren fehlgeschlagen');
+    if (typeof showToast === 'function') showToast(inviteTr('invite_copy_failed', 'Kopieren fehlgeschlagen'));
     return false;
 }
 
 function copyInviteCode(code) {
-    return copyInviteText(parseInviteInput(code) || String(code || '').trim(), '8-stelliger Code kopiert');
+    const msg = typeof t === 'function' ? t('grp_code_copied', '8-stelliger Code kopiert') : '8-stelliger Code kopiert';
+    return copyInviteText(parseInviteInput(code) || String(code || '').trim(), msg);
 }
 
 function copyInviteLink(code) {
-    return copyInviteText(buildInviteLink(code), 'Einladungs-Link kopiert');
+    const msg = typeof t === 'function' ? t('grp_link_copied', 'Einladungs-Link kopiert') : 'Einladungs-Link kopiert';
+    return copyInviteText(buildInviteLink(code), msg);
 }
 
 function setIncomingInviteState(details) {
@@ -366,7 +369,9 @@ function applyInviteStateToJoinInput(options = {}) {
         const nextVal = inviteFlowState.code || inviteFlowState.draftValue || '';
         input.value = nextVal;
         inviteAppliedNotice = inviteFlowState.code && !inviteFlowState.error
-            ? `Einladungscode „${inviteFlowState.code}“ aus Link übernommen. Jetzt beitreten oder bei Bedarf anpassen.`
+            ? (typeof t === 'function'
+                ? t('invite_applied_notice', 'Einladungscode „{code}“ aus Link übernommen. Jetzt beitreten oder bei Bedarf anpassen.', { code: inviteFlowState.code })
+                : `Einladungscode „${inviteFlowState.code}“ aus Link übernommen. Jetzt beitreten oder bei Bedarf anpassen.`)
             : null;
         inviteFlowState.pending = false;
         inviteFlowState.userEdited = false;
@@ -407,7 +412,10 @@ async function routePendingInviteAfterTrigger() {
         if (inviteFlowState.error) {
             if (typeof showToast === 'function') showToast(inviteFlowState.error);
         } else if (inviteFlowState.code) {
-            if (typeof showToast === 'function') showToast(`Einladungscode (${inviteFlowState.code}) vorgemerkt. Bitte zuerst anmelden oder Konto erstellen.`);
+            const msg = typeof t === 'function'
+                ? t('invite_pending_login_toast', 'Einladungscode ({code}) vorgemerkt. Bitte zuerst anmelden oder Konto erstellen.', { code: inviteFlowState.code })
+                : `Einladungscode (${inviteFlowState.code}) vorgemerkt. Bitte zuerst anmelden oder Konto erstellen.`;
+            if (typeof showToast === 'function') showToast(msg);
         }
         return;
     }
@@ -421,7 +429,10 @@ async function routePendingInviteAfterTrigger() {
     if (inviteFlowState.error) {
         if (typeof showToast === 'function') showToast(inviteFlowState.error);
     } else if (inviteFlowState.code) {
-        if (typeof showToast === 'function') showToast(`Einladungscode „${inviteFlowState.code}“ eingefügt.`);
+        const msg = typeof t === 'function'
+            ? t('invite_inserted_toast', 'Einladungscode „{code}“ eingefügt.', { code: inviteFlowState.code })
+            : `Einladungscode „${inviteFlowState.code}“ eingefügt.`;
+        if (typeof showToast === 'function') showToast(msg);
     }
 }
 

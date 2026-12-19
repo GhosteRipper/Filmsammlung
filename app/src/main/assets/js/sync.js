@@ -140,9 +140,18 @@ function removePendingDeletesForScope(scopeKey, keys) {
     savePendingDeletesMap(map);
 }
 
+function syncTr(key, fallback, vars) {
+    return typeof t === 'function' ? t(key, fallback, vars) : fallback;
+}
+
+function syncRoleLabel(role) {
+    if (!role) return '';
+    return syncTr(`role_${role}`, ROLE_LABELS[role] || role);
+}
+
 function guardWriteAction() {
     if (!isSyncReadOnly()) return true;
-    showToast('Nur-Lesen-Modus: Du hast in dieser Gruppe nur Lese-Rechte.');
+    showToast(syncTr('sync_readonly_toast', 'Nur-Lesen-Modus: Du hast in dieser Gruppe nur Lese-Rechte.'));
     return false;
 }
 
@@ -155,21 +164,21 @@ function computeMovieSyncKey(movie) {
 
 function translateSyncError(status, rawMessage) {
     const msg = String(rawMessage || '');
-    if (status === 401) return msg || 'Sitzung abgelaufen oder Zugangsdaten ungültig.';
-    if (status === 403) return msg || 'Keine Berechtigung für diese Aktion in der Gruppe.';
-    if (status === 404) return msg || 'Eintrag oder Einladungscode nicht gefunden / abgelaufen.';
-    if (status === 409) return 'Dieser Benutzername ist bereits vergeben.';
-    if (status === 410) return 'Einladungscode wurde bereits maximal oft verwendet.';
-    if (msg.includes('AUTH_SECRET')) return 'Server-Konfiguration unvollständig (AUTH_SECRET fehlt).';
-    if (msg.includes('DATA_ENC_KEY')) return 'Server-Konfiguration unvollständig (DATA_ENC_KEY fehlt).';
-    if (msg.includes('D1_MISSING')) return 'Cloudflare-Fehler: Das D1-Binding (DB / filmsammlung-db) fehlt beim Worker.';
-    if (msg.includes('no such table')) return 'Cloudflare-Fehler: Tabellen fehlen in D1 (Worker-Code aktualisieren oder schema.sql ausführen).';
+    if (status === 401) return msg || syncTr('sync_err_401', 'Sitzung abgelaufen oder Zugangsdaten ungültig.');
+    if (status === 403) return msg || syncTr('sync_err_403', 'Keine Berechtigung für diese Aktion in der Gruppe.');
+    if (status === 404) return msg || syncTr('sync_err_404', 'Eintrag oder Einladungscode nicht gefunden / abgelaufen.');
+    if (status === 409) return syncTr('sync_err_409', 'Dieser Benutzername ist bereits vergeben.');
+    if (status === 410) return syncTr('sync_err_410', 'Einladungscode wurde bereits maximal oft verwendet.');
+    if (msg.includes('AUTH_SECRET')) return syncTr('sync_err_auth_secret', 'Server-Konfiguration unvollständig (AUTH_SECRET fehlt).');
+    if (msg.includes('DATA_ENC_KEY')) return syncTr('sync_err_data_enc_key', 'Server-Konfiguration unvollständig (DATA_ENC_KEY fehlt).');
+    if (msg.includes('D1_MISSING')) return syncTr('sync_err_d1_missing', 'Cloudflare-Fehler: Das D1-Binding (DB / filmsammlung-db) fehlt beim Worker.');
+    if (msg.includes('no such table')) return syncTr('sync_err_no_such_table', 'Cloudflare-Fehler: Tabellen fehlen in D1 (Worker-Code aktualisieren oder schema.sql ausführen).');
     if (status >= 500) {
         return msg && msg !== 'Internal Server Error'
-            ? `Server-Fehler: ${msg}`
-            : 'Datenbank-Fehler auf dem Server (prüfe D1-Binding und schema.sql).';
+            ? syncTr('sync_err_server', 'Server-Fehler: {msg}', { msg })
+            : syncTr('sync_err_db', 'Datenbank-Fehler auf dem Server (prüfe D1-Binding und schema.sql).');
     }
-    return msg || `Sync-Fehler (HTTP ${status})`;
+    return msg || syncTr('sync_err_http', 'Sync-Fehler (HTTP {status})', { status });
 }
 
 async function syncApi(path, options = {}) {
@@ -179,7 +188,7 @@ async function syncApi(path, options = {}) {
         headers['Content-Type'] = 'application/json';
     }
     if (options.auth !== false) {
-        if (!syncState.token) throw new Error('Bitte zuerst anmelden.');
+        if (!syncState.token) throw new Error(syncTr('sync_auth_required', 'Bitte zuerst anmelden.'));
         headers['Authorization'] = `Bearer ${syncState.token}`;
     }
 
@@ -514,104 +523,107 @@ function renderAccountDialogBody() {
     const container = document.getElementById('account-dialog-content');
     if (!container) return;
 
+    const btnClose = escapeHtml(syncTr('btn_close', 'Schliessen'));
+    const btnCancel = escapeHtml(syncTr('btn_cancel', 'Abbrechen'));
+
     if (isSyncAuthenticated()) {
         const recHtml = lastGeneratedRecoveryCode ? `
             <div class="recovery-box">
-                <div><b>⚠️ Recovery-Code unbedingt sichern!</b></div>
-                <p class="hint" style="margin-top:2px;">Mit diesem Code stellst du dein Konto jederzeit wieder her (ohne E-Mail/Google).</p>
+                <div><b>${escapeHtml(syncTr('acc_recovery_warn_title', '⚠️ Recovery-Code unbedingt sichern!'))}</b></div>
+                <p class="hint" style="margin-top:2px;">${escapeHtml(syncTr('acc_recovery_warn_hint', 'Mit diesem Code stellst du dein Konto jederzeit wieder her (ohne E-Mail/Google).'))}</p>
                 <div class="code-copy-row">
                     <code id="recovery-code-display">${escapeHtml(lastGeneratedRecoveryCode)}</code>
-                    <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastGeneratedRecoveryCode)}', 'Recovery-Code kopiert')" class="btn btn-small btn-primary">📋 Kopieren</button>
+                    <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastGeneratedRecoveryCode)}', syncTr('acc_recovery_copied', 'Recovery-Code kopiert'))" class="btn btn-small btn-primary">${escapeHtml(syncTr('btn_copy', '📋 Kopieren'))}</button>
                 </div>
             </div>` : '';
 
         const pendingInvCode = inviteFlowState.pending ? inviteFlowState.code : '';
         const pendingInvHtml = (pendingInvCode || (inviteFlowState.pending && inviteFlowState.error)) ? `
             <div class="recovery-box">
-                <div><b>🎟️ ${pendingInvCode ? `Offene Gruppeneinladung: <code>${escapeHtml(pendingInvCode)}</code>` : 'Offene Gruppeneinladung'}</b></div>
+                <div><b>🎟️ ${pendingInvCode ? `${escapeHtml(syncTr('acc_pending_invite_code', 'Offene Gruppeneinladung:'))} <code>${escapeHtml(pendingInvCode)}</code>` : escapeHtml(syncTr('acc_pending_invite_title', 'Offene Gruppeneinladung'))}</b></div>
                 <p class="hint" style="margin-top:2px;">${pendingInvCode
-                    ? 'Sichere zuerst deinen Recovery-Code oben und öffne dann die Gruppen-Einladung.'
+                    ? escapeHtml(syncTr('acc_pending_invite_hint', 'Sichere zuerst deinen Recovery-Code oben und öffne dann die Gruppen-Einladung.'))
                     : escapeHtml(inviteFlowState.error)}</p>
                 <div class="dialog-actions" style="justify-content:flex-start; margin-top:6px;">
-                    <button type="button" onclick="joinPendingInviteFromAccountDialog()" class="btn btn-small btn-primary">👥 Zur Gruppen-Einladung</button>
+                    <button type="button" onclick="joinPendingInviteFromAccountDialog()" class="btn btn-small btn-primary">${escapeHtml(syncTr('acc_open_group_invite_btn', '👥 Zur Gruppen-Einladung'))}</button>
                 </div>
             </div>` : '';
 
         container.innerHTML = `
             <div class="account-summary-box">
-                <div><b>Anzeigename:</b> ${escapeHtml(syncState.user.displayName)}</div>
-                <div><b>Benutzername:</b> ${syncState.user.username ? `@${escapeHtml(syncState.user.username)}` : '<span class="hint">Nicht festgelegt</span>'}</div>
-                <div class="hint">Konto-ID: <code>${escapeHtml(syncState.user.userId)}</code></div>
+                <div><b>${escapeHtml(syncTr('acc_label_display_name', 'Anzeigename:'))}</b> ${escapeHtml(syncState.user.displayName)}</div>
+                <div><b>${escapeHtml(syncTr('acc_label_username', 'Benutzername:'))}</b> ${syncState.user.username ? `@${escapeHtml(syncState.user.username)}` : `<span class="hint">${escapeHtml(syncTr('acc_username_unset', 'Nicht festgelegt'))}</span>`}</div>
+                <div class="hint">${escapeHtml(syncTr('acc_label_user_id', 'Konto-ID:'))} <code>${escapeHtml(syncState.user.userId)}</code></div>
             </div>
             ${recHtml}
             ${pendingInvHtml}
             <form onsubmit="event.preventDefault(); submitUpdateCredentials();" class="sync-form-stack">
                 <fieldset>
-                    <legend>Kontodaten &amp; Passwort bearbeiten</legend>
+                    <legend>${escapeHtml(syncTr('acc_edit_legend', 'Kontodaten & Passwort bearbeiten'))}</legend>
                     <div class="dialog-field">
-                        <label for="cred-display-name">Anzeigename</label>
+                        <label for="cred-display-name">${escapeHtml(syncTr('acc_field_display_name', 'Anzeigename'))}</label>
                         <input type="text" id="cred-display-name" value="${escapeHtml(syncState.user.displayName)}" maxlength="40" required>
                     </div>
                     <div class="dialog-field">
-                        <label for="cred-username">Benutzername (für Passwort-Login)</label>
-                        <input type="text" id="cred-username" value="${escapeHtml(syncState.user.username || '')}" placeholder="3–24 Zeichen (A–Z, 0–9, _ . -)" maxlength="24" autocomplete="username">
+                        <label for="cred-username">${escapeHtml(syncTr('acc_field_username_login', 'Benutzername (für Passwort-Login)'))}</label>
+                        <input type="text" id="cred-username" value="${escapeHtml(syncState.user.username || '')}" placeholder="${escapeHtml(syncTr('acc_username_placeholder', '3–24 Zeichen (A–Z, 0–9, _ . -)'))}" maxlength="24" autocomplete="username">
                     </div>
                     <div class="dialog-field">
-                        <label for="cred-password">Neues Passwort (mind. 8 Zeichen, optional)</label>
-                        <input type="password" id="cred-password" placeholder="Leer lassen, um Passwort beizubehalten" autocomplete="new-password">
+                        <label for="cred-password">${escapeHtml(syncTr('acc_field_new_password', 'Neues Passwort (mind. 8 Zeichen, optional)'))}</label>
+                        <input type="password" id="cred-password" placeholder="${escapeHtml(syncTr('acc_keep_password_placeholder', 'Leer lassen, um Passwort beizubehalten'))}" autocomplete="new-password">
                     </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" id="btn-save-creds" class="btn btn-primary">💾 Kontodaten speichern</button>
+                        <button type="submit" id="btn-save-creds" class="btn btn-primary">${escapeHtml(syncTr('acc_btn_save_creds', '💾 Kontodaten speichern'))}</button>
                     </div>
                 </fieldset>
             </form>
             <div class="dialog-actions" style="justify-content:space-between; border-top:1px solid var(--border); padding-top:12px;">
                 <div class="account-danger-actions">
-                    <button type="button" onclick="logoutSyncAccount()" class="btn btn-outline">🚪 Abmelden (dieses Gerät)</button>
-                    <button type="button" id="btn-delete-account" onclick="deleteSyncAccount()" class="btn btn-danger">🗑️ Konto dauerhaft löschen</button>
+                    <button type="button" onclick="logoutSyncAccount()" class="btn btn-outline">${escapeHtml(syncTr('acc_btn_logout', '🚪 Abmelden (dieses Gerät)'))}</button>
+                    <button type="button" id="btn-delete-account" onclick="deleteSyncAccount()" class="btn btn-danger">${escapeHtml(syncTr('acc_btn_delete', '🗑️ Konto dauerhaft löschen'))}</button>
                 </div>
-                <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">${btnClose}</button>
             </div>`;
         return;
     }
 
     const tabs = `
         <div class="tab-row">
-            <button type="button" class="btn btn-small ${accountDialogMode === 'register' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('register')">👤 Neues Konto</button>
-            <button type="button" class="btn btn-small ${accountDialogMode === 'login' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('login')">🔓 Anmelden</button>
+            <button type="button" class="btn btn-small ${accountDialogMode === 'register' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('register')">${escapeHtml(syncTr('acc_tab_register', '👤 Neues Konto'))}</button>
+            <button type="button" class="btn btn-small ${accountDialogMode === 'login' ? 'btn-primary' : 'btn-outline'}" onclick="switchAccountMode('login')">${escapeHtml(syncTr('acc_tab_login', '🔓 Anmelden'))}</button>
         </div>`;
 
     const pendingPreAuthBanner = inviteFlowState.pending ? `
         <div class="recovery-box">
             <div><b>🎟️ ${inviteFlowState.code
-                ? `Einladungscode vorgemerkt: <code>${escapeHtml(inviteFlowState.code)}</code>`
-                : 'Gruppeneinladung vorgemerkt'}</b></div>
+                ? `${escapeHtml(syncTr('acc_preauth_invite_code', 'Einladungscode vorgemerkt:'))} <code>${escapeHtml(inviteFlowState.code)}</code>`
+                : escapeHtml(syncTr('acc_preauth_invite_title', 'Gruppeneinladung vorgemerkt'))}</b></div>
             <p class="hint" style="margin-top:2px;">${inviteFlowState.error
                 ? escapeHtml(inviteFlowState.error)
-                : 'Nach der Anmeldung wird der Code automatisch in das Beitrittsfeld eingefügt.'}</p>
+                : escapeHtml(syncTr('acc_preauth_invite_hint', 'Nach der Anmeldung wird der Code automatisch in das Beitrittsfeld eingefügt.'))}</p>
         </div>` : '';
 
     if (accountDialogMode === 'register') {
         container.innerHTML = `
             ${tabs}
             ${pendingPreAuthBanner}
-            <p class="hint" style="margin-top:0;">Kein Google-Konto und keine E-Mail nötig. Du erhältst sofort ein Konto mit Recovery-Code und kannst optional direkt Benutzername &amp; Passwort festlegen.</p>
+            <p class="hint" style="margin-top:0;">${escapeHtml(syncTr('acc_register_intro', 'Kein Google-Konto und keine E-Mail nötig. Du erhältst sofort ein Konto mit Recovery-Code und kannst optional direkt Benutzername & Passwort festlegen.'))}</p>
             <form onsubmit="event.preventDefault(); submitRegisterAccount();" class="sync-form-stack">
                 <div class="dialog-field">
-                    <label for="reg-display-name">Dein Name</label>
-                    <input type="text" id="reg-display-name" placeholder="z. B. Luca" maxlength="40" required>
+                    <label for="reg-display-name">${escapeHtml(syncTr('acc_reg_name_label', 'Dein Name'))}</label>
+                    <input type="text" id="reg-display-name" placeholder="${escapeHtml(syncTr('acc_reg_name_placeholder', 'z. B. Luca'))}" maxlength="40" required>
                 </div>
                 <div class="dialog-field">
-                    <label for="reg-username">Benutzername (optional, für Passwort-Login)</label>
-                    <input type="text" id="reg-username" placeholder="z. B. luca_ch (3–24 Zeichen)" maxlength="24" autocomplete="username">
+                    <label for="reg-username">${escapeHtml(syncTr('acc_reg_username_label', 'Benutzername (optional, für Passwort-Login)'))}</label>
+                    <input type="text" id="reg-username" placeholder="${escapeHtml(syncTr('acc_reg_username_placeholder', 'z. B. luca_ch (3–24 Zeichen)'))}" maxlength="24" autocomplete="username">
                 </div>
                 <div class="dialog-field">
-                    <label for="reg-password">Passwort (optional, mind. 8 Zeichen)</label>
-                    <input type="password" id="reg-password" placeholder="Mindestens 8 Zeichen" autocomplete="new-password">
+                    <label for="reg-password">${escapeHtml(syncTr('acc_reg_password_label', 'Passwort (optional, mind. 8 Zeichen)'))}</label>
+                    <input type="password" id="reg-password" placeholder="${escapeHtml(syncTr('acc_reg_password_placeholder', 'Mindestens 8 Zeichen'))}" autocomplete="new-password">
                 </div>
                 <div class="dialog-actions">
-                    <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Abbrechen</button>
-                    <button type="submit" id="btn-submit-register" class="btn btn-primary">🚀 Konto erstellen</button>
+                    <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">${btnCancel}</button>
+                    <button type="submit" id="btn-submit-register" class="btn btn-primary">${escapeHtml(syncTr('acc_btn_create', '🚀 Konto erstellen'))}</button>
                 </div>
             </form>`;
     } else {
@@ -620,58 +632,58 @@ function renderAccountDialogBody() {
             ${pendingPreAuthBanner}
             <form onsubmit="event.preventDefault(); submitPasswordLogin();" class="sync-form-stack">
                 <fieldset>
-                    <legend>Mit Benutzername &amp; Passwort anmelden</legend>
+                    <legend>${escapeHtml(syncTr('acc_login_pw_legend', 'Mit Benutzername & Passwort anmelden'))}</legend>
                     <div class="dialog-field">
-                        <label for="login-username">Benutzername</label>
-                        <input type="text" id="login-username" placeholder="Dein Benutzername" maxlength="24" autocomplete="username" required>
+                        <label for="login-username">${escapeHtml(syncTr('acc_field_username', 'Benutzername'))}</label>
+                        <input type="text" id="login-username" placeholder="${escapeHtml(syncTr('acc_login_username_placeholder', 'Dein Benutzername'))}" maxlength="24" autocomplete="username" required>
                     </div>
                     <div class="dialog-field">
-                        <label for="login-password">Passwort oder Passphrase</label>
-                        <input type="password" id="login-password" placeholder="Passwort eingeben" autocomplete="current-password" required>
+                        <label for="login-password">${escapeHtml(syncTr('acc_field_password_or_phrase', 'Passwort oder Passphrase'))}</label>
+                        <input type="password" id="login-password" placeholder="${escapeHtml(syncTr('acc_login_password_placeholder', 'Passwort eingeben'))}" autocomplete="current-password" required>
                     </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" id="btn-submit-pw-login" class="btn btn-primary">🔓 Anmelden</button>
+                        <button type="submit" id="btn-submit-pw-login" class="btn btn-primary">${escapeHtml(syncTr('sync_btn_login', '🔓 Anmelden'))}</button>
                     </div>
                 </fieldset>
             </form>
             <form onsubmit="event.preventDefault(); submitRecoveryLogin();" class="sync-form-stack">
                 <fieldset>
-                    <legend>Mit Recovery-Code anmelden</legend>
+                    <legend>${escapeHtml(syncTr('acc_login_rec_legend', 'Mit Recovery-Code anmelden'))}</legend>
                     <div class="dialog-field">
-                        <label for="recover-code">Recovery-Code</label>
+                        <label for="recover-code">${escapeHtml(syncTr('acc_field_recovery_code', 'Recovery-Code'))}</label>
                         <input type="text" id="recover-code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
                     </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" id="btn-submit-recover" class="btn btn-outline">🔑 Mit Recovery-Code anmelden</button>
+                        <button type="submit" id="btn-submit-recover" class="btn btn-outline">${escapeHtml(syncTr('acc_btn_login_recovery', '🔑 Mit Recovery-Code anmelden'))}</button>
                     </div>
                 </fieldset>
             </form>
             <details class="recovery-update-details">
-                <summary>🔧 Passwort / Benutzername / Name per Recovery-Code ändern</summary>
+                <summary>${escapeHtml(syncTr('acc_rec_update_summary', '🔧 Passwort / Benutzername / Name per Recovery-Code ändern'))}</summary>
                 <form onsubmit="event.preventDefault(); submitUpdateWithRecovery();" class="sync-form-stack">
                     <div class="dialog-field">
-                        <label for="rec-upd-code">Recovery-Code (erforderlich)</label>
+                        <label for="rec-upd-code">${escapeHtml(syncTr('acc_rec_update_code_label', 'Recovery-Code (erforderlich)'))}</label>
                         <input type="text" id="rec-upd-code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
                     </div>
                     <div class="dialog-field">
-                        <label for="rec-upd-display-name">Neuer Anzeigename (optional)</label>
-                        <input type="text" id="rec-upd-display-name" placeholder="Leer lassen, um beizubehalten" maxlength="40">
+                        <label for="rec-upd-display-name">${escapeHtml(syncTr('acc_rec_update_name_label', 'Neuer Anzeigename (optional)'))}</label>
+                        <input type="text" id="rec-upd-display-name" placeholder="${escapeHtml(syncTr('acc_rec_update_keep_placeholder', 'Leer lassen, um beizubehalten'))}" maxlength="40">
                     </div>
                     <div class="dialog-field">
-                        <label for="rec-upd-username">Neuer Benutzername (optional)</label>
-                        <input type="text" id="rec-upd-username" placeholder="3–24 Zeichen (A–Z, 0–9, _ . -)" maxlength="24">
+                        <label for="rec-upd-username">${escapeHtml(syncTr('acc_rec_update_user_label', 'Neuer Benutzername (optional)'))}</label>
+                        <input type="text" id="rec-upd-username" placeholder="${escapeHtml(syncTr('acc_username_placeholder', '3–24 Zeichen (A–Z, 0–9, _ . -)'))}" maxlength="24">
                     </div>
                     <div class="dialog-field">
-                        <label for="rec-upd-password">Neues Passwort (optional, mind. 8 Zeichen)</label>
-                        <input type="password" id="rec-upd-password" placeholder="Mindestens 8 Zeichen" autocomplete="new-password">
+                        <label for="rec-upd-password">${escapeHtml(syncTr('acc_rec_update_pw_label', 'Neues Passwort (optional, mind. 8 Zeichen)'))}</label>
+                        <input type="password" id="rec-upd-password" placeholder="${escapeHtml(syncTr('acc_reg_password_placeholder', 'Mindestens 8 Zeichen'))}" autocomplete="new-password">
                     </div>
                     <div class="dialog-actions" style="justify-content:flex-start;">
-                        <button type="submit" id="btn-submit-rec-upd" class="btn btn-primary">💾 Kontodaten mit Recovery-Code aktualisieren</button>
+                        <button type="submit" id="btn-submit-rec-upd" class="btn btn-primary">${escapeHtml(syncTr('acc_btn_update_with_rec', '💾 Kontodaten mit Recovery-Code aktualisieren'))}</button>
                     </div>
                 </form>
             </details>
             <div class="dialog-actions">
-                <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                <button type="button" onclick="document.getElementById('account-dialog').close()" class="btn btn-secondary">${btnClose}</button>
             </div>`;
     }
 }
@@ -682,15 +694,15 @@ async function submitRegisterAccount() {
     const password = document.getElementById('reg-password')?.value || '';
 
     if ((username && !password) || (!username && password)) {
-        showToast('Für Passwort-Login bitte sowohl Benutzername als auch Passwort angeben.');
+        showToast(syncTr('acc_toast_need_both_creds', 'Für Passwort-Login bitte sowohl Benutzername als auch Passwort angeben.'));
         return;
     }
     if (username && !/^[A-Za-z0-9_.-]{3,24}$/.test(username)) {
-        showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+        showToast(syncTr('acc_toast_username_invalid', 'Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).'));
         return;
     }
     if (password && password.length < 8) {
-        showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+        showToast(syncTr('acc_toast_password_short', 'Passwort muss mindestens 8 Zeichen lang sein.'));
         return;
     }
 
@@ -716,7 +728,7 @@ async function submitRegisterAccount() {
                 });
                 syncState.user.username = username;
             } catch (credErr) {
-                credNotice = ` (Login-Daten: ${credErr.message})`;
+                credNotice = syncTr('acc_toast_login_data_err', ' (Login-Daten: {msg})', { msg: credErr.message });
             }
         }
 
@@ -724,8 +736,8 @@ async function submitRegisterAccount() {
         renderSyncBar();
         renderAccountDialogBody();
         showToast(inviteFlowState.pending && inviteFlowState.code
-            ? `Konto erstellt! Bitte Recovery-Code sichern und danach zur Gruppe (${inviteFlowState.code}) wechseln.${credNotice}`
-            : `Konto erstellt! Bitte Recovery-Code sichern.${credNotice}`);
+            ? syncTr('acc_toast_created_invite', 'Konto erstellt! Bitte Recovery-Code sichern und danach zur Gruppe ({code}) wechseln.{extra}', { code: inviteFlowState.code, extra: credNotice })
+            : syncTr('acc_toast_created', 'Konto erstellt! Bitte Recovery-Code sichern.{extra}', { extra: credNotice }));
         if (!inviteFlowState.pending && movies.length > 0) {
             await syncCloudNow({ silent: true });
         }
@@ -749,7 +761,7 @@ async function handlePendingInviteAfterAuth() {
     if (inviteFlowState.error) {
         showToast(inviteFlowState.error);
     } else if (inviteFlowState.code) {
-        showToast(`Einladungscode „${inviteFlowState.code}“ wurde vorausgefüllt.`);
+        showToast(syncTr('acc_toast_invite_prefilled', 'Einladungscode „{code}“ wurde vorausgefüllt.', { code: inviteFlowState.code }));
     }
 }
 
@@ -779,7 +791,7 @@ async function submitPasswordLogin() {
     const username = (document.getElementById('login-username')?.value || '').trim();
     const password = document.getElementById('login-password')?.value || '';
     if (!username || !password) {
-        showToast('Bitte Benutzername und Passwort eingeben.');
+        showToast(syncTr('acc_toast_need_login_fields', 'Bitte Benutzername und Passwort eingeben.'));
         return;
     }
     const btn = document.getElementById('btn-submit-pw-login');
@@ -790,7 +802,7 @@ async function submitPasswordLogin() {
             auth: false,
             body: { username, password }
         });
-        await finishAuthenticatedLogin(res, `Angemeldet als ${res.displayName}`);
+        await finishAuthenticatedLogin(res, syncTr('acc_toast_logged_in_as', 'Angemeldet als {name}', { name: res.displayName }));
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -808,7 +820,7 @@ async function submitRecoveryLogin() {
             auth: false,
             body: { recoveryCode }
         });
-        await finishAuthenticatedLogin(res, `Konto wiederhergestellt: ${res.displayName}`);
+        await finishAuthenticatedLogin(res, syncTr('acc_toast_recovered', 'Konto wiederhergestellt: {name}', { name: res.displayName }));
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -823,27 +835,27 @@ async function submitUpdateWithRecovery() {
     const new_password = document.getElementById('rec-upd-password')?.value || '';
 
     if (!recovery_key) {
-        showToast('Bitte deinen Recovery-Code eingeben.');
+        showToast(syncTr('acc_toast_need_recovery_code', 'Bitte deinen Recovery-Code eingeben.'));
         return;
     }
     const body = { recovery_key };
     if (new_display_name) body.new_display_name = new_display_name;
     if (new_username) {
         if (!/^[A-Za-z0-9_.-]{3,24}$/.test(new_username)) {
-            showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+            showToast(syncTr('acc_toast_username_invalid', 'Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).'));
             return;
         }
         body.new_username = new_username;
     }
     if (new_password) {
         if (new_password.length < 8) {
-            showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+            showToast(syncTr('acc_toast_password_short', 'Passwort muss mindestens 8 Zeichen lang sein.'));
             return;
         }
         body.new_password = new_password;
     }
     if (!new_display_name && !new_username && !new_password) {
-        showToast('Bitte mindestens ein Feld (Name, Benutzername oder Passwort) ausfüllen.');
+        showToast(syncTr('acc_toast_need_update_field', 'Bitte mindestens ein Feld (Name, Benutzername oder Passwort) ausfüllen.'));
         return;
     }
 
@@ -859,7 +871,7 @@ async function submitUpdateWithRecovery() {
         if (loginUserEl && res.username) loginUserEl.value = res.username;
         const pwEl = document.getElementById('rec-upd-password');
         if (pwEl) pwEl.value = '';
-        showToast('Kontodaten aktualisiert! Du kannst dich jetzt oben anmelden.');
+        showToast(syncTr('acc_toast_updated_with_rec', 'Kontodaten aktualisiert! Du kannst dich jetzt oben anmelden.'));
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -876,14 +888,14 @@ async function submitUpdateCredentials() {
     const payload = { displayName };
     if (username && username !== (syncState.user.username || '')) {
         if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username)) {
-            showToast('Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).');
+            showToast(syncTr('acc_toast_username_invalid', 'Benutzername muss 3–24 Zeichen lang sein (A–Z, 0–9, _ . -).'));
             return;
         }
         payload.username = username;
     }
     if (password) {
         if (password.length < 8) {
-            showToast('Passwort muss mindestens 8 Zeichen lang sein.');
+            showToast(syncTr('acc_toast_password_short', 'Passwort muss mindestens 8 Zeichen lang sein.'));
             return;
         }
         payload.password = password;
@@ -898,7 +910,7 @@ async function submitUpdateCredentials() {
         saveSyncState();
         renderSyncBar();
         renderAccountDialogBody();
-        showToast('Kontodaten gespeichert!');
+        showToast(syncTr('acc_toast_creds_saved', 'Kontodaten gespeichert!'));
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -909,6 +921,7 @@ async function submitUpdateCredentials() {
 function clearLocalSyncSession() {
     lastGeneratedRecoveryCode = null;
     lastCreatedInvite = null;
+    lastGroupsDialogState = null;
     syncGroupsCache = [];
     syncState = {
         token: null,
@@ -925,20 +938,20 @@ function clearLocalSyncSession() {
 }
 
 function logoutSyncAccount() {
-    if (!confirm('Auf diesem Gerät abmelden? Stelle sicher, dass du deinen Recovery-Code gesichert hast.')) return;
+    if (!confirm(syncTr('acc_confirm_logout', 'Auf diesem Gerät abmelden? Stelle sicher, dass du deinen Recovery-Code gesichert hast.'))) return;
     clearLocalSyncSession();
-    showToast('Abgemeldet. Lokale Filme bleiben erhalten.');
+    showToast(syncTr('acc_toast_logged_out', 'Abgemeldet. Lokale Filme bleiben erhalten.'));
 }
 
 async function deleteSyncAccount() {
     if (!isSyncAuthenticated()) return;
-    if (!confirm('Konto und alle eigenen Gruppen (inkl. synchronisierter Filme & Einladungen) dauerhaft vom Server löschen? Dies kann nicht rückgängig gemacht werden.')) return;
+    if (!confirm(syncTr('acc_confirm_delete', 'Konto und alle eigenen Gruppen (inkl. synchronisierter Filme & Einladungen) dauerhaft vom Server löschen? Dies kann nicht rückgängig gemacht werden.'))) return;
     const btn = document.getElementById('btn-delete-account');
     if (btn) btn.disabled = true;
     try {
         await syncApi('/auth/me', { method: 'DELETE' });
         clearLocalSyncSession();
-        showToast('Konto und eigene Gruppen dauerhaft vom Server gelöscht. Lokale Filme bleiben erhalten.');
+        showToast(syncTr('acc_toast_deleted', 'Konto und eigene Gruppen dauerhaft vom Server gelöscht. Lokale Filme bleiben erhalten.'));
     } catch (e) {
         showToast(e.message);
     } finally {
@@ -950,10 +963,26 @@ async function deleteSyncAccount() {
 // Gruppen, Einladungen & Rollenverwaltung (#groups-dialog)
 // ===================================================================
 
+let lastGroupsDialogState = null;
+
+function rerenderGroupsDialogIfOpen() {
+    const body = document.getElementById('groups-dialog-content');
+    if (!body || !lastGroupsDialogState) return;
+    const existingInput = document.getElementById('join-invite-code');
+    const preservedInput = existingInput ? existingInput.value : lastGroupsDialogState.options?.preservedInput;
+    renderGroupsDialogHtml(
+        body,
+        lastGroupsDialogState.activeGroup,
+        lastGroupsDialogState.members,
+        lastGroupsDialogState.invites,
+        { ...(lastGroupsDialogState.options || {}), preservedInput, skipFocus: true }
+    );
+}
+
 async function openGroupsDialog(options = {}) {
     if (!isSyncAuthenticated()) {
         openAccountDialog('register');
-        showToast('Bitte zuerst ein Konto erstellen oder anmelden.');
+        showToast(syncTr('acc_toast_need_account_for_groups', 'Bitte zuerst ein Konto erstellen oder anmelden.'));
         return;
     }
     const dlg = document.getElementById('groups-dialog');
@@ -966,7 +995,7 @@ async function refreshGroupsDialog(options = {}) {
     if (!body) return;
     const existingInput = document.getElementById('join-invite-code');
     const preservedInput = existingInput ? existingInput.value : undefined;
-    body.innerHTML = '<p class="hint">Lade Gruppen und Berechtigungen…</p>';
+    body.innerHTML = `<p class="hint">${escapeHtml(syncTr('grp_loading', 'Lade Gruppen und Berechtigungen…'))}</p>`;
 
     try {
         const res = await syncApi('/groups');
@@ -1008,37 +1037,40 @@ async function refreshGroupsDialog(options = {}) {
         body.innerHTML = `
             <p class="hint" style="color:var(--danger);">${escapeHtml(e.message)}</p>
             <div class="dialog-actions">
-                <button type="button" onclick="refreshGroupsDialog()" class="btn btn-outline">Erneut versuchen</button>
-                <button type="button" onclick="document.getElementById('groups-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                <button type="button" onclick="refreshGroupsDialog()" class="btn btn-outline">${escapeHtml(syncTr('grp_btn_retry', 'Erneut versuchen'))}</button>
+                <button type="button" onclick="document.getElementById('groups-dialog').close()" class="btn btn-secondary">${escapeHtml(syncTr('btn_close', 'Schliessen'))}</button>
             </div>`;
     }
 }
 
 function renderGroupsDialogHtml(container, activeGroup, members, invites, options = {}) {
+    lastGroupsDialogState = { activeGroup, members, invites, options };
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
+
     const groupsListHtml = syncGroupsCache.length
         ? syncGroupsCache.map(g => {
             const isActive = g.id === syncState.activeGroupId;
             const deleteBtn = g.role === 'head'
-                ? `<button type="button" onclick="deleteActiveGroup('${escapeHtml(g.id)}', '${escapeHtml(g.name)}')" class="btn btn-small btn-danger" title="Gruppe endgültig löschen">🗑️</button>`
+                ? `<button type="button" onclick="deleteActiveGroup('${escapeHtml(g.id)}', '${escapeHtml(g.name)}')" class="btn btn-small btn-danger" title="${escapeHtml(syncTr('grp_delete_title', 'Gruppe endgültig löschen'))}">🗑️</button>`
                 : '';
             return `
                 <div class="group-list-row ${isActive ? 'active' : ''}">
                     <div class="group-list-info">
                         <b>${escapeHtml(g.name)}</b>
-                        <span class="role-badge role-${escapeHtml(g.role)}">${escapeHtml(ROLE_LABELS[g.role] || g.role)}</span>
+                        <span class="role-badge role-${escapeHtml(g.role)}">${escapeHtml(syncRoleLabel(g.role))}</span>
                     </div>
                     <div class="group-row-actions">
                         <button type="button" onclick="selectSyncGroup('${escapeHtml(g.id)}')" class="btn btn-small ${isActive ? 'btn-success' : 'btn-outline'}">
-                            ${isActive ? '✓ Aktiv' : 'Öffnen'}
+                            ${escapeHtml(isActive ? syncTr('grp_status_active', '✓ Aktiv') : syncTr('grp_btn_open', 'Öffnen'))}
                         </button>
                         ${deleteBtn}
                     </div>
                 </div>`;
         }).join('')
-        : '<p class="hint">Du bist noch in keiner Gruppe. Erstelle eine neue Gruppe (du wirst Group Head) oder tritt mit einem Code bei.</p>';
+        : `<p class="hint">${escapeHtml(syncTr('grp_empty_hint', 'Du bist noch in keiner Gruppe. Erstelle eine neue Gruppe (du wirst Group Head) oder tritt mit einem Code bei.'))}</p>`;
 
     const localBtn = syncState.activeGroupId
-        ? `<button type="button" onclick="switchToLocalMode()" class="btn btn-small btn-outline" style="margin-top:8px;">☁️ Zurück zur persönlichen Cloud (ohne Gruppe)</button>`
+        ? `<button type="button" onclick="switchToLocalMode()" class="btn btn-small btn-outline" style="margin-top:8px;">${escapeHtml(syncTr('grp_btn_back_personal', '☁️ Zurück zur persönlichen Cloud (ohne Gruppe)'))}</button>`
         : '';
 
     let activeManageHtml = '';
@@ -1050,18 +1082,18 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
             const isSelf = m.userId === syncState.user.userId;
             const canEditThisMember = isAdmin && !isSelf && m.role !== 'head' && (isHead || m.role !== 'co_head');
             const roleControl = canEditThisMember ? `
-                <select onchange="changeMemberRole('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', this.value)" aria-label="Rolle ändern">
-                    <option value="viewer" ${m.role === 'viewer' ? 'selected' : ''}>👁️ Nur ansehen</option>
-                    <option value="editor" ${m.role === 'editor' ? 'selected' : ''}>✏️ Bearbeiten</option>
-                    ${isHead ? `<option value="co_head" ${m.role === 'co_head' ? 'selected' : ''}>🛡️ Co-Head</option>` : ''}
+                <select onchange="changeMemberRole('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', this.value)" aria-label="${escapeHtml(syncTr('grp_change_role_aria', 'Rolle ändern'))}">
+                    <option value="viewer" ${m.role === 'viewer' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('viewer'))}</option>
+                    <option value="editor" ${m.role === 'editor' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('editor'))}</option>
+                    ${isHead ? `<option value="co_head" ${m.role === 'co_head' ? 'selected' : ''}>${escapeHtml(syncRoleLabel('co_head'))}</option>` : ''}
                 </select>
-                <button type="button" onclick="removeGroupMember('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', '${escapeHtml(m.displayName)}')" class="btn btn-small btn-danger" title="Zugriff entziehen">🗑️</button>
-            ` : `<span class="role-badge role-${escapeHtml(m.role)}">${escapeHtml(ROLE_LABELS[m.role] || m.role)}</span>`;
+                <button type="button" onclick="removeGroupMember('${escapeHtml(activeGroup.id)}', '${escapeHtml(m.userId)}', '${escapeHtml(m.displayName)}')" class="btn btn-small btn-danger" title="${escapeHtml(syncTr('grp_revoke_access_title', 'Zugriff entziehen'))}">🗑️</button>
+            ` : `<span class="role-badge role-${escapeHtml(m.role)}">${escapeHtml(syncRoleLabel(m.role))}</span>`;
 
             return `
                 <div class="member-row">
                     <div class="member-info">
-                        <b>${escapeHtml(m.displayName)}</b>${isSelf ? ' <span class="hint">(Du)</span>' : ''}
+                        <b>${escapeHtml(m.displayName)}</b>${isSelf ? ` <span class="hint">${escapeHtml(syncTr('grp_member_you', '(Du)'))}</span>` : ''}
                         ${m.username ? `<div class="hint">@${escapeHtml(m.username)}</div>` : ''}
                     </div>
                     <div class="member-controls">${roleControl}</div>
@@ -1075,16 +1107,16 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                 : '';
             const inviteBox = lastCreatedInvite && lastCreatedInvite.groupId === activeGroup.id ? `
                 <div class="recovery-box">
-                    <div><b>Einladung erstellt (${escapeHtml(ROLE_LABELS[lastCreatedInvite.defaultRole] || lastCreatedInvite.defaultRole)}):</b></div>
-                    <div class="hint" style="margin-top:2px;">8-stelliger Code:</div>
+                    <div><b>${escapeHtml(syncTr('grp_invite_created_title', 'Einladung erstellt ({role}):', { role: syncRoleLabel(lastCreatedInvite.defaultRole) }))}</b></div>
+                    <div class="hint" style="margin-top:2px;">${escapeHtml(syncTr('grp_invite_code_label', '8-stelliger Code:'))}</div>
                     <div class="code-copy-row">
                         <code>${escapeHtml(lastCreatedInvite.inviteCode)}</code>
-                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastCreatedInvite.inviteCode)}', '8-stelliger Code kopiert')" class="btn btn-small btn-primary">📋 Code</button>
+                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(lastCreatedInvite.inviteCode)}', syncTr('grp_code_copied', '8-stelliger Code kopiert'))" class="btn btn-small btn-primary">${escapeHtml(syncTr('grp_btn_copy_code', '📋 Code'))}</button>
                     </div>
-                    <div class="hint" style="margin-top:4px;">Einladungs-Link:</div>
+                    <div class="hint" style="margin-top:4px;">${escapeHtml(syncTr('grp_invite_link_label', 'Einladungs-Link:'))}</div>
                     <div class="code-copy-row">
                         <code>${escapeHtml(inviteLink)}</code>
-                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(inviteLink)}', 'Einladungs-Link kopiert')" class="btn btn-small btn-outline">🔗 Link</button>
+                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(inviteLink)}', syncTr('grp_link_copied', 'Einladungs-Link kopiert'))" class="btn btn-small btn-outline">${escapeHtml(syncTr('grp_btn_copy_link', '🔗 Link'))}</button>
                     </div>
                 </div>` : '';
 
@@ -1092,54 +1124,58 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                 ? invites.map(inv => `
                     <div class="invite-row">
                         <div>
-                            <span class="role-badge role-${escapeHtml(inv.defaultRole)}">${escapeHtml(ROLE_LABELS[inv.defaultRole] || inv.defaultRole)}</span>
-                            <span class="hint"> · Genutzt: ${inv.uses}${inv.maxUses ? `/${inv.maxUses}` : ''} · Gültig bis ${new Date(inv.expiresAt).toLocaleDateString('de-CH')}</span>
+                            <span class="role-badge role-${escapeHtml(inv.defaultRole)}">${escapeHtml(syncRoleLabel(inv.defaultRole))}</span>
+                            <span class="hint">${escapeHtml(syncTr('grp_invite_meta', ' · Genutzt: {uses}{max} · Gültig bis {date}', {
+                                uses: inv.uses,
+                                max: inv.maxUses ? `/${inv.maxUses}` : '',
+                                date: new Date(inv.expiresAt).toLocaleDateString(langLocale)
+                            }))}</span>
                         </div>
-                        <button type="button" onclick="revokeGroupInvite('${escapeHtml(activeGroup.id)}', '${escapeHtml(inv.id)}')" class="btn btn-small btn-outline">Widerrufen</button>
+                        <button type="button" onclick="revokeGroupInvite('${escapeHtml(activeGroup.id)}', '${escapeHtml(inv.id)}')" class="btn btn-small btn-outline">${escapeHtml(syncTr('grp_btn_revoke', 'Widerrufen'))}</button>
                     </div>`).join('')
-                : '<p class="hint">Keine offenen Einladungen.</p>';
+                : `<p class="hint">${escapeHtml(syncTr('grp_no_open_invites', 'Keine offenen Einladungen.'))}</p>`;
 
             const headActions = isHead ? `
                 <div class="form-row" style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
-                    <input type="text" id="rename-group-input" value="${escapeHtml(activeGroup.name)}" maxlength="60" style="flex:1;" placeholder="Gruppenname">
-                    <button type="button" onclick="renameActiveGroup('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-outline">Umbenennen</button>
-                    <button type="button" onclick="deleteActiveGroup('${escapeHtml(activeGroup.id)}', '${escapeHtml(activeGroup.name)}')" class="btn btn-small btn-danger">Gruppe löschen</button>
+                    <input type="text" id="rename-group-input" value="${escapeHtml(activeGroup.name)}" maxlength="60" style="flex:1;" placeholder="${escapeHtml(syncTr('grp_rename_placeholder', 'Gruppenname'))}">
+                    <button type="button" onclick="renameActiveGroup('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-outline">${escapeHtml(syncTr('grp_btn_rename', 'Umbenennen'))}</button>
+                    <button type="button" onclick="deleteActiveGroup('${escapeHtml(activeGroup.id)}', '${escapeHtml(activeGroup.name)}')" class="btn btn-small btn-danger">${escapeHtml(syncTr('grp_btn_delete', 'Gruppe löschen'))}</button>
                 </div>` : '';
 
             adminSection = `
                 <fieldset>
-                    <legend>🔗 Einladungscode erstellen</legend>
+                    <legend>${escapeHtml(syncTr('grp_create_invite_legend', '🔗 Einladungscode erstellen'))}</legend>
                     <div class="invite-create-grid">
                         <div class="dialog-field">
-                            <label for="inv-role">Standard-Rolle</label>
+                            <label for="inv-role">${escapeHtml(syncTr('grp_inv_role_label', 'Standard-Rolle'))}</label>
                             <select id="inv-role">
-                                <option value="viewer">👁️ Nur ansehen</option>
-                                <option value="editor">✏️ Bearbeiten</option>
-                                ${isHead ? '<option value="co_head">🛡️ Co-Head</option>' : ''}
+                                <option value="viewer">${escapeHtml(syncRoleLabel('viewer'))}</option>
+                                <option value="editor">${escapeHtml(syncRoleLabel('editor'))}</option>
+                                ${isHead ? `<option value="co_head">${escapeHtml(syncRoleLabel('co_head'))}</option>` : ''}
                             </select>
                         </div>
                         <div class="dialog-field">
-                            <label for="inv-hours">Gültigkeit</label>
+                            <label for="inv-hours">${escapeHtml(syncTr('grp_inv_hours_label', 'Gültigkeit'))}</label>
                             <select id="inv-hours">
-                                <option value="24">24 Stunden</option>
-                                <option value="168" selected>7 Tage</option>
-                                <option value="720">30 Tage</option>
+                                <option value="24">${escapeHtml(syncTr('grp_inv_24h', '24 Stunden'))}</option>
+                                <option value="168" selected>${escapeHtml(syncTr('grp_inv_7d', '7 Tage'))}</option>
+                                <option value="720">${escapeHtml(syncTr('grp_inv_30d', '30 Tage'))}</option>
                             </select>
                         </div>
                         <div class="dialog-field">
-                            <label for="inv-max">Max. Nutzungen</label>
+                            <label for="inv-max">${escapeHtml(syncTr('grp_inv_max_label', 'Max. Nutzungen'))}</label>
                             <select id="inv-max">
-                                <option value="">Unbegrenzt</option>
-                                <option value="1">1 Mal</option>
-                                <option value="5">5 Mal</option>
-                                <option value="10">10 Mal</option>
+                                <option value="">${escapeHtml(syncTr('grp_inv_unlimited', 'Unbegrenzt'))}</option>
+                                <option value="1">${escapeHtml(syncTr('grp_inv_1x', '1 Mal'))}</option>
+                                <option value="5">${escapeHtml(syncTr('grp_inv_5x', '5 Mal'))}</option>
+                                <option value="10">${escapeHtml(syncTr('grp_inv_10x', '10 Mal'))}</option>
                             </select>
                         </div>
                     </div>
-                    <button type="button" onclick="createGroupInvite('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-primary" style="margin-top:8px;">➕ Einladungscode generieren</button>
+                    <button type="button" onclick="createGroupInvite('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-primary" style="margin-top:8px;">${escapeHtml(syncTr('grp_btn_generate_invite', '➕ Einladungscode generieren'))}</button>
                     ${inviteBox}
                     <div style="margin-top:10px;">
-                        <b style="font-size:0.85rem;">Offene Einladungen (${invites.length}):</b>
+                        <b style="font-size:0.85rem;">${escapeHtml(syncTr('grp_open_invites_heading', 'Offene Einladungen ({count}):', { count: invites.length }))}</b>
                         ${openInvites}
                     </div>
                     ${headActions}
@@ -1148,16 +1184,16 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
         }
 
         const leaveBtn = !isHead
-            ? `<button type="button" onclick="leaveGroupSelf('${escapeHtml(activeGroup.id)}', '${escapeHtml(activeGroup.name)}')" class="btn btn-small btn-danger" style="margin-top:8px;">🚪 Gruppe verlassen</button>`
+            ? `<button type="button" onclick="leaveGroupSelf('${escapeHtml(activeGroup.id)}', '${escapeHtml(activeGroup.name)}')" class="btn btn-small btn-danger" style="margin-top:8px;">${escapeHtml(syncTr('grp_btn_leave', '🚪 Gruppe verlassen'))}</button>`
             : '';
 
         activeManageHtml = `
             <fieldset>
-                <legend>Aktive Gruppe: ${escapeHtml(activeGroup.name)}</legend>
+                <legend>${escapeHtml(syncTr('grp_active_legend', 'Aktive Gruppe: {name}', { name: activeGroup.name }))}</legend>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                    <button type="button" onclick="syncCloudNow()" class="btn btn-small btn-success">🔄 Mit Cloud synchronisieren</button>
+                    <button type="button" onclick="syncCloudNow()" class="btn btn-small btn-success">${escapeHtml(syncTr('sync_btn_sync_now', '🔄 Mit Cloud synchronisieren'))}</button>
                 </div>
-                <b style="font-size:0.9rem;">Mitglieder (${members.length}):</b>
+                <b style="font-size:0.9rem;">${escapeHtml(syncTr('grp_members_heading', 'Mitglieder ({count}):', { count: members.length }))}</b>
                 <div class="members-list">${memberRows}</div>
                 ${leaveBtn}
             </fieldset>
@@ -1166,7 +1202,7 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
 
     container.innerHTML = `
         <fieldset>
-            <legend>Meine Gruppen</legend>
+            <legend>${escapeHtml(syncTr('grp_my_groups_legend', 'Meine Gruppen'))}</legend>
             <div class="groups-list">${groupsListHtml}</div>
             ${localBtn}
         </fieldset>
@@ -1175,20 +1211,20 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
 
         <div class="export-grid">
             <fieldset>
-                <legend>👑 Neue Gruppe erstellen (als Group Head)</legend>
+                <legend>${escapeHtml(syncTr('grp_new_group_legend', '👑 Neue Gruppe erstellen (als Group Head)'))}</legend>
                 <form onsubmit="event.preventDefault(); createNewSyncGroup();" class="sync-form-stack">
-                    <input type="text" id="new-group-name" placeholder="z. B. Familie Filmsammlung" maxlength="60" required>
+                    <input type="text" id="new-group-name" placeholder="${escapeHtml(syncTr('grp_new_group_placeholder', 'z. B. Familie Filmsammlung'))}" maxlength="60" required>
                     ${movies.length > 0 ? `
                     <label class="checkbox-inline">
                         <input type="checkbox" id="new-group-upload-local" checked>
-                        <span>Aktuelle ${movies.length} Filme direkt hochladen</span>
+                        <span>${escapeHtml(syncTr('grp_upload_local_label', 'Aktuelle {count} Filme direkt hochladen', { count: movies.length }))}</span>
                     </label>` : ''}
-                    <button type="submit" class="btn btn-small btn-primary">➕ Gruppe erstellen</button>
+                    <button type="submit" class="btn btn-small btn-primary">${escapeHtml(syncTr('grp_btn_create_group', '➕ Gruppe erstellen'))}</button>
                 </form>
             </fieldset>
 
             <fieldset>
-                <legend>🎟️ Gruppe per Code oder Link beitreten</legend>
+                <legend>${escapeHtml(syncTr('grp_join_legend', '🎟️ Gruppe per Code oder Link beitreten'))}</legend>
                 <form onsubmit="event.preventDefault(); joinSyncGroupByCode();" class="sync-form-stack">
                     <input type="text" id="join-invite-code" value="${escapeHtml(
                         inviteFlowState.pending
@@ -1196,19 +1232,19 @@ function renderGroupsDialogHtml(container, activeGroup, members, invites, option
                             : (options.preservedInput !== undefined
                                 ? options.preservedInput
                                 : (inviteFlowState.userEdited || inviteFlowState.error ? (inviteFlowState.draftValue || '') : ''))
-                    )}" oninput="onJoinInviteInputChange(this.value)" placeholder="8-stelligen Code oder Einladungs-Link einfügen" required>
+                    )}" oninput="onJoinInviteInputChange(this.value)" placeholder="${escapeHtml(syncTr('grp_join_placeholder', '8-stelligen Code oder Einladungs-Link einfügen'))}" required>
                     <p id="join-invite-feedback" class="hint" style="display:none; margin:0;"></p>
-                    <button type="submit" id="btn-join-group-submit" class="btn btn-small btn-outline">✅ Beitreten</button>
+                    <button type="submit" id="btn-join-group-submit" class="btn btn-small btn-outline">${escapeHtml(syncTr('grp_btn_join', '✅ Beitreten'))}</button>
                 </form>
             </fieldset>
         </div>
 
         <div class="dialog-actions">
-            <button type="button" onclick="document.getElementById('groups-dialog').close()" class="btn btn-secondary">Schliessen</button>
+            <button type="button" onclick="document.getElementById('groups-dialog').close()" class="btn btn-secondary">${escapeHtml(syncTr('btn_close', 'Schliessen'))}</button>
         </div>`;
 
     applyInviteStateToJoinInput({
-        focus: !!options.focusInvite || !!inviteFlowState.pending,
+        focus: !options.skipFocus && (!!options.focusInvite || !!inviteFlowState.pending),
         preservedValue: options.preservedInput
     });
 }
@@ -1227,7 +1263,7 @@ async function createNewSyncGroup() {
 
         if (uploadLocal && movies.length > 0) {
             await syncPushMoviesChunked(created.id, movies, (done, total) => {
-                showToast(`Lade Filme hoch: ${done}/${total}…`);
+                showToast(syncTr('grp_toast_uploading', 'Lade Filme hoch: {done}/{total}…', { done, total }));
             });
             syncState.lastSyncedAt = Date.now();
             saveSyncState();
@@ -1235,7 +1271,7 @@ async function createNewSyncGroup() {
             await syncPullFromGroup(created.id, { silent: true });
         }
 
-        showToast(`Gruppe „${created.name}“ erstellt (du bist Group Head).`);
+        showToast(syncTr('grp_toast_created', 'Gruppe „{name}“ erstellt (du bist Group Head).', { name: created.name }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1249,7 +1285,7 @@ async function joinSyncGroupByCode(rawOverride) {
         : (inputEl?.value || '');
     const details = parseInviteDetails(raw);
     if (!details.code) {
-        const msg = details.error || 'Bitte gültigen 8-stelligen Code oder Einladungs-Link eingeben.';
+        const msg = details.error || syncTr('grp_toast_invalid_code', 'Bitte gültigen 8-stelligen Code oder Einladungs-Link eingeben.');
         inviteAppliedNotice = null;
         inviteFlowState.error = msg;
         inviteFlowState.pending = false;
@@ -1271,7 +1307,9 @@ async function joinSyncGroupByCode(rawOverride) {
         clearInviteFlowState();
         if (inputEl) inputEl.value = '';
         await selectSyncGroup(joined.groupId);
-        showToast(joined.alreadyMember ? 'Du bist bereits in dieser Gruppe.' : `Gruppe beigetreten (${ROLE_LABELS[joined.role] || joined.role})!`);
+        showToast(joined.alreadyMember
+            ? syncTr('grp_toast_already_member', 'Du bist bereits in dieser Gruppe.')
+            : syncTr('grp_toast_joined', 'Gruppe beigetreten ({role})!', { role: syncRoleLabel(joined.role) }));
         await refreshGroupsDialog();
     } catch (e) {
         inviteAppliedNotice = null;
@@ -1296,14 +1334,14 @@ async function selectSyncGroup(groupId) {
     const res = await syncApi(`/groups/${encodeURIComponent(groupId)}/movies`);
     const groupInfo = syncGroupsCache.find(g => g.id === groupId);
     syncState.activeGroupId = groupId;
-    syncState.activeGroupName = groupInfo ? groupInfo.name : 'Gruppe';
+    syncState.activeGroupName = groupInfo ? groupInfo.name : syncTr('sync_group_fallback', 'Gruppe');
     syncState.activeGroupRole = res.role;
     syncState.lastSyncedAt = Date.now();
     saveSyncState();
 
     const cloudMovies = Array.isArray(res.movies) ? res.movies : [];
     if (cloudMovies.length === 0 && movies.length > 0 && canWriteSyncGroup()) {
-        if (confirm(`Die Gruppe „${syncState.activeGroupName}“ ist noch leer. Möchtest du deine ${movies.length} lokalen Filme jetzt in diese Gruppe hochladen?`)) {
+        if (confirm(syncTr('grp_confirm_upload_empty', 'Die Gruppe „{name}“ ist noch leer. Möchtest du deine {count} lokalen Filme jetzt in diese Gruppe hochladen?', { name: syncState.activeGroupName, count: movies.length }))) {
             await syncPushMoviesChunked(groupId, movies);
             await syncPullFromGroup(groupId, { silent: true });
             await refreshGroupsDialog();
@@ -1318,7 +1356,7 @@ async function selectSyncGroup(groupId) {
     translateUntranslatedStoredTriggers();
     renderSyncBar();
     applyRolePermissionsUI();
-    showToast(`Gruppe „${syncState.activeGroupName}“ geladen (${movies.length} Filme).`);
+    showToast(syncTr('grp_toast_loaded', 'Gruppe „{name}“ geladen ({count} Filme).', { name: syncState.activeGroupName, count: movies.length }));
     await refreshGroupsDialog();
 }
 
@@ -1330,7 +1368,7 @@ function switchToLocalMode() {
     renderSyncBar();
     applyRolePermissionsUI();
     refreshGroupsDialog();
-    showToast('Persönliche Cloud aktiv (Synchronisation ohne Gruppe).');
+    showToast(syncTr('grp_toast_personal_active', 'Persönliche Cloud aktiv (Synchronisation ohne Gruppe).'));
     syncCloudNow({ silent: true });
 }
 
@@ -1346,7 +1384,7 @@ async function createGroupInvite(groupId) {
             body: { defaultRole, expiresHours, maxUses }
         });
         lastCreatedInvite = { groupId, ...inv };
-        showToast('Einladungscode erstellt.');
+        showToast(syncTr('grp_toast_invite_created', 'Einladungscode erstellt.'));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1356,7 +1394,7 @@ async function createGroupInvite(groupId) {
 async function revokeGroupInvite(groupId, inviteId) {
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}/invites/${encodeURIComponent(inviteId)}`, { method: 'DELETE' });
-        showToast('Einladung widerrufen.');
+        showToast(syncTr('grp_toast_invite_revoked', 'Einladung widerrufen.'));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1369,7 +1407,7 @@ async function changeMemberRole(groupId, targetUserId, nextRole) {
             method: 'PATCH',
             body: { role: nextRole }
         });
-        showToast(`Rolle geändert auf: ${ROLE_LABELS[nextRole] || nextRole}`);
+        showToast(syncTr('grp_toast_role_changed', 'Rolle geändert auf: {role}', { role: syncRoleLabel(nextRole) }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1378,10 +1416,10 @@ async function changeMemberRole(groupId, targetUserId, nextRole) {
 }
 
 async function removeGroupMember(groupId, targetUserId, displayName) {
-    if (!confirm(`Zugriff für „${displayName}“ wirklich entziehen?`)) return;
+    if (!confirm(syncTr('grp_confirm_remove_member', 'Zugriff für „{name}“ wirklich entziehen?', { name: displayName }))) return;
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(targetUserId)}`, { method: 'DELETE' });
-        showToast(`${displayName} wurde entfernt.`);
+        showToast(syncTr('grp_toast_member_removed', '{name} wurde entfernt.', { name: displayName }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1395,7 +1433,7 @@ async function renameActiveGroup(groupId) {
         const r = await syncApi(`/groups/${encodeURIComponent(groupId)}`, { method: 'PATCH', body: { name } });
         syncState.activeGroupName = r.name;
         saveSyncState();
-        showToast(`Gruppe umbenannt in „${r.name}“.`);
+        showToast(syncTr('grp_toast_renamed', 'Gruppe umbenannt in „{name}“.', { name: r.name }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1403,7 +1441,7 @@ async function renameActiveGroup(groupId) {
 }
 
 async function deleteActiveGroup(groupId, name) {
-    if (!confirm(`Gruppe „${name}“ inklusive aller synchronisierten Filme und Einladungen endgültig vom Server löschen?`)) return;
+    if (!confirm(syncTr('grp_confirm_delete', 'Gruppe „{name}“ inklusive aller synchronisierten Filme und Einladungen endgültig vom Server löschen?', { name }))) return;
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}`, { method: 'DELETE' });
         if (syncState.activeGroupId === groupId) {
@@ -1412,7 +1450,7 @@ async function deleteActiveGroup(groupId, name) {
             syncState.activeGroupRole = null;
             saveSyncState();
         }
-        showToast(`Gruppe „${name}“ dauerhaft gelöscht.`);
+        showToast(syncTr('grp_toast_deleted', 'Gruppe „{name}“ dauerhaft gelöscht.', { name }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1420,14 +1458,14 @@ async function deleteActiveGroup(groupId, name) {
 }
 
 async function leaveGroupSelf(groupId, name) {
-    if (!confirm(`Gruppe „${name}“ wirklich verlassen?`)) return;
+    if (!confirm(syncTr('grp_confirm_leave', 'Gruppe „{name}“ wirklich verlassen?', { name }))) return;
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(syncState.user.userId)}`, { method: 'DELETE' });
         syncState.activeGroupId = null;
         syncState.activeGroupName = null;
         syncState.activeGroupRole = null;
         saveSyncState();
-        showToast(`Du hast „${name}“ verlassen.`);
+        showToast(syncTr('grp_toast_left', 'Du hast „{name}“ verlassen.', { name }));
         await refreshGroupsDialog();
     } catch (e) {
         showToast(e.message);
@@ -1826,7 +1864,7 @@ async function syncOnCollectionReplaced(removedMovies, currentMovies) {
         saveSyncState();
         renderSyncBar();
     } catch (e) {
-        showToast(`Cloud-Abgleich fehlgeschlagen: ${e.message}`);
+        showToast(syncTr('grp_sync_failed', 'Cloud-Abgleich fehlgeschlagen: {msg}', { msg: e.message }));
     }
 }
 
@@ -1863,44 +1901,48 @@ async function loadGroupShares(groupId) {
 }
 
 function renderPublicSharesFieldset(activeGroup) {
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
     if (!sharesEndpointSupported) {
         return `
             <fieldset>
-                <legend>🌐 Öffentlicher Lese-Link (ohne Konto)</legend>
-                <p class="hint" style="margin:0;">Noch nicht auf dem Cloudflare Worker aktiviert. Führe zuerst <code>migration_002_features.sql</code> aus und binde <code>addons/features.js</code> in den Worker ein.</p>
+                <legend>${escapeHtml(syncTr('share_legend', '🌐 Öffentlicher Lese-Link (ohne Konto)'))}</legend>
+                <p class="hint" style="margin:0;">${syncTr('share_not_enabled', 'Noch nicht auf dem Cloudflare Worker aktiviert. Führe zuerst <code>migration_002_features.sql</code> aus und binde <code>addons/features.js</code> in den Worker ein.')}</p>
             </fieldset>`;
     }
 
     const shareRows = groupSharesCache.length
         ? groupSharesCache.map(s => {
-            const label = s.label ? escapeHtml(s.label) : 'Freigabe-Link';
-            const created = s.createdAt ? new Date(s.createdAt).toLocaleDateString('de-CH') : '';
-            const expires = s.expiresAt ? ` · Gültig bis ${new Date(s.expiresAt).toLocaleDateString('de-CH')}` : ' · Ohne Ablauf';
+            const label = s.label ? escapeHtml(s.label) : escapeHtml(syncTr('share_default_label', 'Freigabe-Link'));
+            const created = s.createdAt ? new Date(s.createdAt).toLocaleDateString(langLocale) : '';
+            const expires = s.expiresAt
+                ? syncTr('share_expires_on', ' · Gültig bis {date}', { date: new Date(s.expiresAt).toLocaleDateString(langLocale) })
+                : syncTr('share_no_expiry', ' · Ohne Ablauf');
+            const createdLabel = created ? syncTr('share_created_on', 'Erstellt {date}', { date: created }) : '';
             const url = s.token ? buildPublicShareLink(s.token) : '';
             const copyBtn = url
-                ? `<button type="button" onclick="copyTextToClipboard('${escapeHtml(url)}', 'Lese-Link kopiert')" class="btn btn-small btn-outline">🔗 Kopieren</button>`
+                ? `<button type="button" onclick="copyTextToClipboard('${escapeHtml(url)}', syncTr('share_copied', 'Lese-Link kopiert'))" class="btn btn-small btn-outline">${escapeHtml(syncTr('share_btn_copy', '🔗 Kopieren'))}</button>`
                 : '';
             return `
                 <div class="share-row">
                     <div>
                         <b>${label}</b>
-                        <div class="hint">${created ? `Erstellt ${created}` : ''}${expires}</div>
+                        <div class="hint">${escapeHtml(createdLabel)}${escapeHtml(expires)}</div>
                     </div>
                     <div class="group-row-actions">
                         ${copyBtn}
-                        <button type="button" onclick="revokeGroupShare('${escapeHtml(activeGroup.id)}', '${escapeHtml(s.id)}')" class="btn btn-small btn-danger">Widerrufen</button>
+                        <button type="button" onclick="revokeGroupShare('${escapeHtml(activeGroup.id)}', '${escapeHtml(s.id)}')" class="btn btn-small btn-danger">${escapeHtml(syncTr('grp_btn_revoke', 'Widerrufen'))}</button>
                     </div>
                 </div>`;
         }).join('')
-        : '<p class="hint">Keine aktiven öffentlichen Lese-Links.</p>';
+        : `<p class="hint">${escapeHtml(syncTr('share_none_active', 'Keine aktiven öffentlichen Lese-Links.'))}</p>`;
 
     return `
         <fieldset>
-            <legend>🌐 Öffentlicher Lese-Link (ohne Konto)</legend>
-            <p class="hint" style="margin-top:0;">Freunde können deine Liste im Browser ansehen, ohne ein Konto zu erstellen oder deiner Gruppe beizutreten. Jederzeit widerrufbar.</p>
+            <legend>${escapeHtml(syncTr('share_legend', '🌐 Öffentlicher Lese-Link (ohne Konto)'))}</legend>
+            <p class="hint" style="margin-top:0;">${escapeHtml(syncTr('share_intro', 'Freunde können deine Liste im Browser ansehen, ohne ein Konto zu erstellen oder deiner Gruppe beizutreten. Jederzeit widerrufbar.'))}</p>
             <div class="share-create-row">
-                <input type="text" id="share-label-input" placeholder="Bezeichnung (z. B. Für Familie)" maxlength="60" style="flex:1;">
-                <button type="button" onclick="createGroupShare('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-primary">➕ Lese-Link erstellen</button>
+                <input type="text" id="share-label-input" placeholder="${escapeHtml(syncTr('share_label_placeholder', 'Bezeichnung (z. B. Für Familie)'))}" maxlength="60" style="flex:1;">
+                <button type="button" onclick="createGroupShare('${escapeHtml(activeGroup.id)}')" class="btn btn-small btn-primary">${escapeHtml(syncTr('share_btn_create', '➕ Lese-Link erstellen'))}</button>
             </div>
             <div id="share-created-box"></div>
             <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
@@ -1916,7 +1958,7 @@ async function createGroupShare(groupId) {
     try {
         const res = await syncApi(`/groups/${encodeURIComponent(groupId)}/shares`, {
             method: 'POST',
-            body: { label: label || 'Freigabe-Link' }
+            body: { label: label || syncTr('share_default_label', 'Freigabe-Link') }
         });
         const token = res && (res.token || (res.share && res.share.token));
         await refreshGroupsDialog();
@@ -1926,30 +1968,30 @@ async function createGroupShare(groupId) {
             if (box) {
                 box.innerHTML = `
                     <div class="recovery-box" style="margin-top:8px;">
-                        <div><b>Neuer Lese-Link erstellt:</b></div>
+                        <div><b>${escapeHtml(syncTr('share_new_created', 'Neuer Lese-Link erstellt:'))}</b></div>
                         <div class="code-copy-row">
                             <code>${escapeHtml(link)}</code>
-                            <button type="button" onclick="copyTextToClipboard('${escapeHtml(link)}', 'Lese-Link kopiert')" class="btn btn-small btn-primary">📋 Kopieren</button>
+                            <button type="button" onclick="copyTextToClipboard('${escapeHtml(link)}', syncTr('share_copied', 'Lese-Link kopiert'))" class="btn btn-small btn-primary">${escapeHtml(syncTr('btn_copy', '📋 Kopieren'))}</button>
                         </div>
                     </div>`;
             }
-            showToast('Öffentlicher Lese-Link erstellt.');
+            showToast(syncTr('share_toast_created', 'Öffentlicher Lese-Link erstellt.'));
         }
     } catch (e) {
-        showToast(e.message || 'Lese-Link konnte nicht erstellt werden.');
+        showToast(e.message || syncTr('share_toast_create_failed', 'Lese-Link konnte nicht erstellt werden.'));
     }
 }
 
 async function revokeGroupShare(groupId, shareId) {
     if (!groupId || !shareId || !isSyncAuthenticated()) return;
-    if (!confirm('Möchtest du diesen öffentlichen Lese-Link wirklich sofort widerrufen?')) return;
+    if (!confirm(syncTr('share_confirm_revoke', 'Möchtest du diesen öffentlichen Lese-Link wirklich sofort widerrufen?'))) return;
     try {
         await syncApi(`/groups/${encodeURIComponent(groupId)}/shares/${encodeURIComponent(shareId)}`, {
             method: 'DELETE'
         });
-        showToast('Lese-Link widerrufen.');
+        showToast(syncTr('share_toast_revoked', 'Lese-Link widerrufen.'));
         await refreshGroupsDialog();
     } catch (e) {
-        showToast(e.message || 'Widerrufen fehlgeschlagen.');
+        showToast(e.message || syncTr('share_toast_revoke_failed', 'Widerrufen fehlgeschlagen.'));
     }
 }

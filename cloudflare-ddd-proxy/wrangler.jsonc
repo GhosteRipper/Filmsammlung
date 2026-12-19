@@ -1,0 +1,8 @@
+{
+  "name": "ddd-proxy",
+  "main": "ddd-proxy.js",
+  "compatibility_date": "2025-01-01",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://filmsammlung.local,https://filmsammlung.github.io"
+  }
+}
