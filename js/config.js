@@ -744,7 +744,9 @@ function updateTranslationCacheStatus() {
     const el = document.getElementById('translation-cache-status');
     if (!el) return;
     const count = Object.keys(loadTranslationCache()).length;
-    el.textContent = `Gespeicherte de-CH Übersetzungen im Browser-Cache: ${count}`;
+    el.textContent = typeof t === 'function'
+        ? t('trans_cache_status', 'Gespeicherte de-CH Übersetzungen im Browser-Cache: {count}', { count })
+        : `Gespeicherte de-CH Übersetzungen im Browser-Cache: ${count}`;
 }
 
 function exportTranslationCache() {
@@ -957,11 +959,19 @@ function saveSetting(key, value) {
             break;
     }
 
-    showToast(`Einstellung gespeichert: ${key}`);
+    const msg = typeof t === 'function'
+        ? t('toast_setting_saved', `Einstellung gespeichert: ${key}`, { key })
+        : `Einstellung gespeichert: ${key}`;
+    showToast(msg);
 }
 
 function loadSettingsToUI() {
     try {
+        const langSelect = document.getElementById('language-select');
+        if (langSelect && typeof getAppLanguage === 'function') {
+            langSelect.value = getAppLanguage();
+        }
+
         const themeSelect = document.getElementById('theme-select');
         if (themeSelect) themeSelect.value = settings.theme;
 

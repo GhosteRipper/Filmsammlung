@@ -12,8 +12,8 @@
 <body>
     <header class="app-header">
         <div class="container">
-            <h1>🎬 Filmsammlung</h1>
-            <p>Filmtitel eingeben – FSK-Freigabe, Genre, Jahr und Triggerwarnungen (DoesTheDogDie) werden automatisch online gesucht. Sortieren, filtern, fehlende Teile von Filmreihen finden und als Excel/CSV exportieren.</p>
+            <h1 data-i18n="header_title">🎬 Filmsammlung</h1>
+            <p data-i18n="header_subtitle">Filmtitel eingeben – FSK-Freigabe, Genre, Jahr und Triggerwarnungen (DoesTheDogDie) werden automatisch online gesucht. Sortieren, filtern, fehlende Teile von Filmreihen finden und als Excel/CSV exportieren.</p>
             <div class="fsk-legend">
                 <span class="fsk-badge fsk-0">FSK 0</span>
                 <span class="fsk-badge fsk-6">FSK 6</span>
@@ -27,26 +27,26 @@
     <main class="container">
         <!-- Add Movies Section -->
         <section class="card add-section">
-            <h2>Filme hinzufügen</h2>
+            <h2 data-i18n="add_section_title">Filme hinzufügen</h2>
             <div class="add-grid">
                 <div class="input-area">
-                    <label for="titles-input">Filmtitel (einer pro Zeile)</label>
-                    <textarea id="titles-input" rows="5" placeholder="Der König der Löwen&#10;Titanic (1997)&#10;Inception&#10;Dune (2021)"></textarea>
-                    <p class="hint">Tipp: Jahr in Klammern hinzufügen bei gleichnamigen Filmen.</p>
+                    <label for="titles-input" data-i18n="titles_label">Filmtitel (einer pro Zeile)</label>
+                    <textarea id="titles-input" rows="5" data-i18n-placeholder="titles_placeholder" placeholder="Der König der Löwen&#10;Titanic (1997)&#10;Inception&#10;Dune (2021)"></textarea>
+                    <p class="hint" data-i18n="titles_hint">Tipp: Jahr in Klammern hinzufügen bei gleichnamigen Filmen.</p>
                     <div class="progress-bar" id="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
                 </div>
                 <div class="action-buttons">
-                    <button id="btn-add-movies" onclick="addMovies()" class="btn btn-primary btn-large">🔍 Suchen &amp; hinzufügen</button>
-                    <button id="btn-scan-barcode" type="button" onclick="startBarcodeScan()" class="btn btn-secondary btn-large" title="DVD-, Blu-ray- oder QR-Code scannen">📷 Barcode &amp; QR scannen</button>
-                    <label id="label-import-xlsx" for="file-input" class="btn btn-secondary btn-large">📁 Liste importieren (.xlsx)</label>
+                    <button id="btn-add-movies" onclick="addMovies()" class="btn btn-primary btn-large" data-i18n="btn_add_movies">🔍 Suchen &amp; hinzufügen</button>
+                    <button id="btn-scan-barcode" type="button" onclick="startBarcodeScan()" class="btn btn-secondary btn-large" data-i18n="btn_scan_barcode" data-i18n-title="btn_scan_barcode_title" title="DVD-, Blu-ray- oder QR-Code scannen">📷 Barcode &amp; QR scannen</button>
+                    <label id="label-import-xlsx" for="file-input" class="btn btn-secondary btn-large" data-i18n="btn_import_xlsx">📁 Liste importieren (.xlsx)</label>
                     <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="importFile(event)">
-                    <button onclick="exportToXlsx()" class="btn btn-success btn-large">📥 Als Excel exportieren</button>
-                    <button onclick="exportToCsv()" class="btn btn-outline btn-large">📄 Als CSV exportieren</button>
+                    <button onclick="exportToXlsx()" class="btn btn-success btn-large" data-i18n="btn_export_xlsx">📥 Als Excel exportieren</button>
+                    <button onclick="exportToCsv()" class="btn btn-outline btn-large" data-i18n="btn_export_csv">📄 Als CSV exportieren</button>
                     <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">
-                    <button onclick="saveCollection()" class="btn btn-secondary">💾 Sammlung speichern (.json)</button>
-                    <label id="label-load-json" for="collection-input" class="btn btn-outline">📤 Sammlung laden (.json)</label>
+                    <button onclick="saveCollection()" class="btn btn-secondary" data-i18n="btn_save_json">💾 Sammlung speichern (.json)</button>
+                    <label id="label-load-json" for="collection-input" class="btn btn-outline" data-i18n="btn_load_json">📤 Sammlung laden (.json)</label>
                     <input type="file" id="collection-input" accept=".json,application/json,text/plain" style="display:none;" onchange="loadCollection(event)">
                 </div>
             </div>
@@ -54,29 +54,29 @@
 
         <!-- Filters & Controls -->
         <section class="card filter-section">
-            <h2>Filtern &amp; Sortieren</h2>
+            <h2 data-i18n="filter_section_title">Filtern &amp; Sortieren</h2>
             
             <div class="filter-row">
-                <input type="search" id="search-input" placeholder="In der Liste suchen (Titel, Regie, Genre...)" 
+                <input type="search" id="search-input" data-i18n-placeholder="search_placeholder" placeholder="In der Liste suchen (Titel, Regie, Genre...)" 
                        oninput="applyFilters()" style="flex:1;">
                 <select id="genre-filter" onchange="applyFilters()">
-                    <option value="">Alle Genres</option>
+                    <option value="" data-i18n="filter_all_genres">Alle Genres</option>
                 </select>
                 <select id="shelf-filter" onchange="applyFilters()">
-                    <option value="">Alle Regal-Fächer</option>
+                    <option value="" data-i18n="filter_all_shelves">Alle Regal-Fächer</option>
                 </select>
                 <select id="group-by" onchange="applyFilters()">
-                    <option value="">Nicht gruppieren</option>
-                    <option value="fsk">Nach FSK gruppieren</option>
-                    <option value="genre">Nach Genre gruppieren</option>
-                    <option value="shelf">Nach Sortierung (Regal) gruppieren</option>
+                    <option value="" data-i18n="group_none">Nicht gruppieren</option>
+                    <option value="fsk" data-i18n="group_fsk">Nach FSK gruppieren</option>
+                    <option value="genre" data-i18n="group_genre">Nach Genre gruppieren</option>
+                    <option value="shelf" data-i18n="group_shelf">Nach Sortierung (Regal) gruppieren</option>
                 </select>
             </div>
 
             <div class="filter-row" style="margin-top:12px;">
-                <label>FSK filtern:</label>
+                <label data-i18n="filter_fsk_label">FSK filtern:</label>
                 <div class="fsk-chips" id="fsk-chips">
-                    <button class="chip active" data-fsk="" onclick="toggleFskFilter('')">Alle</button>
+                    <button class="chip active" data-fsk="" onclick="toggleFskFilter('')" data-i18n="chip_all">Alle</button>
                     <button class="chip fsk-0" data-fsk="0" onclick="toggleFskFilter(0)">FSK 0</button>
                     <button class="chip fsk-6" data-fsk="6" onclick="toggleFskFilter(6)">FSK 6</button>
                     <button class="chip fsk-12" data-fsk="12" onclick="toggleFskFilter(12)">FSK 12</button>
@@ -86,32 +86,32 @@
             </div>
 
             <div class="filter-row" style="margin-top:12px;">
-                <label>Sortieren:</label>
+                <label data-i18n="sort_label">Sortieren:</label>
                 <select id="sort-by" onchange="setSortFromSelect(this.value)">
-                    <option value="title-asc">Titel (A-Z)</option>
-                    <option value="title-desc">Titel (Z-A)</option>
-                    <option value="year-desc">Jahr (neueste zuerst)</option>
-                    <option value="year-asc">Jahr (älteste zuerst)</option>
-                    <option value="fsk-asc">FSK (niedrigste zuerst)</option>
-                    <option value="shelf-asc">Sortierung (Regal-Fach)</option>
-                    <option value="triggers-asc">Triggerwarnungen (wenigste zuerst)</option>
-                    <option value="triggers-desc">Triggerwarnungen (meiste zuerst)</option>
+                    <option value="title-asc" data-i18n="sort_title_asc">Titel (A-Z)</option>
+                    <option value="title-desc" data-i18n="sort_title_desc">Titel (Z-A)</option>
+                    <option value="year-desc" data-i18n="sort_year_desc">Jahr (neueste zuerst)</option>
+                    <option value="year-asc" data-i18n="sort_year_asc">Jahr (älteste zuerst)</option>
+                    <option value="fsk-asc" data-i18n="sort_fsk_asc">FSK (niedrigste zuerst)</option>
+                    <option value="shelf-asc" data-i18n="sort_shelf_asc">Sortierung (Regal-Fach)</option>
+                    <option value="triggers-asc" data-i18n="sort_triggers_asc">Triggerwarnungen (wenigste zuerst)</option>
+                    <option value="triggers-desc" data-i18n="sort_triggers_desc">Triggerwarnungen (meiste zuerst)</option>
                 </select>
-                <button id="btn-random-movie" onclick="pickRandomMovie()" class="btn btn-small btn-outline" title="Zufälligen Film aus den aktuellen Filtern wählen">🎲 Zufallsfilm</button>
-                <button id="btn-print-list" onclick="openExportDialog('pdf')" class="btn btn-small btn-outline" title="Druck- / PDF-Ansicht konfigurieren (Auswahl, Spalten, Gruppierung)">🖨️ Drucken / PDF</button>
-                <button id="btn-refetch-missing" onclick="refetchMissing()" class="btn btn-small">🔄 Fehlende Infos neu suchen</button>
-                <button id="btn-remove-duplicates" onclick="removeDuplicates()" class="btn btn-small">🔍 Duplikate entfernen</button>
-                <button id="btn-clear-all" onclick="clearAll()" class="btn btn-small btn-danger">🗑️ Liste leeren</button>
+                <button id="btn-random-movie" onclick="pickRandomMovie()" class="btn btn-small btn-outline" data-i18n="btn_random_movie" data-i18n-title="btn_random_movie_title" title="Zufälligen Film aus den aktuellen Filtern wählen">🎲 Zufallsfilm</button>
+                <button id="btn-print-list" onclick="openExportDialog('pdf')" class="btn btn-small btn-outline" data-i18n="btn_print_list" data-i18n-title="btn_print_list_title" title="Druck- / PDF-Ansicht konfigurieren (Auswahl, Spalten, Gruppierung)">🖨️ Drucken / PDF</button>
+                <button id="btn-refetch-missing" onclick="refetchMissing()" class="btn btn-small" data-i18n="btn_refetch_missing">🔄 Fehlende Infos neu suchen</button>
+                <button id="btn-remove-duplicates" onclick="removeDuplicates()" class="btn btn-small" data-i18n="btn_remove_duplicates">🔍 Duplikate entfernen</button>
+                <button id="btn-clear-all" onclick="clearAll()" class="btn btn-small btn-danger" data-i18n="btn_clear_all">🗑️ Liste leeren</button>
             </div>
 
             <div class="filter-row trigger-filter-row" style="margin-top:12px;">
-                <h3 onclick="toggleTriggerFilter()" style="cursor:pointer;margin:0;" title="Filme mit den ausgewählten Triggerwarnungen werden ausgeblendet">Trigger ausschliessen<span id="trigger-exclude-count"></span> <span id="trigger-filter-toggle-icon">▼</span></h3>
+                <h3 onclick="toggleTriggerFilter()" style="cursor:pointer;margin:0;" data-i18n-title="trigger_exclude_title_attr" title="Filme mit den ausgewählten Triggerwarnungen werden ausgeblendet"><span data-i18n="trigger_exclude_title">Trigger ausschliessen</span><span id="trigger-exclude-count"></span> <span id="trigger-filter-toggle-icon">▼</span></h3>
                 <div id="trigger-exclude-body" style="display:none; width:100%;">
-                    <input type="search" id="trigger-search" class="trigger-search" placeholder="Trigger suchen (z. B. Tierleid, Hund, Gewalt)…" oninput="renderTriggerChips()" autocomplete="off">
+                    <input type="search" id="trigger-search" class="trigger-search" data-i18n-placeholder="trigger_search_placeholder" placeholder="Trigger suchen (z. B. Tierleid, Hund, Gewalt)…" oninput="renderTriggerChips()" autocomplete="off">
                     <div class="trigger-chips" id="trigger-exclude-filter">
-                        <span class="hint">Noch keine Triggerwarnungen in der Sammlung gefunden.</span>
+                        <span class="hint" data-i18n="trigger_none_yet">Noch keine Triggerwarnungen in der Sammlung gefunden.</span>
                     </div>
-                    <button type="button" onclick="clearTriggerExclusions()" class="btn btn-small btn-outline" id="trigger-exclude-reset" style="display:none; margin-top:8px;">Auswahl zurücksetzen</button>
+                    <button type="button" onclick="clearTriggerExclusions()" class="btn btn-small btn-outline" id="trigger-exclude-reset" style="display:none; margin-top:8px;" data-i18n="trigger_reset">Auswahl zurücksetzen</button>
                 </div>
             </div>
 
@@ -121,29 +121,29 @@
 
         <!-- Movie Table -->
         <section class="card table-section">
-            <h2 onclick="toggleMovieList()" style="cursor:pointer;" title="Ein-/Ausklappen">Filmliste (<span id="movie-count">0</span>) <span id="movie-list-toggle-icon">▼</span></h2>
+            <h2 onclick="toggleMovieList()" style="cursor:pointer;" data-i18n-title="toggle_expand_collapse" title="Ein-/Ausklappen"><span data-i18n="movie_list_title">Filmliste</span> (<span id="movie-count">0</span>) <span id="movie-list-toggle-icon">▼</span></h2>
             
             <div id="movie-list-body">
                 <div class="table-wrapper">
                     <table id="movie-table">
                         <thead>
                             <tr>
-                                <th class="select-col" style="width:40px;"><input type="checkbox" id="select-all-visible" onchange="toggleSelectAllVisible(this.checked)" aria-label="Alle sichtbaren Filme auswählen" title="Alle sichtbaren Filme auswählen"></th>
-                                <th style="width:50px;">Bild</th>
-                                <th onclick="setSort('title-asc')">Titel ↕</th>
-                                <th onclick="setSort('year-desc')" style="width:80px;">Jahr ↕</th>
-                                <th onclick="setSort('fsk-asc')" style="width:100px;">FSK ↕</th>
-                                <th>Genres</th>
-                                <th style="width:120px;">Regie</th>
-                                <th style="width:80px;">Bewertung</th>
-                                <th onclick="setSort('shelf-asc')" style="width:130px;">Sortierung ↕</th>
-                                <th onclick="setSort('triggers-asc')" style="min-width:180px;cursor:pointer;" title="Klicken zum Sortieren nach Anzahl der konsolidierten Trigger. Von der DoesTheDogDie-Community bestätigte Triggerwarnungen">Triggerwarnungen (DoesTheDogDie) ↕</th>
-                                <th style="width:100px;">Aktionen</th>
+                                <th class="select-col" style="width:40px;"><input type="checkbox" id="select-all-visible" onchange="toggleSelectAllVisible(this.checked)" data-i18n-aria-label="th_select_all_aria" data-i18n-title="th_select_all_aria" aria-label="Alle sichtbaren Filme auswählen" title="Alle sichtbaren Filme auswählen"></th>
+                                <th style="width:50px;" data-i18n="th_image">Bild</th>
+                                <th onclick="setSort('title-asc')" data-i18n="th_title">Titel ↕</th>
+                                <th onclick="setSort('year-desc')" style="width:80px;" data-i18n="th_year">Jahr ↕</th>
+                                <th onclick="setSort('fsk-asc')" style="width:100px;" data-i18n="th_fsk">FSK ↕</th>
+                                <th data-i18n="th_genres">Genres</th>
+                                <th style="width:120px;" data-i18n="th_director">Regie</th>
+                                <th style="width:80px;" data-i18n="th_rating">Bewertung</th>
+                                <th onclick="setSort('shelf-asc')" style="width:130px;" data-i18n="th_shelf">Sortierung ↕</th>
+                                <th onclick="setSort('triggers-asc')" style="min-width:180px;cursor:pointer;" data-i18n="th_triggers" data-i18n-title="th_triggers_title" title="Klicken zum Sortieren nach Anzahl der konsolidierten Trigger. Von der DoesTheDogDie-Community bestätigte Triggerwarnungen">Triggerwarnungen (DoesTheDogDie) ↕</th>
+                                <th style="width:100px;" data-i18n="th_actions">Aktionen</th>
                             </tr>
                         </thead>
                         <tbody id="movie-tbody">
                             <tr class="empty-row">
-                                <td colspan="11">Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.</td>
+                                <td colspan="11" data-i18n="empty_movies_row">Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -154,11 +154,11 @@
         <!-- Missing Series Parts -->
         <section class="card series-section" id="series-section">
             <div class="section-header">
-                <h2 onclick="toggleSeriesSection()" style="cursor:pointer;" title="Ein-/Ausklappen">🎞️ Fehlende Teile von Filmreihen (<span id="series-missing-count">0</span>) <span id="series-toggle-icon">▼</span></h2>
-                <button onclick="scanSeries()" class="btn btn-small btn-outline" id="series-scan-btn">🔄 Filmreihen prüfen / aktualisieren</button>
+                <h2 onclick="toggleSeriesSection()" style="cursor:pointer;" data-i18n-title="toggle_expand_collapse" title="Ein-/Ausklappen"><span data-i18n="series_section_title">🎞️ Fehlende Teile von Filmreihen</span> (<span id="series-missing-count">0</span>) <span id="series-toggle-icon">▼</span></h2>
+                <button onclick="scanSeries()" class="btn btn-small btn-outline" id="series-scan-btn" data-i18n="series_scan_btn">🔄 Filmreihen prüfen / aktualisieren</button>
             </div>
             <div id="series-body">
-            <p class="hint" style="margin-top:-8px; margin-bottom:12px;">Vergleicht deine Filme mit den vollständigen Filmreihen auf TMDB und zeigt fehlende, bereits erschienene Teile.</p>
+            <p class="hint" style="margin-top:-8px; margin-bottom:12px;" data-i18n="series_hint">Vergleicht deine Filme mit den vollständigen Filmreihen auf TMDB und zeigt fehlende, bereits erschienene Teile.</p>
             <div id="series-list"></div>
             </div>
         </section>
@@ -166,10 +166,10 @@
         <!-- Request/Response Terminal -->
         <section class="card terminal-panel" id="terminal-panel" style="display:none;">
             <div class="section-header">
-                <h2>🖥️ Request/Response-Terminal</h2>
+                <h2 data-i18n="terminal_title">🖥️ Request/Response-Terminal</h2>
                 <div>
-                    <button onclick="copyTerminal()" class="btn btn-small btn-outline">📋 Kopieren</button>
-                    <button onclick="clearTerminal()" class="btn btn-small btn-outline">🧹 Leeren</button>
+                    <button onclick="copyTerminal()" class="btn btn-small btn-outline" data-i18n="btn_copy">📋 Kopieren</button>
+                    <button onclick="clearTerminal()" class="btn btn-small btn-outline" data-i18n="btn_clear">🧹 Leeren</button>
                 </div>
             </div>
             <pre id="terminal-log" class="terminal-log"></pre>
@@ -177,206 +177,214 @@
 
         <!-- Settings -->
         <section class="card settings-section">
-            <h2 onclick="toggleSettings()" style="cursor:pointer;">⚙️ Einstellungen <span id="settings-toggle-icon">▼</span></h2>
+            <h2 onclick="toggleSettings()" style="cursor:pointer;"><span data-i18n="settings_title">⚙️ Einstellungen</span> <span id="settings-toggle-icon">▼</span></h2>
             
             <div id="settings-content" style="display:none;">
                 <!-- Appearance -->
-                <h3>Erscheinungsbild</h3>
+                <h3 data-i18n="settings_appearance">Erscheinungsbild</h3>
                 <div class="settings-grid">
                     <div class="setting-item">
-                        <label for="theme-select">Design:</label>
+                        <label for="language-select" data-i18n="settings_language_label">Sprache / Language:</label>
+                        <select id="language-select" onchange="setAppLanguage(this.value)">
+                            <option value="de-CH">🇨🇭 Deutsch (Schweiz)</option>
+                            <option value="en">🇬🇧 English</option>
+                        </select>
+                        <p class="hint" style="margin-top:4px;" data-i18n="settings_language_hint">Wird sofort gespeichert (Deutsch (Schweiz) oder English).</p>
+                    </div>
+                    <div class="setting-item">
+                        <label for="theme-select" data-i18n="settings_theme_label">Design:</label>
                         <select id="theme-select" onchange="saveSetting('theme', this.value)">
-                            <option value="auto">Automatisch (System)</option>
-                            <option value="light">Hell</option>
-                            <option value="dark">Dunkel</option>
+                            <option value="auto" data-i18n="theme_auto">Automatisch (System)</option>
+                            <option value="light" data-i18n="theme_light">Hell</option>
+                            <option value="dark" data-i18n="theme_dark">Dunkel</option>
                         </select>
                     </div>
                 </div>
                 
                 <!-- Sorting & Grouping -->
-                <h3 style="margin-top:20px;">Sortierung &amp; Gruppierung</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_sorting_grouping">Sortierung &amp; Gruppierung</h3>
                 
                 <!-- Shelf Categories Management -->
                 <div class="setting-item" style="margin-bottom:16px;">
-                    <label>Regal-Fächer (Sortierkategorien)</label>
-                    <p class="hint">Klicke auf einen Namen zum Bearbeiten, + zum Hinzufügen, × zum Entfernen.</p>
+                    <label data-i18n="settings_shelf_label">Regal-Fächer (Sortierkategorien)</label>
+                    <p class="hint" data-i18n="settings_shelf_hint">Klicke auf einen Namen zum Bearbeiten, + zum Hinzufügen, × zum Entfernen.</p>
                     <div id="shelf-categories-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
-                    <button onclick="addShelfCategory()" class="btn btn-small btn-outline" style="margin-top:8px;">+ Neues Fach hinzufügen</button>
+                    <button onclick="addShelfCategory()" class="btn btn-small btn-outline" style="margin-top:8px;" data-i18n="btn_add_shelf">+ Neues Fach hinzufügen</button>
                 </div>
                 
                 <div class="settings-grid">
                     <div class="setting-item">
-                        <label for="default-sort-select">Standard-Sortierung:</label>
+                        <label for="default-sort-select" data-i18n="settings_default_sort">Standard-Sortierung:</label>
                         <select id="default-sort-select" onchange="saveSetting('defaultSort', this.value)">
-                            <option value="title-asc">Titel (A-Z)</option>
-                            <option value="title-desc">Titel (Z-A)</option>
-                            <option value="year-desc">Jahr (neueste zuerst)</option>
-                            <option value="year-asc">Jahr (älteste zuerst)</option>
-                            <option value="fsk-asc">FSK (niedrigste zuerst)</option>
+                            <option value="title-asc" data-i18n="sort_title_asc">Titel (A-Z)</option>
+                            <option value="title-desc" data-i18n="sort_title_desc">Titel (Z-A)</option>
+                            <option value="year-desc" data-i18n="sort_year_desc">Jahr (neueste zuerst)</option>
+                            <option value="year-asc" data-i18n="sort_year_asc">Jahr (älteste zuerst)</option>
+                            <option value="fsk-asc" data-i18n="sort_fsk_asc">FSK (niedrigste zuerst)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="default-group-select">Standard-Gruppierung:</label>
+                        <label for="default-group-select" data-i18n="settings_default_group">Standard-Gruppierung:</label>
                         <select id="default-group-select" onchange="saveSetting('defaultGroupBy', this.value)">
-                            <option value="">Nicht gruppieren</option>
-                            <option value="fsk">Nach FSK</option>
-                            <option value="genre">Nach Genre</option>
-                            <option value="shelf">Nach Sortierung (Regal)</option>
+                            <option value="" data-i18n="settings_group_none">Nicht gruppieren</option>
+                            <option value="fsk" data-i18n="settings_group_fsk">Nach FSK</option>
+                            <option value="genre" data-i18n="settings_group_genre">Nach Genre</option>
+                            <option value="shelf" data-i18n="settings_group_shelf">Nach Sortierung (Regal)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="unknown-fsk-select">Unbekannte FSK sortieren:</label>
+                        <label for="unknown-fsk-select" data-i18n="settings_unknown_fsk">Unbekannte FSK sortieren:</label>
                         <select id="unknown-fsk-select" onchange="saveSetting('unknownFskPosition', this.value)">
-                            <option value="end">Am Ende</option>
-                            <option value="start">Am Anfang</option>
-                            <option value="middle">In der Mitte (als 99)</option>
+                            <option value="end" data-i18n="unknown_fsk_end">Am Ende</option>
+                            <option value="start" data-i18n="unknown_fsk_start">Am Anfang</option>
+                            <option value="middle" data-i18n="unknown_fsk_middle">In der Mitte (als 99)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="sort-locale-select">Sortiersprache:</label>
+                        <label for="sort-locale-select" data-i18n="settings_sort_locale">Sortiersprache:</label>
                         <select id="sort-locale-select" onchange="saveSetting('sortLocale', this.value)">
-                            <option value="de">Deutsch (de-CH)</option>
-                            <option value="en">Englisch</option>
+                            <option value="de" data-i18n="locale_de_ch">Deutsch (de-CH)</option>
+                            <option value="en" data-i18n="locale_en">Englisch</option>
                         </select>
                     </div>
                 </div>
                 
                 <!-- Import/Export -->
-                <h3 style="margin-top:20px;">Import &amp; Export</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_import_export">Import &amp; Export</h3>
                 <div class="settings-grid">
                     <div class="setting-item checkbox-setting">
                         <label>
                             <input type="checkbox" id="auto-sort-check" onchange="saveSetting('autoSortOnAdd', this.checked)">
-                            Nach Hinzufügen automatisch sortieren
+                            <span data-i18n="settings_auto_sort">Nach Hinzufügen automatisch sortieren</span>
                         </label>
                     </div>
                     
                     <div class="setting-item checkbox-setting">
                         <label>
                             <input type="checkbox" id="skip-header-check" onchange="saveSetting('skipHeaderRow', this.checked)">
-                            Beim Import erste Zeile als Header überspringen
+                            <span data-i18n="settings_skip_header">Beim Import erste Zeile als Header überspringen</span>
                         </label>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="import-column-select">Import-Spalte:</label>
+                        <label for="import-column-select" data-i18n="settings_import_col">Import-Spalte:</label>
                         <select id="import-column-select" onchange="saveSetting('importColumnIndex', this.value)">
-                            <option value="0">Spalte 1 (A)</option>
-                            <option value="1">Spalte 2 (B)</option>
-                            <option value="2">Spalte 3 (C)</option>
+                            <option value="0" data-i18n="col_1">Spalte 1 (A)</option>
+                            <option value="1" data-i18n="col_2">Spalte 2 (B)</option>
+                            <option value="2" data-i18n="col_3">Spalte 3 (C)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="export-scope-select">Export-Bereich:</label>
+                        <label for="export-scope-select" data-i18n="settings_export_scope">Export-Bereich:</label>
                         <select id="export-scope-select" onchange="saveSetting('exportScope', this.value)">
-                            <option value="all">Alle Filme</option>
-                            <option value="filtered">Nur gefilterte Filme</option>
+                            <option value="all" data-i18n="scope_all_movies">Alle Filme</option>
+                            <option value="filtered" data-i18n="scope_filtered_movies">Nur gefilterte Filme</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="export-sort-select">Export-Sortierung:</label>
+                        <label for="export-sort-select" data-i18n="settings_export_sort">Export-Sortierung:</label>
                         <select id="export-sort-select" onchange="saveSetting('exportSortBy', this.value)">
-                            <option value="title-asc">Titel (A-Z)</option>
-                            <option value="year-desc">Jahr (neueste zuerst)</option>
-                            <option value="fsk-asc">FSK (niedrigste zuerst)</option>
-                            <option value="shelf-asc">Regal-Fach</option>
-                            <option value="triggers-desc">Trigger (meiste zuerst)</option>
-                            <option value="triggers-asc">Trigger (wenigste zuerst)</option>
+                            <option value="title-asc" data-i18n="sort_title_asc">Titel (A-Z)</option>
+                            <option value="year-desc" data-i18n="sort_year_desc">Jahr (neueste zuerst)</option>
+                            <option value="fsk-asc" data-i18n="sort_fsk_asc">FSK (niedrigste zuerst)</option>
+                            <option value="shelf-asc" data-i18n="sort_shelf_short">Regal-Fach</option>
+                            <option value="triggers-desc" data-i18n="sort_triggers_desc_short">Trigger (meiste zuerst)</option>
+                            <option value="triggers-asc" data-i18n="sort_triggers_asc_short">Trigger (wenigste zuerst)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="duplicate-action-select">Bei Duplikaten:</label>
+                        <label for="duplicate-action-select" data-i18n="settings_duplicate_action">Bei Duplikaten:</label>
                         <select id="duplicate-action-select" onchange="saveSetting('duplicateAction', this.value)">
-                            <option value="skip">Überspringen</option>
-                            <option value="replace">Ersetzen</option>
+                            <option value="skip" data-i18n="dup_skip">Überspringen</option>
+                            <option value="replace" data-i18n="dup_replace">Ersetzen</option>
                         </select>
                     </div>
                 </div>
                 
                 <!-- API & Performance -->
-                <h3 style="margin-top:20px;">API &amp; Leistung</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_api_perf">API &amp; Leistung</h3>
                 <div class="settings-grid">
                     <div class="setting-item">
-                        <label for="metadata-source-select">Bevorzugte Datenquelle:</label>
+                        <label for="metadata-source-select" data-i18n="settings_metadata_source">Bevorzugte Datenquelle:</label>
                         <select id="metadata-source-select" onchange="saveSetting('metadataSource', this.value)">
-                            <option value="auto">Automatisch (TMDB → Wikidata)</option>
-                            <option value="tmdb">Nur TMDB</option>
-                            <option value="wikidata">Nur Wikidata</option>
+                            <option value="auto" data-i18n="meta_auto">Automatisch (TMDB → Wikidata)</option>
+                            <option value="tmdb" data-i18n="meta_tmdb">Nur TMDB</option>
+                            <option value="wikidata" data-i18n="meta_wikidata">Nur Wikidata</option>
                         </select>
                     </div>
                     
                     <div class="setting-item">
-                        <label for="request-delay-select">Pause zwischen Anfragen (ms):</label>
+                        <label for="request-delay-select" data-i18n="settings_request_delay">Pause zwischen Anfragen (ms):</label>
                         <select id="request-delay-select" onchange="saveSetting('requestDelayMs', this.value)">
-                            <option value="100">Schnell (100ms)</option>
-                            <option value="300" selected>Normal (300ms)</option>
-                            <option value="500">Langsam (500ms)</option>
+                            <option value="100" data-i18n="delay_fast">Schnell (100ms)</option>
+                            <option value="300" selected data-i18n="delay_normal">Normal (300ms)</option>
+                            <option value="500" data-i18n="delay_slow">Langsam (500ms)</option>
                         </select>
                     </div>
                     
                     <div class="setting-item checkbox-setting">
                         <label>
                             <input type="checkbox" id="auto-refetch-check" onchange="saveSetting('autoRefetchMissing', this.checked)">
-                            Fehlende FSK-Daten automatisch nachsuchen
+                            <span data-i18n="settings_auto_refetch">Fehlende FSK-Daten automatisch nachsuchen</span>
                         </label>
                     </div>
                 </div>
                 
                 <!-- Terminal -->
-                <h3 style="margin-top:20px;">Entwickler-Protokoll</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_dev_log">Entwickler-Protokoll</h3>
                 <div class="setting-item checkbox-setting">
                     <label>
                         <input type="checkbox" id="terminal-enabled-check" onchange="setTerminalEnabled(this.checked)">
-                        Request/Response-Terminal anzeigen (TMDB, DoesTheDogDie, Übersetzungen)
+                        <span data-i18n="settings_terminal_check">Request/Response-Terminal anzeigen (TMDB, DoesTheDogDie, Übersetzungen)</span>
                     </label>
                 </div>
 
                 <!-- DoesTheDogDie & de-CH Translation Worker -->
-                <h3 style="margin-top:20px;">DoesTheDogDie (Triggerwarnungen)</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_dtdd_title">DoesTheDogDie (Triggerwarnungen)</h3>
                 <div class="setting-item">
-                    <label for="dtdd-limit-minute">Max. Anfragen pro Minute:</label>
+                    <label for="dtdd-limit-minute" data-i18n="settings_dtdd_per_min">Max. Anfragen pro Minute:</label>
                     <input type="number" id="dtdd-limit-minute" min="1" max="60" value="10" onchange="saveDtddLimits()">
-                    <label for="dtdd-limit-month" style="margin-left:12px;">Max. Anfragen pro Monat:</label>
+                    <label for="dtdd-limit-month" style="margin-left:12px;" data-i18n="settings_dtdd_per_month">Max. Anfragen pro Monat:</label>
                     <input type="number" id="dtdd-limit-month" min="1" value="1000" onchange="saveDtddLimits()">
                 </div>
                 <p class="hint" id="dtdd-usage-status"></p>
-                <button onclick="resetDtddUsage()" class="btn btn-small btn-outline">Monatszähler zurücksetzen</button>
-                <p class="hint">Triggerwarnungen stammen von der Community auf <a href="https://www.doesthedogdie.com" target="_blank" rel="noopener">doesthedogdie.com</a>. Abfragen und de-CH Übersetzungen laufen ausschliesslich über abgesicherte Cloudflare Workers.</p>
-                <button id="btn-reload-all-triggers" onclick="reloadAllTriggers()" class="btn btn-small btn-outline" style="margin-top:8px;">🔄 Trigger für alle Filme neu laden</button>
-                <button id="btn-check-remaining-movies" onclick="checkRemainingMovies()" class="btn btn-small btn-outline" style="margin-top:8px;">🔍 Restliche Filme prüfen</button>
+                <button onclick="resetDtddUsage()" class="btn btn-small btn-outline" data-i18n="btn_reset_month_counter">Monatszähler zurücksetzen</button>
+                <p class="hint"><span data-i18n="dtdd_note_prefix">Triggerwarnungen stammen von der Community auf </span><a href="https://www.doesthedogdie.com" target="_blank" rel="noopener">doesthedogdie.com</a><span data-i18n="dtdd_note_suffix">. Abfragen und de-CH Übersetzungen laufen ausschliesslich über abgesicherte Cloudflare Workers.</span></p>
+                <button id="btn-reload-all-triggers" onclick="reloadAllTriggers()" class="btn btn-small btn-outline" style="margin-top:8px;" data-i18n="btn_reload_all_triggers">🔄 Trigger für alle Filme neu laden</button>
+                <button id="btn-check-remaining-movies" onclick="checkRemainingMovies()" class="btn btn-small btn-outline" style="margin-top:8px;" data-i18n="btn_check_remaining">🔍 Restliche Filme prüfen</button>
 
-                <h3 style="margin-top:20px;">Trigger-Übersetzungscache (de-CH)</h3>
+                <h3 style="margin-top:20px;" data-i18n="settings_trans_cache_title">Trigger-Übersetzungscache (de-CH)</h3>
                 <p class="hint" id="translation-cache-status"></p>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-                    <button type="button" onclick="exportTranslationCache()" class="btn btn-small btn-outline">💾 Übersetzungen exportieren (.json)</button>
-                    <label for="translation-cache-input" class="btn btn-small btn-outline">📤 Übersetzungen importieren (.json)</label>
+                    <button type="button" onclick="exportTranslationCache()" class="btn btn-small btn-outline" data-i18n="btn_export_trans">💾 Übersetzungen exportieren (.json)</button>
+                    <label for="translation-cache-input" class="btn btn-small btn-outline" data-i18n="btn_import_trans">📤 Übersetzungen importieren (.json)</label>
                     <input type="file" id="translation-cache-input" accept=".json,application/json,text/plain" style="display:none;" onchange="importTranslationCache(event)">
-                    <button type="button" onclick="clearTranslationCache()" class="btn btn-small btn-outline">🧹 Cache leeren</button>
+                    <button type="button" onclick="clearTranslationCache()" class="btn btn-small btn-outline" data-i18n="btn_clear_cache">🧹 Cache leeren</button>
                 </div>
             </div>
         </section>
         
         <!-- TMDB Direct Link -->
         <section class="card tmdb-link-section">
-            <h2>🔗 Direkter TMDB-Link</h2>
-            <p>Falls die normale Suche keinen Film findet, kannst du hier einen direkten TMDB-Film-Link eingeben:</p>
+            <h2 data-i18n="tmdb_link_title">🔗 Direkter TMDB-Link</h2>
+            <p data-i18n="tmdb_link_desc">Falls die normale Suche keinen Film findet, kannst du hier einen direkten TMDB-Film-Link eingeben:</p>
             <div class="form-row">
                 <input type="url" id="tmdb-link-input" placeholder="https://www.themoviedb.org/movie/157336-dune" 
                        style="flex:1;">
-                <button id="btn-add-tmdb-link" onclick="addFromTmdbLink()" class="btn btn-primary">Film hinzufügen</button>
+                <button id="btn-add-tmdb-link" onclick="addFromTmdbLink()" class="btn btn-primary" data-i18n="btn_add_single_movie">Film hinzufügen</button>
             </div>
-            <p class="hint">Kopiere den Link von themoviedb.org und füge ihn hier ein.</p>
+            <p class="hint" data-i18n="tmdb_link_hint">Kopiere den Link von themoviedb.org und füge ihn hier ein.</p>
         </section>
 
         <!-- Cloud Sync & Group Bar (bottom, collapsible) -->
         <section class="card sync-bar-section" id="sync-bar">
-            <h2 onclick="toggleSyncSection()" style="cursor:pointer; margin:0;" title="Ein-/Ausklappen">☁️ Konto &amp; Cloud-Sync <span id="sync-bar-summary" class="sync-header-summary"></span> <span id="sync-toggle-icon">▼</span></h2>
+            <h2 onclick="toggleSyncSection()" style="cursor:pointer; margin:0;" data-i18n-title="toggle_expand_collapse" title="Ein-/Ausklappen"><span data-i18n="sync_section_title">☁️ Konto &amp; Cloud-Sync</span> <span id="sync-bar-summary" class="sync-header-summary"></span> <span id="sync-toggle-icon">▼</span></h2>
             <div id="sync-bar-body" style="display:none; margin-top:14px;">
                 <div class="sync-bar-inner">
                     <div id="sync-bar-status" class="sync-bar-status"></div>
@@ -391,12 +399,12 @@
         <div class="container">
             <div class="tmdb-attribution">
                 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="tmdb-badge" aria-label="TMDB">TMDB</a>
-                <span>Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.</span>
+                <span data-i18n="footer_tmdb_disclaimer">Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.</span>
             </div>
-            <nav class="footer-links" aria-label="Rechtliche Hinweise">
-                <a href="https://filmsammlung.github.io/privacy/" target="_blank" rel="noopener">Datenschutzerklärung</a>
+            <nav class="footer-links" data-i18n-aria-label="footer_legal_aria" aria-label="Rechtliche Hinweise">
+                <a href="https://filmsammlung.github.io/privacy/" target="_blank" rel="noopener" data-i18n="footer_privacy">Datenschutzerklärung</a>
                 <span aria-hidden="true">·</span>
-                <a href="https://filmsammlung.github.io/delete-account/" target="_blank" rel="noopener">Konto löschen</a>
+                <a href="https://filmsammlung.github.io/delete-account/" target="_blank" rel="noopener" data-i18n="footer_delete_account">Konto löschen</a>
             </nav>
         </div>
     </footer>
@@ -405,23 +413,23 @@
     <div id="edit-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <form id="edit-form">
-                <h2>Film bearbeiten</h2>
+                <h2 data-i18n="edit_title_heading">Film bearbeiten</h2>
                 <p class="hint history-meta" id="edit-history-meta" style="display:none; margin-top:-4px;"></p>
                 
                 <div class="dialog-field full">
-                    <label for="edit-title">Titel</label>
+                    <label for="edit-title" data-i18n="edit_label_title">Titel</label>
                     <input type="text" id="edit-title" required>
                 </div>
                 
                 <div class="dialog-field">
-                    <label for="edit-year">Jahr</label>
+                    <label for="edit-year" data-i18n="edit_label_year">Jahr</label>
                     <input type="number" id="edit-year" inputmode="numeric">
                 </div>
                 
                 <div class="dialog-field">
-                    <label for="edit-fsk">FSK</label>
+                    <label for="edit-fsk" data-i18n="edit_label_fsk">FSK</label>
                     <select id="edit-fsk">
-                        <option value="">unbekannt</option>
+                        <option value="" data-i18n="edit_fsk_unknown">unbekannt</option>
                         <option value="0">FSK 0</option>
                         <option value="6">FSK 6</option>
                         <option value="12">FSK 12</option>
@@ -431,49 +439,49 @@
                 </div>
                 
                 <div class="dialog-field full">
-                    <label for="edit-genres">Genres (kommagetrennt)</label>
+                    <label for="edit-genres" data-i18n="edit_label_genres">Genres (kommagetrennt)</label>
                     <input type="text" id="edit-genres" placeholder="Action, Abenteuer">
                 </div>
                 
                 <div class="dialog-field full">
-                    <label for="edit-director">Regie</label>
+                    <label for="edit-director" data-i18n="edit_label_director">Regie</label>
                     <input type="text" id="edit-director">
                 </div>
                 
                 <div class="dialog-field full">
-                    <label for="edit-shelf">Sortierung (Regal-Fach)</label>
+                    <label for="edit-shelf" data-i18n="edit_label_shelf">Sortierung (Regal-Fach)</label>
                     <select id="edit-shelf">
-                        <option value="">Nicht zugeordnet</option>
+                        <option value="" data-i18n="edit_shelf_none">Nicht zugeordnet</option>
                     </select>
-                    <p class="hint">Wähle das Fach, in das die physische Disc gehört.</p>
+                    <p class="hint" data-i18n="edit_shelf_hint">Wähle das Fach, in das die physische Disc gehört.</p>
                 </div>
                 
                 <div class="dialog-field full">
-                    <label for="edit-note">Notiz / eigene Kategorie</label>
+                    <label for="edit-note" data-i18n="edit_label_note">Notiz / eigene Kategorie</label>
                     <input type="text" id="edit-note">
                 </div>
                 
                 <fieldset class="dialog-field full trigger-edit">
-                    <legend>Triggerwarnungen (DoesTheDogDie)</legend>
-                    <p class="hint" style="margin-top:0;">Häkchen entfernen, um falsch-positive Trigger auszublenden.</p>
+                    <legend data-i18n="edit_triggers_legend">Triggerwarnungen (DoesTheDogDie)</legend>
+                    <p class="hint" style="margin-top:0;" data-i18n="edit_triggers_hint">Häkchen entfernen, um falsch-positive Trigger auszublenden.</p>
                     <div id="edit-trigger-list" class="edit-trigger-list"></div>
-                    <label for="edit-custom-triggers" style="margin-top:10px;">Eigene Trigger-Hinweise (kommagetrennt)</label>
-                    <input type="text" id="edit-custom-triggers" placeholder="z. B. Schulkonflikt, Trennung der Eltern">
-                    <label for="edit-dtdd-url" style="margin-top:10px;">DoesTheDogDie-Link manuell festlegen (optional)</label>
+                    <label for="edit-custom-triggers" style="margin-top:10px;" data-i18n="edit_custom_triggers_label">Eigene Trigger-Hinweise (kommagetrennt)</label>
+                    <input type="text" id="edit-custom-triggers" data-i18n-placeholder="edit_custom_triggers_placeholder" placeholder="z. B. Schulkonflikt, Trennung der Eltern">
+                    <label for="edit-dtdd-url" style="margin-top:10px;" data-i18n="edit_dtdd_url_label">DoesTheDogDie-Link manuell festlegen (optional)</label>
                     <input type="url" id="edit-dtdd-url" placeholder="https://www.doesthedogdie.com/media/12345" onchange="applyManualDtddUrl()">
                     <div class="trigger-edit-actions">
-                        <button type="button" onclick="reloadTriggersForEdit()" class="btn btn-small btn-outline" id="edit-reload-triggers">🔄 Trigger von DoesTheDogDie neu laden</button>
-                        <a id="edit-dtdd-link" href="#" target="_blank" rel="noopener" class="hint">Auf DoesTheDogDie ansehen ↗</a>
+                        <button type="button" onclick="reloadTriggersForEdit()" class="btn btn-small btn-outline" id="edit-reload-triggers" data-i18n="edit_reload_triggers">🔄 Trigger von DoesTheDogDie neu laden</button>
+                        <a id="edit-dtdd-link" href="#" target="_blank" rel="noopener" class="hint" data-i18n="edit_dtdd_link">Auf DoesTheDogDie ansehen ↗</a>
                     </div>
                     <label class="checkbox-inline">
                         <input type="checkbox" id="edit-triggers-checked">
-                        Trigger manuell geprüft
+                        <span data-i18n="edit_triggers_checked">Trigger manuell geprüft</span>
                     </label>
                 </fieldset>
                 
                 <div class="dialog-actions">
-                    <button type="button" onclick="document.getElementById('edit-dialog').close()" class="btn btn-secondary">Abbrechen</button>
-                    <button type="submit" value="save" class="btn btn-primary">Speichern</button>
+                    <button type="button" onclick="document.getElementById('edit-dialog').close()" class="btn btn-secondary" data-i18n="btn_cancel">Abbrechen</button>
+                    <button type="submit" value="save" class="btn btn-primary" data-i18n="btn_save">Speichern</button>
                 </div>
             </form>
         </div>
@@ -483,12 +491,12 @@
     <div id="trigger-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <div class="dialog-body">
-                <h2 id="trigger-dialog-title">Triggerwarnungen</h2>
+                <h2 id="trigger-dialog-title" data-i18n="trigger_dialog_title">Triggerwarnungen</h2>
                 <p class="hint" id="trigger-dialog-meta"></p>
                 <ul id="trigger-dialog-list" class="trigger-detail-list"></ul>
                 <div class="dialog-actions">
-                    <a id="trigger-dialog-link" href="#" target="_blank" rel="noopener" class="btn btn-outline">Auf DoesTheDogDie öffnen ↗</a>
-                    <button type="button" onclick="document.getElementById('trigger-dialog').close()" class="btn btn-primary">Schliessen</button>
+                    <a id="trigger-dialog-link" href="#" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="trigger_dialog_open_dtdd">Auf DoesTheDogDie öffnen ↗</a>
+                    <button type="button" onclick="document.getElementById('trigger-dialog').close()" class="btn btn-primary" data-i18n="btn_close">Schliessen</button>
                 </div>
             </div>
         </div>
@@ -498,66 +506,66 @@
     <div id="export-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <form class="dialog-body" onsubmit="event.preventDefault(); runExport();" onchange="updateExportSummary()">
-                <h2>📥 Export- &amp; Druck-Konfigurator</h2>
+                <h2 data-i18n="export_dialog_title">📥 Export- &amp; Druck-Konfigurator</h2>
                 
                 <div class="export-grid">
                     <fieldset>
-                        <legend>Ausgabeformat</legend>
+                        <legend data-i18n="export_legend_format">Ausgabeformat</legend>
                         <label class="radio-inline"><input type="radio" name="export-format" value="xlsx" checked> Excel (.xlsx)</label>
-                        <label class="radio-inline"><input type="radio" name="export-format" value="csv"> CSV (.csv, Semikolon)</label>
-                        <label class="radio-inline"><input type="radio" name="export-format" value="pdf"> 🖨️ Drucken / PDF</label>
+                        <label class="radio-inline"><input type="radio" name="export-format" value="csv"> <span data-i18n="export_format_csv">CSV (.csv, Semikolon)</span></label>
+                        <label class="radio-inline"><input type="radio" name="export-format" value="pdf"> <span data-i18n="export_format_pdf">🖨️ Drucken / PDF</span></label>
                     </fieldset>
                     <fieldset>
-                        <legend>Auswahl / Bereich</legend>
-                        <label class="radio-inline"><input type="radio" name="export-scope" value="all" checked> Alle Filme</label>
-                        <label class="radio-inline"><input type="radio" name="export-scope" value="filtered"> Nur aktuell gefilterte Filme</label>
-                        <label class="radio-inline" id="export-scope-selected-label"><input type="radio" name="export-scope" value="selected" id="export-scope-selected"> Nur ausgewählte Filme (<span id="export-selected-count">0</span>)</label>
+                        <legend data-i18n="export_legend_scope">Auswahl / Bereich</legend>
+                        <label class="radio-inline"><input type="radio" name="export-scope" value="all" checked> <span data-i18n="scope_all_movies">Alle Filme</span></label>
+                        <label class="radio-inline"><input type="radio" name="export-scope" value="filtered"> <span data-i18n="export_scope_filtered">Nur aktuell gefilterte Filme</span></label>
+                        <label class="radio-inline" id="export-scope-selected-label"><input type="radio" name="export-scope" value="selected" id="export-scope-selected"> <span data-i18n="export_scope_selected">Nur ausgewählte Filme</span> (<span id="export-selected-count">0</span>)</label>
                     </fieldset>
                     <fieldset>
-                        <legend><label for="export-dialog-sort">Sortierung</label></legend>
+                        <legend><label for="export-dialog-sort" data-i18n="export_legend_sort">Sortierung</label></legend>
                         <select id="export-dialog-sort">
-                            <option value="title-asc">Titel (A–Z)</option>
-                            <option value="year-desc">Jahr (neueste zuerst)</option>
-                            <option value="fsk-asc">FSK (niedrigste zuerst)</option>
-                            <option value="shelf-asc">Regal-Fach</option>
-                            <option value="triggers-desc">Trigger (meiste zuerst)</option>
-                            <option value="triggers-asc">Trigger (wenigste zuerst)</option>
+                            <option value="title-asc" data-i18n="sort_title_asc">Titel (A–Z)</option>
+                            <option value="year-desc" data-i18n="sort_year_desc">Jahr (neueste zuerst)</option>
+                            <option value="fsk-asc" data-i18n="sort_fsk_asc">FSK (niedrigste zuerst)</option>
+                            <option value="shelf-asc" data-i18n="sort_shelf_short">Regal-Fach</option>
+                            <option value="triggers-desc" data-i18n="sort_triggers_desc_short">Trigger (meiste zuerst)</option>
+                            <option value="triggers-asc" data-i18n="sort_triggers_asc_short">Trigger (wenigste zuerst)</option>
                         </select>
                     </fieldset>
                 </div>
 
                 <fieldset id="export-pdf-options" style="display:none;">
-                    <legend>Druck- &amp; PDF-Optionen</legend>
+                    <legend data-i18n="export_pdf_options">Druck- &amp; PDF-Optionen</legend>
                     <div class="export-pdf-options-grid">
                         <div class="setting-item">
-                            <label for="export-dialog-group">Gruppierung:</label>
+                            <label for="export-dialog-group" data-i18n="export_group_label">Gruppierung:</label>
                             <select id="export-dialog-group">
-                                <option value="">Nicht gruppieren</option>
-                                <option value="shelf">Nach Regal-Fach gruppieren</option>
-                                <option value="fsk">Nach FSK gruppieren</option>
-                                <option value="genre">Nach Genre gruppieren</option>
+                                <option value="" data-i18n="group_none">Nicht gruppieren</option>
+                                <option value="shelf" data-i18n="group_shelf">Nach Regal-Fach gruppieren</option>
+                                <option value="fsk" data-i18n="group_fsk">Nach FSK gruppieren</option>
+                                <option value="genre" data-i18n="group_genre">Nach Genre gruppieren</option>
                             </select>
                         </div>
                         <label class="checkbox-inline" style="align-self:end;">
                             <input type="checkbox" id="export-pdf-posters" checked>
-                            <span>Poster-Vorschaubilder mitdrucken</span>
+                            <span data-i18n="export_pdf_posters">Poster-Vorschaubilder mitdrucken</span>
                         </label>
                     </div>
                 </fieldset>
                 
                 <fieldset>
-                    <legend>Spalten / Informationen auswählen</legend>
+                    <legend data-i18n="export_legend_columns">Spalten / Informationen auswählen</legend>
                     <div class="export-col-actions">
-                        <button type="button" onclick="setAllExportColumns(true)" class="btn btn-small btn-outline">Alle auswählen</button>
-                        <button type="button" onclick="setAllExportColumns(false)" class="btn btn-small btn-outline">Keine auswählen</button>
+                        <button type="button" onclick="setAllExportColumns(true)" class="btn btn-small btn-outline" data-i18n="btn_select_all">Alle auswählen</button>
+                        <button type="button" onclick="setAllExportColumns(false)" class="btn btn-small btn-outline" data-i18n="btn_select_none">Keine auswählen</button>
                     </div>
                     <div id="export-columns" class="export-columns"></div>
                 </fieldset>
                 
                 <div class="dialog-actions">
                     <span class="hint export-summary" id="export-summary"></span>
-                    <button type="button" onclick="document.getElementById('export-dialog').close()" class="btn btn-secondary">Abbrechen</button>
-                    <button type="submit" id="export-submit-btn" class="btn btn-success">⬇️ Herunterladen</button>
+                    <button type="button" onclick="document.getElementById('export-dialog').close()" class="btn btn-secondary" data-i18n="btn_cancel">Abbrechen</button>
+                    <button type="submit" id="export-submit-btn" class="btn btn-success" data-i18n="btn_download">⬇️ Herunterladen</button>
                 </div>
             </form>
         </div>
@@ -567,29 +575,29 @@
     <div id="import-preview-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <form class="dialog-body" onsubmit="event.preventDefault(); runConfirmedImport();">
-                <h2>📁 Import-Vorschau (Smart-Import)</h2>
+                <h2 data-i18n="import_dialog_title">📁 Import-Vorschau (Smart-Import)</h2>
                 <p class="hint" id="import-preview-summary" style="margin-top:-6px;"></p>
                 <p class="hint" id="import-preview-quota" style="margin-top:-6px;"></p>
 
                 <fieldset>
-                    <legend>API-Sparoptionen</legend>
+                    <legend data-i18n="import_legend_api">API-Sparoptionen</legend>
                     <label class="checkbox-inline">
                         <input type="checkbox" id="import-opt-fetch-missing" checked onchange="renderImportPreviewTable(); updateImportPreviewSummary();">
-                        <span>TMDB/FSK nur für unvollständige Zeilen laden (vollständige lokal übernehmen)</span>
+                        <span data-i18n="import_opt_fetch_missing">TMDB/FSK nur für unvollständige Zeilen laden (vollständige lokal übernehmen)</span>
                     </label>
                     <label class="checkbox-inline" style="margin-top:6px;">
                         <input type="checkbox" id="import-opt-fetch-dtdd" onchange="updateImportPreviewSummary();">
-                        <span>DoesTheDogDie-Trigger zusätzlich abrufen (nur wenn in Datei fehlend)</span>
+                        <span data-i18n="import_opt_fetch_dtdd">DoesTheDogDie-Trigger zusätzlich abrufen (nur wenn in Datei fehlend)</span>
                     </label>
                     <label class="checkbox-inline" style="margin-top:6px;">
                         <input type="checkbox" id="import-opt-skip-duplicates" checked onchange="onImportPreviewOptionsChange();">
-                        <span>Bereits vorhandene Duplikate überspringen</span>
+                        <span data-i18n="import_opt_skip_duplicates">Bereits vorhandene Duplikate überspringen</span>
                     </label>
                 </fieldset>
 
                 <div class="export-col-actions" style="margin-bottom:0;">
-                    <button type="button" onclick="toggleAllImportRows(true)" class="btn btn-small btn-outline">Alle auswählen</button>
-                    <button type="button" onclick="toggleAllImportRows(false)" class="btn btn-small btn-outline">Keine auswählen</button>
+                    <button type="button" onclick="toggleAllImportRows(true)" class="btn btn-small btn-outline" data-i18n="btn_select_all">Alle auswählen</button>
+                    <button type="button" onclick="toggleAllImportRows(false)" class="btn btn-small btn-outline" data-i18n="btn_select_none">Keine auswählen</button>
                 </div>
 
                 <div class="table-wrapper import-preview-table-wrap">
@@ -597,12 +605,12 @@
                         <thead>
                             <tr>
                                 <th style="width:36px;"></th>
-                                <th>Titel</th>
-                                <th style="width:65px;">Jahr</th>
-                                <th style="width:80px;">FSK</th>
-                                <th>Regal-Fach</th>
-                                <th>Trigger</th>
-                                <th>Status</th>
+                                <th data-i18n="import_th_title">Titel</th>
+                                <th style="width:65px;" data-i18n="import_th_year">Jahr</th>
+                                <th style="width:80px;" data-i18n="import_th_fsk">FSK</th>
+                                <th data-i18n="import_th_shelf">Regal-Fach</th>
+                                <th data-i18n="import_th_triggers">Trigger</th>
+                                <th data-i18n="import_th_status">Status</th>
                             </tr>
                         </thead>
                         <tbody id="import-preview-tbody"></tbody>
@@ -610,8 +618,8 @@
                 </div>
 
                 <div class="dialog-actions">
-                    <button type="button" onclick="pendingImportPreview = null; document.getElementById('import-preview-dialog').close()" class="btn btn-secondary">Abbrechen</button>
-                    <button type="submit" class="btn btn-primary">⬇️ Import starten</button>
+                    <button type="button" onclick="pendingImportPreview = null; document.getElementById('import-preview-dialog').close()" class="btn btn-secondary" data-i18n="btn_cancel">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btn_start_import">⬇️ Import starten</button>
                 </div>
             </form>
         </div>
@@ -621,7 +629,7 @@
     <div id="account-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <div class="dialog-body">
-                <h2>👤 Konto &amp; Anmeldung</h2>
+                <h2 data-i18n="account_dialog_title">👤 Konto &amp; Anmeldung</h2>
                 <div id="account-dialog-content" class="sync-form-stack"></div>
             </div>
         </div>
@@ -631,7 +639,7 @@
     <div id="groups-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card modal-card-wide">
             <div class="dialog-body">
-                <h2>👥 Gruppen, Einladungen &amp; Rechte</h2>
+                <h2 data-i18n="groups_dialog_title">👥 Gruppen, Einladungen &amp; Rechte</h2>
                 <div id="groups-dialog-content" class="sync-form-stack"></div>
             </div>
         </div>
@@ -641,12 +649,12 @@
     <div id="random-movie-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card">
             <div class="dialog-body">
-                <h2>🎲 Zufallsfilm</h2>
+                <h2 data-i18n="random_dialog_title">🎲 Zufallsfilm</h2>
                 <div id="random-movie-content"></div>
                 <div class="dialog-actions">
-                    <button type="button" onclick="rerollRandomMovie()" class="btn btn-outline">🎲 Neu würfeln</button>
-                    <button type="button" id="random-movie-edit-btn" onclick="editRandomMovie()" class="btn btn-primary">✏️ Bearbeiten / Details</button>
-                    <button type="button" onclick="document.getElementById('random-movie-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                    <button type="button" onclick="rerollRandomMovie()" class="btn btn-outline" data-i18n="btn_reroll">🎲 Neu würfeln</button>
+                    <button type="button" id="random-movie-edit-btn" onclick="editRandomMovie()" class="btn btn-primary" data-i18n="btn_edit_details">✏️ Bearbeiten / Details</button>
+                    <button type="button" onclick="document.getElementById('random-movie-dialog').close()" class="btn btn-secondary" data-i18n="btn_close">Schliessen</button>
                 </div>
             </div>
         </div>
@@ -658,50 +666,50 @@
             <div class="dialog-body">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
                     <h2 style="margin:0; font-size:1.25rem; display:flex; align-items:center; gap:8px;">
-                        <span>📷</span> <span>Barcode / QR-Code</span>
+                        <span>📷</span> <span data-i18n="barcode_dialog_title">Barcode / QR-Code</span>
                     </h2>
-                    <button type="button" class="btn btn-small btn-outline" onclick="closeBarcodeDialog()" style="min-width:36px; padding:6px 10px;" title="Schliessen">✕</button>
+                    <button type="button" class="btn btn-small btn-outline" onclick="closeBarcodeDialog()" style="min-width:36px; padding:6px 10px;" data-i18n-title="btn_close" title="Schliessen">✕</button>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--background); border-radius:8px; border:1px solid var(--border); margin-top:10px;">
                     <span id="barcode-result-format" style="background:var(--primary); color:#fff; font-weight:700; padding:3px 8px; border-radius:4px; font-size:12px; text-transform:uppercase;">EAN-13</span>
                     <span id="barcode-result-code" style="font-family:monospace; font-size:14px; font-weight:600; flex:1; word-break:break-all; user-select:all;"></span>
-                    <button type="button" id="barcode-btn-copy" class="btn btn-small btn-outline" onclick="copyBarcodeResultCode()" title="Code kopieren">📋 Kopieren</button>
+                    <button type="button" id="barcode-btn-copy" class="btn btn-small btn-outline" onclick="copyBarcodeResultCode()" data-i18n="barcode_btn_copy" data-i18n-title="barcode_btn_copy" title="Code kopieren">📋 Kopieren</button>
                 </div>
 
                 <div id="barcode-result-status" style="min-height:18px; color:var(--text-muted); font-size:13px; margin-top:8px;"></div>
 
                 <div class="dialog-field full" style="margin-top:10px;">
-                    <label for="barcode-title-input" style="font-weight:600; margin-bottom:4px; display:block;">Filmtitel für deine Sammlung:</label>
+                    <label for="barcode-title-input" style="font-weight:600; margin-bottom:4px; display:block;" data-i18n="barcode_title_label">Filmtitel für deine Sammlung:</label>
                     <div style="display:flex; gap:8px;">
-                        <input type="text" id="barcode-title-input" class="form-input" style="flex:1;" placeholder="z. B. Der Herr der Ringe (2001)" autocomplete="off">
-                        <button type="button" id="barcode-btn-paste" class="btn btn-small btn-outline" onclick="pasteBarcodeTitle()" title="Aus Zwischenablage einfügen">📋 Einfügen</button>
+                        <input type="text" id="barcode-title-input" class="form-input" style="flex:1;" data-i18n-placeholder="barcode_title_placeholder" placeholder="z. B. Der Herr der Ringe (2001)" autocomplete="off">
+                        <button type="button" id="barcode-btn-paste" class="btn btn-small btn-outline" onclick="pasteBarcodeTitle()" data-i18n="barcode_btn_paste" title="Aus Zwischenablage einfügen">📋 Einfügen</button>
                     </div>
-                    <span class="hint" style="font-size:12px; color:var(--text-muted); margin-top:4px; display:block;">Tipp: Filmtitel prüfen oder anpassen. Jahr in Klammern hilft bei gleichnamigen Filmen.</span>
+                    <span class="hint" style="font-size:12px; color:var(--text-muted); margin-top:4px; display:block;" data-i18n="barcode_title_hint">Tipp: Filmtitel prüfen oder anpassen. Jahr in Klammern hilft bei gleichnamigen Filmen.</span>
                 </div>
 
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                    <button type="button" id="barcode-btn-google" class="btn btn-small btn-secondary" onclick="searchBarcodeOnGoogle()">
+                    <button type="button" id="barcode-btn-google" class="btn btn-small btn-secondary" onclick="searchBarcodeOnGoogle()" data-i18n="barcode_btn_google">
                         🔍 In Google nach Code suchen
                     </button>
-                    <button type="button" id="barcode-btn-amazon" class="btn btn-small btn-secondary" onclick="searchBarcodeOnAmazon()">
+                    <button type="button" id="barcode-btn-amazon" class="btn btn-small btn-secondary" onclick="searchBarcodeOnAmazon()" data-i18n="barcode_btn_amazon">
                         🛒 Auf Amazon suchen
                     </button>
-                    <button type="button" id="barcode-btn-rescan" class="btn btn-small btn-outline" onclick="startBarcodeScan()">
+                    <button type="button" id="barcode-btn-rescan" class="btn btn-small btn-outline" onclick="startBarcodeScan()" data-i18n="barcode_btn_rescan">
                         📷 Erneut scannen
                     </button>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 12px; background:var(--background); border-radius:8px; border:1px solid var(--border);">
                     <label for="barcode-batch-mode-toggle" style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px; font-weight:600;">
                         <input type="checkbox" id="barcode-batch-mode-toggle" onchange="toggleBarcodeBatchMode(this.checked)" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
-                        <span>📦 Stapel-Scan (nach Speichern sofort nächsten scannen)</span>
+                        <span data-i18n="barcode_batch_label">📦 Stapel-Scan (nach Speichern sofort nächsten scannen)</span>
                     </label>
                     <span id="barcode-batch-counter" class="badge" style="display:none; font-size:11px; background:var(--primary); color:#fff; font-weight:700; padding:2px 8px; border-radius:12px;">0 gescannt</span>
                 </div>
 
                 <div class="dialog-actions" style="margin-top:16px;">
-                    <button type="button" id="barcode-btn-cancel" class="btn btn-outline" onclick="closeBarcodeDialog()">Abbrechen</button>
-                    <button type="button" id="barcode-btn-submit" class="btn btn-primary" onclick="confirmBarcodeMovie()">🎬 Film hinzufügen</button>
+                    <button type="button" id="barcode-btn-cancel" class="btn btn-outline" onclick="closeBarcodeDialog()" data-i18n="btn_cancel">Abbrechen</button>
+                    <button type="button" id="barcode-btn-submit" class="btn btn-primary" onclick="confirmBarcodeMovie()" data-i18n="barcode_submit_single">🎬 Film hinzufügen</button>
                 </div>
             </div>
         </div>
@@ -710,43 +718,76 @@
     <!-- Contextual Bulk Action Bar -->
     <div id="bulk-action-bar" class="bulk-action-bar" style="display:none;" role="region" aria-label="Stapelbearbeitung">
         <div class="bulk-bar-header">
-            <span id="bulk-selected-count" class="bulk-count-pill"><b>0</b> ausgewählt</span>
-            <button type="button" onclick="clearMovieSelection()" class="btn btn-small btn-outline" title="Auswahl aufheben">✕ Auswahl aufheben</button>
+            <span id="bulk-selected-count" class="bulk-count-pill"><b>0</b> <span data-i18n="bulk_selected_suffix">ausgewählt</span></span>
+            <button type="button" onclick="clearMovieSelection()" class="btn btn-small btn-outline" data-i18n="bulk_clear_selection" title="Auswahl aufheben">✕ Auswahl aufheben</button>
         </div>
         <div class="bulk-bar-controls">
             <div class="bulk-control-group">
-                <label for="bulk-shelf-select">Regal-Fach:</label>
+                <label for="bulk-shelf-select" data-i18n="bulk_shelf_label">Regal-Fach:</label>
                 <select id="bulk-shelf-select" onchange="onBulkShelfSelectChange()">
-                    <option value="__unchanged__">Unverändert</option>
+                    <option value="__unchanged__" data-i18n="bulk_unchanged">Unverändert</option>
                 </select>
-                <input type="text" id="bulk-shelf-custom" placeholder="Neues Fach..." style="display:none;">
+                <input type="text" id="bulk-shelf-custom" data-i18n-placeholder="bulk_new_shelf_placeholder" placeholder="Neues Fach..." style="display:none;">
             </div>
             <div class="bulk-control-group">
-                <label for="bulk-fsk-select">FSK:</label>
+                <label for="bulk-fsk-select" data-i18n="bulk_fsk_label">FSK:</label>
                 <select id="bulk-fsk-select">
-                    <option value="__unchanged__">Unverändert</option>
+                    <option value="__unchanged__" data-i18n="bulk_unchanged">Unverändert</option>
                     <option value="0">FSK 0</option>
                     <option value="6">FSK 6</option>
                     <option value="12">FSK 12</option>
                     <option value="16">FSK 16</option>
                     <option value="18">FSK 18</option>
-                    <option value="unknown">Unbekannt</option>
+                    <option value="unknown" data-i18n="edit_fsk_unknown">Unbekannt</option>
                 </select>
             </div>
             <div class="bulk-control-group">
-                <label for="bulk-note-mode">Notiz:</label>
+                <label for="bulk-note-mode" data-i18n="bulk_note_label">Notiz:</label>
                 <select id="bulk-note-mode" onchange="onBulkNoteModeChange()">
-                    <option value="__unchanged__">Unverändert</option>
-                    <option value="append">Anhängen</option>
-                    <option value="replace">Ersetzen</option>
+                    <option value="__unchanged__" data-i18n="bulk_unchanged">Unverändert</option>
+                    <option value="append" data-i18n="bulk_note_append">Anhängen</option>
+                    <option value="replace" data-i18n="bulk_note_replace">Ersetzen</option>
                 </select>
-                <input type="text" id="bulk-note-input" placeholder="Notiztext..." style="display:none;">
+                <input type="text" id="bulk-note-input" data-i18n-placeholder="bulk_note_placeholder" placeholder="Notiztext..." style="display:none;">
             </div>
         </div>
         <div class="bulk-bar-actions">
-            <button type="button" id="btn-bulk-print" onclick="openPrintForSelection()" class="btn btn-small btn-outline">🖨️ Auswahl drucken / PDF</button>
-            <button type="button" id="btn-bulk-apply" onclick="applyBulkEdits()" class="btn btn-small btn-primary">✓ Änderungen anwenden</button>
-            <button type="button" id="btn-bulk-dtdd" onclick="bulkReloadTriggers()" class="btn btn-small btn-outline">🔄 Trigger neu laden</button>
+            <button type="button" id="btn-bulk-print" onclick="openPrintForSelection()" class="btn btn-small btn-outline" data-i18n="bulk_btn_print">🖨️ Auswahl drucken / PDF</button>
+            <button type="button" id="btn-bulk-apply" onclick="applyBulkEdits()" class="btn btn-small btn-primary" data-i18n="bulk_btn_apply">✓ Änderungen anwenden</button>
+            <button type="button" id="btn-bulk-dtdd" onclick="bulkReloadTriggers()" class="btn btn-small btn-outline" data-i18n="bulk_btn_dtdd">🔄 Trigger neu laden</button>
+        </div>
+    </div>
+
+    <!-- First-Run Language Onboarding Dialog -->
+    <div id="language-onboarding-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+        <div class="modal-card language-onboarding-card">
+            <div class="dialog-body">
+                <h2>🌐 Sprache wählen · Choose language</h2>
+                <p class="hint" style="margin-top:-4px;">
+                    Wähle deine Sprache für die Filmsammlung. Du kannst dies jederzeit in den <strong>Einstellungen</strong> ändern.<br>
+                    Choose your language for Filmsammlung. You can change this anytime in <strong>Settings</strong>.
+                </p>
+                <div class="language-choice-grid">
+                    <button type="button" id="onboarding-lang-de-ch" class="language-choice-btn active" onclick="selectOnboardingLanguage('de-CH')" aria-pressed="true">
+                        <span class="language-choice-flag" aria-hidden="true">🇨🇭</span>
+                        <span class="language-choice-text">
+                            <strong>Deutsch (Schweiz)</strong>
+                            <small>de-CH · Standard</small>
+                        </span>
+                    </button>
+                    <button type="button" id="onboarding-lang-en" class="language-choice-btn" onclick="selectOnboardingLanguage('en')" aria-pressed="false">
+                        <span class="language-choice-flag" aria-hidden="true">🇬🇧</span>
+                        <span class="language-choice-text">
+                            <strong>English</strong>
+                            <small>en · International</small>
+                        </span>
+                    </button>
+                </div>
+                <div class="dialog-actions" style="margin-top:12px;">
+                    <button type="button" id="onboarding-lang-skip" class="btn btn-outline" onclick="skipLanguageOnboarding()">Überspringen</button>
+                    <button type="button" id="onboarding-lang-confirm" class="btn btn-primary" onclick="completeLanguageOnboarding()">Weiter</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -758,6 +799,7 @@
 
     <!-- JavaScript Modules -->
     <script src="./js/config.js"></script>
+    <script src="./js/i18n.js"></script>
     <script src="./js/api.js"></script>
     <script src="./js/xlsx-handler.js"></script>
     <script src="./js/invite.js"></script>

@@ -1,6 +1,6 @@
 // Service Worker: Offline-Cache für Filmbilder (Cache "filmsammlung-images-v1") und App-Shell
 const IMAGE_CACHE = 'filmsammlung-images-v1';
-const APP_CACHE = 'filmsammlung-app-v9';
+const APP_CACHE = 'filmsammlung-app-v11';
 const IMAGE_MAX_ENTRIES = 600;
 const APP_SHELL = [
     './',
@@ -8,6 +8,7 @@ const APP_SHELL = [
     './css/style.css',
     './js/vendor/xlsx.full.min.js',
     './js/config.js',
+    './js/i18n.js',
     './js/api.js',
     './js/xlsx-handler.js',
     './js/invite.js',

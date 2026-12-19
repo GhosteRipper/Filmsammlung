@@ -83,23 +83,29 @@ function updateBatchModeUI() {
     const submitBtn = document.getElementById('barcode-btn-submit');
     const cancelBtn = document.getElementById('barcode-btn-cancel');
 
+    const tr = (key, fallback, vars) => (typeof t === 'function' ? t(key, fallback, vars) : fallback);
+
     if (toggle) toggle.checked = isBatchModeEnabled;
 
     if (counter) {
         if (isBatchModeEnabled && batchScanSessionCount > 0) {
             counter.style.display = 'inline-block';
-            counter.textContent = `${batchScanSessionCount} gescannt`;
+            counter.textContent = tr('barcode_batch_scanned', `${batchScanSessionCount} gescannt`, { count: batchScanSessionCount });
         } else {
             counter.style.display = 'none';
         }
     }
 
     if (submitBtn) {
-        submitBtn.textContent = isBatchModeEnabled ? '🎬 Speichern & Weiter' : '🎬 Film hinzufügen';
+        submitBtn.textContent = isBatchModeEnabled
+            ? tr('barcode_submit_batch', '🎬 Speichern & Weiter')
+            : tr('barcode_submit_single', '🎬 Film hinzufügen');
     }
 
     if (cancelBtn) {
-        cancelBtn.textContent = (isBatchModeEnabled && batchScanSessionCount > 0) ? 'Fertig / Beenden' : 'Abbrechen';
+        cancelBtn.textContent = (isBatchModeEnabled && batchScanSessionCount > 0)
+            ? tr('barcode_cancel_finish', 'Fertig / Beenden')
+            : tr('btn_cancel', 'Abbrechen');
     }
 }
 

@@ -26,7 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleMovieList(true);
     }
 
-    document.getElementById('edit-form').addEventListener('submit', handleEditSubmit);
+    const editForm = document.getElementById('edit-form');
+    if (editForm) editForm.addEventListener('submit', handleEditSubmit);
     if (typeof initSync === 'function') initSync();
 });
 
@@ -71,7 +72,9 @@ function populateShelfFilter() {
     }
     const sorted = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'de-CH'));
 
-    select.innerHTML = '<option value="">Alle Regal-Fächer</option><option value="__none__">Nicht zugeordnet</option>';
+    const allShelvesLabel = typeof t === 'function' ? t('filter_all_shelves', 'Alle Regal-Fächer') : 'Alle Regal-Fächer';
+    const noneShelfLabel = typeof t === 'function' ? t('filter_shelf_none', 'Nicht zugeordnet') : 'Nicht zugeordnet';
+    select.innerHTML = `<option value="">${escapeHtml(allShelvesLabel)}</option><option value="__none__">${escapeHtml(noneShelfLabel)}</option>`;
     for (const cat of sorted) {
         const option = document.createElement('option');
         option.value = cat;
@@ -535,7 +538,10 @@ function renderTable() {
     countEl.textContent = movies.length;
 
     if (filteredMovies.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Keine Filme entsprechen den Filtern.</td></tr>';
+        const emptyText = movies.length === 0
+            ? (typeof t === 'function' ? t('empty_movies_row', 'Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.') : 'Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.')
+            : (typeof t === 'function' ? t('no_movies_match_filters', 'Keine Filme entsprechen den Filtern.') : 'Keine Filme entsprechen den Filtern.');
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="11">${escapeHtml(emptyText)}</td></tr>`;
         updateBulkSelectionUI();
         return;
     }
@@ -559,20 +565,26 @@ function renderGroupedTable(groupBy) {
     countEl.textContent = movies.length;
 
     if (filteredMovies.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Keine Filme entsprechen den Filtern.</td></tr>';
+        const emptyText = movies.length === 0
+            ? (typeof t === 'function' ? t('empty_movies_row', 'Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.') : 'Noch keine Filme hinzugefügt. Gib Titel oben ein oder importiere eine Datei.')
+            : (typeof t === 'function' ? t('no_movies_match_filters', 'Keine Filme entsprechen den Filtern.') : 'Keine Filme entsprechen den Filtern.');
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="11">${escapeHtml(emptyText)}</td></tr>`;
         updateBulkSelectionUI();
         return;
     }
 
+    const unknownFskLabel = typeof t === 'function' ? t('fsk_unknown_review', 'Unbekannt / Prüfung') : 'Unbekannt / Prüfung';
+    const noGenreLabel = typeof t === 'function' ? t('group_no_genre', 'Kein Genre') : 'Kein Genre';
+    const noShelfLabel = typeof t === 'function' ? t('filter_shelf_none', 'Nicht zugeordnet') : 'Nicht zugeordnet';
     const groups = {};
     for (const movie of filteredMovies) {
         let groupKey;
         if (groupBy === 'fsk') {
-            groupKey = movie.fsk === 'unknown' ? 'Unbekannt / Prüfung' : `FSK ${movie.fsk}`;
+            groupKey = movie.fsk === 'unknown' ? unknownFskLabel : `FSK ${movie.fsk}`;
         } else if (groupBy === 'genre') {
-            groupKey = movie.genres.length > 0 ? movie.genres[0] : 'Kein Genre';
+            groupKey = movie.genres.length > 0 ? movie.genres[0] : noGenreLabel;
         } else if (groupBy === 'shelf') {
-            groupKey = movie.shelfCategory || 'Nicht zugeordnet';
+            groupKey = movie.shelfCategory || noShelfLabel;
         }
 
         if (!groups[groupKey]) groups[groupKey] = [];
@@ -604,7 +616,7 @@ function renderMovieRow(movie, index) {
     let fskClass, fskText;
     if (movie.fsk === 'unknown') {
         fskClass = '';
-        fskText = 'Unbekannt / Prüfung';
+        fskText = typeof t === 'function' ? t('fsk_unknown_review', 'Unbekannt / Prüfung') : 'Unbekannt / Prüfung';
     } else {
         fskClass = `fsk-${movie.fsk}`;
         fskText = `FSK ${movie.fsk}`;
@@ -624,33 +636,44 @@ function renderMovieRow(movie, index) {
 
     const historyText = (movie._lastEditedBy || movie._lastEditedAt)
         ? (() => {
-            const actionLabel = movie._lastAction === 'added' ? 'Hinzugefügt' : 'Bearbeitet';
+            const actionLabel = movie._lastAction === 'added'
+                ? (typeof t === 'function' ? t('history_added', 'Hinzugefügt') : 'Hinzugefügt')
+                : (typeof t === 'function' ? t('history_edited', 'Bearbeitet') : 'Bearbeitet');
             const who = movie._lastEditedBy ? `${escapeHtml(movie._lastEditedBy)}` : '';
             const when = movie._lastEditedAt
                 ? new Date(movie._lastEditedAt).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })
                 : '';
             const parts = [who, when].filter(Boolean).join(' · ');
-            return parts ? `<div class="history-meta" title="${actionLabel} am ${when}">${actionLabel}: ${parts}</div>` : '';
+            const titleAttr = typeof t === 'function'
+                ? t('history_title_attr', '{action} am {date}', { action: actionLabel, date: when })
+                : `${actionLabel} am ${when}`;
+            return parts ? `<div class="history-meta" title="${escapeHtml(titleAttr)}">${escapeHtml(actionLabel)}: ${parts}</div>` : '';
         })()
         : '';
+
+    const selectAria = typeof t === 'function'
+        ? t('row_select_aria', '{title} auswählen', { title: movie.title })
+        : `${movie.title} auswählen`;
+    const editTitle = typeof t === 'function' ? t('action_edit', 'Bearbeiten') : 'Bearbeiten';
+    const deleteTitle = typeof t === 'function' ? t('action_delete', 'Löschen') : 'Löschen';
 
     return `
         <tr data-id="${movie.id || ''}" data-index="${index}" class="${isSelected ? 'row-selected' : ''}">
             <td class="select-col">
-                <input type="checkbox" class="row-select-cb" data-index="${index}" ${isSelected ? 'checked' : ''} onchange="toggleMovieSelection(${index}, this.checked)" aria-label="${escapeHtml(movie.title)} auswählen">
+                <input type="checkbox" class="row-select-cb" data-index="${index}" ${isSelected ? 'checked' : ''} onchange="toggleMovieSelection(${index}, this.checked)" aria-label="${escapeHtml(selectAria)}">
             </td>
             <td class="poster-cell">${posterHtml}</td>
             <td><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}${historyText}</td>
             <td>${movie.year || '-'}</td>
-            <td><span class="fsk-badge ${fskClass}">${fskText}</span></td>
+            <td><span class="fsk-badge ${fskClass}">${escapeHtml(fskText)}</span></td>
             <td>${genresHtml || '<span>-</span>'}</td>
             <td>${escapeHtml(movie.director) || '-'}</td>
             <td>${ratingHtml}</td>
             <td>${shelfHtml}</td>
             <td class="trigger-cell">${renderTriggerCell(movie, index)}</td>
             <td class="action-btns">
-                <button onclick="editMovie(${index})" class="btn btn-small btn-outline" title="Bearbeiten">✏️</button>
-                <button onclick="deleteMovie(${index})" class="btn btn-small btn-danger" title="Löschen">🗑️</button>
+                <button onclick="editMovie(${index})" class="btn btn-small btn-outline" title="${escapeHtml(editTitle)}">✏️</button>
+                <button onclick="deleteMovie(${index})" class="btn btn-small btn-danger" title="${escapeHtml(deleteTitle)}">🗑️</button>
             </td>
         </tr>
     `;
@@ -1098,7 +1121,10 @@ function populateBulkShelfSelect() {
     const select = document.getElementById('bulk-shelf-select');
     if (!select) return;
     const prevValue = select.value || '__unchanged__';
-    select.innerHTML = '<option value="__unchanged__">Unverändert</option><option value="__clear__">Nicht zugeordnet</option>';
+    const unchangedLabel = typeof t === 'function' ? t('bulk_unchanged', 'Unverändert') : 'Unverändert';
+    const noneShelfLabel = typeof t === 'function' ? t('filter_shelf_none', 'Nicht zugeordnet') : 'Nicht zugeordnet';
+    const customShelfLabel = typeof t === 'function' ? t('bulk_shelf_custom_option', '+ Eigenes Fach eingeben...') : '+ Eigenes Fach eingeben...';
+    select.innerHTML = `<option value="__unchanged__">${escapeHtml(unchangedLabel)}</option><option value="__clear__">${escapeHtml(noneShelfLabel)}</option>`;
     for (const cat of getShelfCategories()) {
         const opt = document.createElement('option');
         opt.value = cat;
@@ -1107,7 +1133,7 @@ function populateBulkShelfSelect() {
     }
     const customOpt = document.createElement('option');
     customOpt.value = '__custom__';
-    customOpt.textContent = '+ Eigenes Fach eingeben...';
+    customOpt.textContent = customShelfLabel;
     select.appendChild(customOpt);
 
     if (Array.from(select.options).some(opt => opt.value === prevValue)) {
@@ -1144,7 +1170,8 @@ function updateBulkSelectionUI() {
     const bar = document.getElementById('bulk-action-bar');
     const countEl = document.getElementById('bulk-selected-count');
     if (countEl) {
-        countEl.innerHTML = `<b>${selectedMovies.size}</b> ausgewählt`;
+        const suffix = typeof t === 'function' ? t('bulk_selected_suffix', 'ausgewählt') : 'ausgewählt';
+        countEl.innerHTML = `<b>${selectedMovies.size}</b> <span data-i18n="bulk_selected_suffix">${suffix}</span>`;
     }
     if (bar) {
         bar.style.display = selectedMovies.size > 0 ? 'flex' : 'none';
@@ -1301,15 +1328,17 @@ function updateStats() {
         return;
     }
 
+    const unknownLabel = typeof t === 'function' ? t('stats_unknown', 'Unbekannt') : 'Unbekannt';
+    const totalLabel = typeof t === 'function' ? t('stats_total_movies', 'Filme gesamt') : 'Filme gesamt';
     const fskCounts = {};
     for (const movie of movies) {
-        const key = movie.fsk === 'unknown' ? 'Unbekannt' : `FSK ${movie.fsk}`;
+        const key = movie.fsk === 'unknown' ? unknownLabel : `FSK ${movie.fsk}`;
         fskCounts[key] = (fskCounts[key] || 0) + 1;
     }
 
-    let html = `<span><b>${movies.length}</b> Filme gesamt</span>`;
+    let html = `<span><b>${movies.length}</b> ${escapeHtml(totalLabel)}</span>`;
     for (const [key, count] of Object.entries(fskCounts)) {
-        html += `<span><b>${count}</b> ${key}</span>`;
+        html += `<span><b>${count}</b> ${escapeHtml(key)}</span>`;
     }
 
     statsEl.innerHTML = html;
@@ -1809,34 +1838,49 @@ function renderTriggerChips() {
     const container = document.getElementById('trigger-exclude-filter');
     if (!container) return;
     if (triggerCounts.size === 0) {
-        container.innerHTML = '<span class="hint">Noch keine Triggerwarnungen in der Sammlung gefunden.</span>';
+        const emptyTriggers = typeof t === 'function'
+            ? t('trigger_none_yet', 'Noch keine Triggerwarnungen in der Sammlung gefunden.')
+            : 'Noch keine Triggerwarnungen in der Sammlung gefunden.';
+        container.innerHTML = `<span class="hint">${escapeHtml(emptyTriggers)}</span>`;
         return;
     }
-    const search = (document.getElementById('trigger-search')?.value || '').trim().toLocaleLowerCase('de-CH');
-    const sortLabels = arr => arr.sort((a, b) => a.localeCompare(b, 'de-CH'));
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
+    const search = (document.getElementById('trigger-search')?.value || '').trim().toLocaleLowerCase(langLocale);
+    const sortLabels = arr => arr.sort((a, b) => a.localeCompare(b, langLocale));
     const selected = sortLabels([...excludedTriggers]);
-    const matchesSearch = label => label.toLocaleLowerCase('de-CH').includes(search)
+    const matchesSearch = label => label.toLocaleLowerCase(langLocale).includes(search)
         || [...(triggerAliases.get(label) || [])].some(a => a.includes(search));
     const matches = search
         ? sortLabels([...triggerCounts.keys()].filter(l => !excludedTriggers.has(l) && matchesSearch(l))).slice(0, 50)
         : [];
+    const showAgainTitle = typeof t === 'function' ? t('trigger_chip_show_again', 'Wieder einblenden') : 'Wieder einblenden';
+    const hideTitle = typeof t === 'function' ? t('trigger_chip_hide', 'Filme mit diesem Trigger ausblenden') : 'Filme mit diesem Trigger ausblenden';
     const chip = label => {
         const active = excludedTriggers.has(label);
         return `<button type="button" class="chip trigger-chip${active ? ' active' : ''}" data-trigger="${escapeHtml(label)}"
-            onclick="toggleTriggerExclusion(this.dataset.trigger)" title="${active ? 'Wieder einblenden' : 'Filme mit diesem Trigger ausblenden'}">${escapeHtml(label)}<span class="chip-count">${triggerCounts.get(label) || 0}</span></button>`;
+            onclick="toggleTriggerExclusion(this.dataset.trigger)" title="${escapeHtml(active ? showAgainTitle : hideTitle)}">${escapeHtml(label)}<span class="chip-count">${triggerCounts.get(label) || 0}</span></button>`;
     };
     if (!search && selected.length === 0) {
-        container.innerHTML = `<span class="hint">Trigger suchen, um sie auszuschliessen (${triggerCounts.size} verfügbar).</span>`;
+        const hintText = typeof t === 'function'
+            ? t('trigger_search_hint_count', 'Trigger suchen, um sie auszuschliessen ({count} verfügbar).', { count: triggerCounts.size })
+            : `Trigger suchen, um sie auszuschliessen (${triggerCounts.size} verfügbar).`;
+        container.innerHTML = `<span class="hint">${escapeHtml(hintText)}</span>`;
         return;
     }
     let html = '';
     if (selected.length) {
-        html += `<div class="trigger-selected-group"><span class="hint">Ausgeschlossen (klicken zum Entfernen):</span>${selected.map(chip).join('')}</div>`;
+        const excludedLabel = typeof t === 'function'
+            ? t('trigger_excluded_label', 'Ausgeschlossen (klicken zum Entfernen):')
+            : 'Ausgeschlossen (klicken zum Entfernen):';
+        html += `<div class="trigger-selected-group"><span class="hint">${escapeHtml(excludedLabel)}</span>${selected.map(chip).join('')}</div>`;
     }
     if (search) {
+        const noMatchText = typeof t === 'function'
+            ? t('trigger_no_matches', 'Keine Treffer für „{query}“.', { query: search })
+            : `Keine Treffer für „${search}“.`;
         html += matches.length
             ? matches.map(chip).join('')
-            : `<span class="hint">Keine Treffer für „${escapeHtml(search)}“.</span>`;
+            : `<span class="hint">${escapeHtml(noMatchText)}</span>`;
     }
     container.innerHTML = html;
 }
@@ -2047,7 +2091,10 @@ function computeSeriesStatus() {
 }
 
 function partLabel(part) {
-    return `Teil ${part.partNumber}: ${part.title}${part.year ? ` (${part.year})` : ''}`;
+    const titleWithYear = `${part.title}${part.year ? ` (${part.year})` : ''}`;
+    return typeof t === 'function'
+        ? t('series_part_label', 'Teil {num}: {title}', { num: part.partNumber, title: titleWithYear })
+        : `Teil ${part.partNumber}: ${titleWithYear}`;
 }
 
 function renderSeriesSection() {
@@ -2064,33 +2111,53 @@ function renderSeriesSection() {
     if (countEl) countEl.textContent = incomplete.length;
 
     if (incomplete.length === 0) {
-        const msg = status.length > 0
-            ? `✅ Alle erkannten Filmreihen in deiner Sammlung sind vollständig. (${status.length} ${status.length === 1 ? 'Reihe' : 'Reihen'} geprüft)`
-            : (movies.length > 0
-                ? 'Noch keine Filmreihen erkannt. Klicke auf „🔄 Filmreihen prüfen / aktualisieren“, um bestehende Filme mit TMDB abzugleichen.'
-                : 'Alle erkannten Filmreihen in deiner Sammlung sind vollständig.');
+        let msg;
+        if (status.length > 0) {
+            const noun = status.length === 1
+                ? (typeof t === 'function' ? t('series_noun_one', 'Reihe') : 'Reihe')
+                : (typeof t === 'function' ? t('series_noun_many', 'Reihen') : 'Reihen');
+            msg = typeof t === 'function'
+                ? t('series_all_complete_count', '✅ Alle erkannten Filmreihen in deiner Sammlung sind vollständig. ({count} {noun} geprüft)', { count: status.length, noun })
+                : `✅ Alle erkannten Filmreihen in deiner Sammlung sind vollständig. (${status.length} ${noun} geprüft)`;
+        } else if (movies.length > 0) {
+            msg = typeof t === 'function'
+                ? t('series_none_detected', 'Noch keine Filmreihen erkannt. Klicke auf „🔄 Filmreihen prüfen / aktualisieren“, um bestehende Filme mit TMDB abzugleichen.')
+                : 'Noch keine Filmreihen erkannt. Klicke auf „🔄 Filmreihen prüfen / aktualisieren“, um bestehende Filme mit TMDB abzugleichen.';
+        } else {
+            msg = typeof t === 'function'
+                ? t('series_all_complete', 'Alle erkannten Filmreihen in deiner Sammlung sind vollständig.')
+                : 'Alle erkannten Filmreihen in deiner Sammlung sind vollständig.';
+        }
         listEl.innerHTML = `<div class="series-empty">${escapeHtml(msg)}</div>`;
         return;
     }
+
+    const addPartText = typeof t === 'function' ? t('series_add_part_btn', '➕ Hinzufügen') : '➕ Hinzufügen';
+    const upcomingLabel = typeof t === 'function' ? t('series_upcoming_label', 'Noch nicht erschienen:') : 'Noch nicht erschienen:';
+    const ownedLabel = typeof t === 'function' ? t('series_owned_label', 'Vorhandene Teile:') : 'Vorhandene Teile:';
+    const missingLabel = typeof t === 'function' ? t('series_missing_label', 'Fehlende Teile:') : 'Fehlende Teile:';
 
     listEl.innerHTML = incomplete.map(s => {
         const ownedHtml = s.owned.map(({ part }) =>
             `<span class="part-badge owned">✓ ${escapeHtml(partLabel(part))}</span>`).join('') || '<span class="hint">–</span>';
         const missingHtml = s.missing.map(part =>
             `<span class="part-badge missing">✗ ${escapeHtml(partLabel(part))}
-                <button type="button" class="btn btn-small btn-primary" onclick="addSeriesPart(${part.id}, this)">➕ Hinzufügen</button></span>`).join('');
+                <button type="button" class="btn btn-small btn-primary" onclick="addSeriesPart(${part.id}, this)">${escapeHtml(addPartText)}</button></span>`).join('');
         const upcomingHtml = s.upcoming.length
-            ? `<div class="series-row"><span class="series-row-label">Noch nicht erschienen:</span><div class="series-parts">${s.upcoming.map(part =>
+            ? `<div class="series-row"><span class="series-row-label">${escapeHtml(upcomingLabel)}</span><div class="series-parts">${s.upcoming.map(part =>
                 `<span class="part-badge upcoming">⏳ ${escapeHtml(partLabel(part))}</span>`).join('')}</div></div>`
             : '';
+        const progressText = typeof t === 'function'
+            ? t('series_progress_badge', '{owned} von {released} Teilen vorhanden', { owned: s.owned.length, released: s.released.length })
+            : `${s.owned.length} von ${s.released.length} Teilen vorhanden`;
         return `
             <div class="series-card">
                 <div class="series-card-head">
                     <h3>${escapeHtml(s.name)}</h3>
-                    <span class="progress-badge">${s.owned.length} von ${s.released.length} Teilen vorhanden</span>
+                    <span class="progress-badge">${escapeHtml(progressText)}</span>
                 </div>
-                <div class="series-row"><span class="series-row-label">Vorhandene Teile:</span><div class="series-parts">${ownedHtml}</div></div>
-                <div class="series-row"><span class="series-row-label">Fehlende Teile:</span><div class="series-parts">${missingHtml}</div></div>
+                <div class="series-row"><span class="series-row-label">${escapeHtml(ownedLabel)}</span><div class="series-parts">${ownedHtml}</div></div>
+                <div class="series-row"><span class="series-row-label">${escapeHtml(missingLabel)}</span><div class="series-parts">${missingHtml}</div></div>
                 ${upcomingHtml}
             </div>`;
     }).join('');
@@ -2272,7 +2339,15 @@ async function checkRemainingMoviesImpl() {
     if (typeof syncOnMoviesUpserted === 'function' && updatedList.length) syncOnMoviesUpserted(updatedList);
     applyFilters();
     const left = Math.max(0, getDtddLimits().perMonth - getDtddUsage().count);
-    showToast(`${checked} Filme geprüft${stopReason ? ` (abgebrochen: ${DTDD_STATUS_TEXT[stopReason]})` : ''}. Verbleibend diesen Monat: ${left} Anfragen.`);
+    const stoppedText = stopReason
+        ? (typeof t === 'function'
+            ? t('dtdd_check_remaining_stopped', ' (abgebrochen: {reason})', { reason: DTDD_STATUS_TEXT[stopReason] })
+            : ` (abgebrochen: ${DTDD_STATUS_TEXT[stopReason]})`)
+        : '';
+    const doneMsg = typeof t === 'function'
+        ? t('dtdd_check_remaining_done', '{checked} Filme geprüft{stopped}. Verbleibend diesen Monat: {left} Anfragen.', { checked, stopped: stoppedText, left })
+        : `${checked} Filme geprüft${stoppedText}. Verbleibend diesen Monat: ${left} Anfragen.`;
+    showToast(doneMsg);
 }
 
 function checkRemainingMovies() {

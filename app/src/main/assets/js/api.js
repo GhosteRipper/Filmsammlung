@@ -248,7 +248,10 @@ function countDtddRequest() {
 function resetDtddUsage() {
     try { localStorage.removeItem(DTDD_USAGE_KEY); } catch (e) {}
     updateDtddUsageStatus();
-    showToast('DoesTheDogDie-Monatszähler zurückgesetzt');
+    const msg = typeof t === 'function'
+        ? t('toast_dtdd_counter_reset', 'DoesTheDogDie-Monatszähler zurückgesetzt')
+        : 'DoesTheDogDie-Monatszähler zurückgesetzt';
+    showToast(msg);
 }
 
 function updateDtddUsageStatus() {
@@ -258,9 +261,23 @@ function updateDtddUsageStatus() {
     const L = getDtddLimits();
     const remaining = Math.max(0, L.perMonth - u.count);
     const info = Object.entries(apiRateInfo).map(([k, v]) => `${k}: ${v}`).join(' | ');
-    el.textContent = `Verbleibend diesen Monat: ${remaining} von ${L.perMonth} Anfragen (verbraucht: ${u.count}) · max. ${L.perMinute} pro Minute` +
-        (remaining === 0 ? ' – Monatslimit erreicht.' : '') +
-        (info ? `\nRate-Limit-Info: ${info}` : '');
+    const baseText = typeof t === 'function'
+        ? t('dtdd_usage_status', 'Verbleibend diesen Monat: {remaining} von {limit} Anfragen (verbraucht: {used}) · max. {perMin} pro Minute', {
+            remaining,
+            limit: L.perMonth,
+            used: u.count,
+            perMin: L.perMinute
+        })
+        : `Verbleibend diesen Monat: ${remaining} von ${L.perMonth} Anfragen (verbraucht: ${u.count}) · max. ${L.perMinute} pro Minute`;
+    const limitReachedText = remaining === 0
+        ? (typeof t === 'function' ? t('dtdd_monthly_limit_reached', ' – Monatslimit erreicht.') : ' – Monatslimit erreicht.')
+        : '';
+    const infoText = info
+        ? '\n' + (typeof t === 'function'
+            ? t('dtdd_rate_limit_info', 'Rate-Limit-Info: {info}', { info })
+            : `Rate-Limit-Info: ${info}`)
+        : '';
+    el.textContent = baseText + limitReachedText + infoText;
     el.style.color = remaining === 0 ? 'var(--danger, #c0392b)' : '';
 }
 

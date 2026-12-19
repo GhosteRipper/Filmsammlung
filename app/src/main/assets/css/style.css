@@ -1948,5 +1948,71 @@ tr.row-selected {
     background: var(--bg);
 }
 
+/* ===== First-Run Language Onboarding Dialog ===== */
+#language-onboarding-dialog .modal-card,
+.language-onboarding-card {
+    max-width: 480px;
+}
 
+.language-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 6px;
+}
 
+.language-choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.language-choice-btn:hover {
+    border-color: var(--primary);
+}
+
+.language-choice-btn.active {
+    border-color: var(--primary);
+    background: rgba(79, 70, 229, 0.1);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+.language-choice-flag {
+    font-size: 1.6rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.language-choice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.language-choice-text strong {
+    font-size: 0.95rem;
+    line-height: 1.25;
+}
+
+.language-choice-text small {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 520px) {
+    .language-choice-grid {
+        grid-template-columns: 1fr;
+    }
+}

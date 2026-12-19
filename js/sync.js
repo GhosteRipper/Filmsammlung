@@ -392,59 +392,72 @@ function renderSyncBar() {
     const roBanner = document.getElementById('readonly-banner');
     if (!bar || !actions) return;
 
+    const tr = (key, fallback, vars) => (typeof t === 'function' ? t(key, fallback, vars) : fallback);
+
     if (!isSyncAuthenticated()) {
-        if (summary) summary.textContent = '· Nur lokal';
+        if (summary) summary.textContent = tr('sync_summary_local', '· Nur lokal');
         bar.innerHTML = `
-            <span class="sync-pill local">💾 Nur lokal</span>
-            <span class="sync-status-text">Nicht angemeldet · Melde dich an für automatische Synchronisation zwischen allen Geräten (ohne Gruppe nötig)</span>`;
+            <span class="sync-pill local">${escapeHtml(tr('sync_pill_local', '💾 Nur lokal'))}</span>
+            <span class="sync-status-text">${escapeHtml(tr('sync_status_logged_out', 'Nicht angemeldet · Melde dich an für automatische Synchronisation zwischen allen Geräten (ohne Gruppe nötig)'))}</span>`;
         actions.innerHTML = `
-            <button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success">🔄 Mit Cloud synchronisieren</button>
-            <button type="button" onclick="openAccountDialog('register')" class="btn btn-small btn-primary">👤 Konto erstellen</button>
-            <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">🔓 Anmelden</button>`;
+            <button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success">${escapeHtml(tr('sync_btn_sync_now', '🔄 Mit Cloud synchronisieren'))}</button>
+            <button type="button" onclick="openAccountDialog('register')" class="btn btn-small btn-primary">${escapeHtml(tr('sync_btn_register', '👤 Konto erstellen'))}</button>
+            <button type="button" onclick="openAccountDialog('login')" class="btn btn-small btn-outline">${escapeHtml(tr('sync_btn_login', '🔓 Anmelden'))}</button>`;
         if (roBanner) roBanner.style.display = 'none';
         return;
     }
 
+    const groupFallback = tr('sync_group_fallback', 'Gruppe');
     if (summary) {
         summary.textContent = syncState.activeGroupId
-            ? `· ${syncState.user.displayName} (${syncState.activeGroupName || 'Gruppe'})`
+            ? `· ${syncState.user.displayName} (${syncState.activeGroupName || groupFallback})`
             : `· ${syncState.user.displayName} (Cloud)`;
     }
 
     const userLabel = escapeHtml(syncState.user.displayName);
     const unameLabel = syncState.user.username ? ` <span class="sync-meta">(@${escapeHtml(syncState.user.username)})</span>` : '';
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
     const syncTime = syncState.lastSyncedAt
-        ? ` · Auto-Sync ${new Date(syncState.lastSyncedAt).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}`
+        ? ` · Auto-Sync ${new Date(syncState.lastSyncedAt).toLocaleTimeString(langLocale, { hour: '2-digit', minute: '2-digit' })}`
         : '';
 
-    let groupHtml = `<span class="sync-pill cloud">☁️ Persönliche Cloud</span><span class="sync-meta">${escapeHtml(syncTime)}</span>`;
+    let groupHtml = `<span class="sync-pill cloud">${escapeHtml(tr('sync_pill_personal_cloud', '☁️ Persönliche Cloud'))}</span><span class="sync-meta">${escapeHtml(syncTime)}</span>`;
     if (syncState.activeGroupId) {
-        const roleBadge = ROLE_LABELS[syncState.activeGroupRole] || syncState.activeGroupRole || '';
+        const roleKey = `role_${syncState.activeGroupRole}`;
+        const roleFallback = ROLE_LABELS[syncState.activeGroupRole] || syncState.activeGroupRole || '';
+        const roleBadge = syncState.activeGroupRole ? tr(roleKey, roleFallback) : '';
         groupHtml = `
-            <span class="sync-pill cloud">☁️ ${escapeHtml(syncState.activeGroupName || 'Gruppe')}</span>
+            <span class="sync-pill cloud">☁️ ${escapeHtml(syncState.activeGroupName || groupFallback)}</span>
             <span class="role-badge role-${escapeHtml(syncState.activeGroupRole || 'viewer')}">${escapeHtml(roleBadge)}</span>
             <span class="sync-meta">${escapeHtml(syncTime)}</span>`;
     }
 
     const remoteChangeHtml = (syncState.activeGroupId && remoteVersionState.groupId === syncState.activeGroupId && remoteVersionState.hasRemoteChanges)
-        ? `<button type="button" onclick="syncCloudNow()" class="sync-update-pill" title="Ein Gruppenmitglied hat Änderungen vorgenommen – jetzt aktualisieren">🔔 Neue Änderungen – Aktualisieren</button>`
+        ? `<button type="button" onclick="syncCloudNow()" class="sync-update-pill" title="${escapeHtml(tr('sync_remote_changes_title', 'Ein Gruppenmitglied hat Änderungen vorgenommen – jetzt aktualisieren'))}">${escapeHtml(tr('sync_remote_changes_btn', '🔔 Neue Änderungen – Aktualisieren'))}</button>`
         : '';
 
     bar.innerHTML = `
         <div class="sync-user-line">👤 <b>${userLabel}</b>${unameLabel}</div>
         <div class="sync-group-line">${groupHtml}${remoteChangeHtml}</div>`;
 
-    const syncBtn = `<button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success" ${syncBusy ? 'disabled' : ''}>${syncBusy ? '⏳ Synchronisiere…' : '🔄 Mit Cloud synchronisieren'}</button>`;
+    const syncLabel = syncBusy
+        ? tr('sync_btn_syncing', '⏳ Synchronisiere…')
+        : tr('sync_btn_sync_now', '🔄 Mit Cloud synchronisieren');
+    const syncBtn = `<button type="button" id="btn-sync-cloud" onclick="syncCloudNow()" class="btn btn-small btn-success" ${syncBusy ? 'disabled' : ''}>${escapeHtml(syncLabel)}</button>`;
 
     actions.innerHTML = `
         ${syncBtn}
-        <button type="button" onclick="openGroupsDialog()" class="btn btn-small btn-primary">👥 Gruppen &amp; Rechte</button>
-        <button type="button" onclick="openAccountDialog()" class="btn btn-small btn-outline">👤 Konto</button>`;
+        <button type="button" onclick="openGroupsDialog()" class="btn btn-small btn-primary">${escapeHtml(tr('sync_btn_groups', '👥 Gruppen & Rechte'))}</button>
+        <button type="button" onclick="openAccountDialog()" class="btn btn-small btn-outline">${escapeHtml(tr('sync_btn_account', '👤 Konto'))}</button>`;
 
     if (roBanner) {
         if (isSyncReadOnly()) {
+            const roPrefix = tr('sync_readonly_prefix', 'Nur-Lesen-Modus:');
+            const roText = tr('sync_readonly_text', 'In der Gruppe „{group}“ hast du nur Lese-Rechte. Filtern, Suchen und Exportieren bleiben verfügbar.', {
+                group: syncState.activeGroupName || ''
+            });
             roBanner.style.display = 'flex';
-            roBanner.innerHTML = `<span>👁️ <b>Nur-Lesen-Modus:</b> In der Gruppe „${escapeHtml(syncState.activeGroupName || '')}“ hast du nur Lese-Rechte. Filtern, Suchen und Exportieren bleiben verfügbar.</span>`;
+            roBanner.innerHTML = `<span>👁️ <b>${escapeHtml(roPrefix)}</b> ${escapeHtml(roText)}</span>`;
         } else {
             roBanner.style.display = 'none';
         }
