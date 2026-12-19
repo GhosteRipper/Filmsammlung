@@ -38,3 +38,12 @@ To build the project locally or via GitHub Actions:
    ```bash
    git clone https://github.com/GhosteRipper/Filmsammlung.git
    cd Filmsammlung
+   ```
+2. Open in Android Studio with Gradle.
+3. Trigger a debug build or run the GitHub Actions workflow `build-release-aab` with your signing secrets configured in repository settings.
+
+---
+
+## License & Credits
+
+Distributed under the MIT License. See `LICENSE` for details. Movie metadata and images provided by [TMDB](https://www.themoviedb.org/).

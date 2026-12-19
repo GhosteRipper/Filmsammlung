@@ -12,7 +12,7 @@
     <main class="page-wrap">
         <section class="card">
             <h1 data-i18n="heading">Gruppen-Einladung</h1>
-            <p class="lead" data-i18n-html="lead">Öffne den Einladungscode direkt in der Filmsammlung-App oder kopiere ihn, um ihn manuell unter <strong>Gruppen &amp; Cloud-Sync</strong> einzufügen.</p>
+            <p class="lead" data-i18n-html="lead">Öffne den Einladungscode direkt in der Filmsammlung-App, in der Web-App oder kopiere ihn, um ihn manuell unter <strong>Gruppen &amp; Cloud-Sync</strong> einzufügen.</p>
 
             <div>
                 <div class="status-label" data-i18n="codeLabel">Erkannter Einladungscode</div>
@@ -21,6 +21,7 @@
 
             <div class="btn-row">
                 <a id="open-app-btn" class="btn btn-primary" href="filmsammlung://join" data-i18n="openAppBtn">In der App öffnen</a>
+                <a id="open-web-btn" class="btn btn-secondary" href="https://filmsammlung.github.io/app/" data-i18n="openWebBtn">In der Web-App öffnen</a>
                 <button type="button" id="copy-code-btn" class="btn btn-secondary" data-i18n="copyCodeBtn">Code kopieren</button>
             </div>
             <div id="invite-status" class="status" role="status" aria-live="polite"></div>
@@ -48,10 +49,11 @@
             'de-CH': {
                 pageTitle: 'Gruppen-Einladung – Filmsammlung',
                 heading: 'Gruppen-Einladung',
-                lead: 'Öffne den Einladungscode direkt in der Filmsammlung-App oder kopiere ihn, um ihn manuell unter <strong>Gruppen &amp; Cloud-Sync</strong> einzufügen.',
+                lead: 'Öffne den Einladungscode direkt in der Filmsammlung-App, in der Web-App oder kopiere ihn, um ihn manuell unter <strong>Gruppen &amp; Cloud-Sync</strong> einzufügen.',
                 codeLabel: 'Erkannter Einladungscode',
                 noCode: 'Kein Code erkannt',
                 openAppBtn: 'In der App öffnen',
+                openWebBtn: 'In der Web-App öffnen',
                 copyCodeBtn: 'Code kopieren',
                 manualLabel: 'Anderen Einladungscode oder Link eingeben',
                 manualPlaceholder: 'z.B. AB12CD34 oder vollständiger Link',
@@ -68,10 +70,11 @@
             en: {
                 pageTitle: 'Group Invite – Filmsammlung',
                 heading: 'Group Invite',
-                lead: 'Open this invite code directly in the Filmsammlung app or copy it to paste manually under <strong>Groups &amp; Cloud Sync</strong>.',
+                lead: 'Open this invite code directly in the Filmsammlung app, in the web app, or copy it to paste manually under <strong>Groups &amp; Cloud Sync</strong>.',
                 codeLabel: 'Detected invite code',
                 noCode: 'No code detected',
                 openAppBtn: 'Open in app',
+                openWebBtn: 'Open in web app',
                 copyCodeBtn: 'Copy code',
                 manualLabel: 'Enter a different invite code or link',
                 manualPlaceholder: 'e.g. AB12CD34 or full invite link',
@@ -89,9 +92,12 @@
 
         let currentCode = '';
 
+        const WEB_APP_URL = 'https://filmsammlung.github.io/app/';
+
         function renderCodeBox() {
             const box = document.getElementById('code-box');
             const openBtn = document.getElementById('open-app-btn');
+            const openWebBtn = document.getElementById('open-web-btn');
             const copyBtn = document.getElementById('copy-code-btn');
             if (!box || !openBtn || !copyBtn) return;
 
@@ -99,11 +105,13 @@
                 box.textContent = currentCode;
                 openBtn.href = 'filmsammlung://join?code=' + encodeURIComponent(currentCode);
                 openBtn.removeAttribute('aria-disabled');
+                if (openWebBtn) openWebBtn.href = WEB_APP_URL + '?code=' + encodeURIComponent(currentCode);
                 copyBtn.disabled = false;
                 copyBtn.dataset.code = currentCode;
             } else {
                 box.textContent = window.FSite.t('noCode', 'Kein Code erkannt');
                 openBtn.href = 'filmsammlung://join';
+                if (openWebBtn) openWebBtn.href = WEB_APP_URL;
                 copyBtn.disabled = true;
                 copyBtn.dataset.code = '';
             }

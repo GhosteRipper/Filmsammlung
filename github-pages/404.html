@@ -12,13 +12,14 @@
     <main class="page-wrap">
         <section class="card" id="invite-view" style="display:none;">
             <h1 data-i18n="inviteHeading">Gruppen-Einladung</h1>
-            <p class="lead" data-i18n="inviteLead">Öffne diesen Einladungscode direkt in der Filmsammlung-App oder kopiere ihn.</p>
+            <p class="lead" data-i18n="inviteLead">Öffne diesen Einladungscode direkt in der Filmsammlung-App, in der Web-App oder kopiere ihn.</p>
             <div>
                 <div class="status-label" data-i18n="codeLabel">Erkannter Einladungscode</div>
                 <div id="code-box" class="invite-code-box">Prüfe …</div>
             </div>
             <div class="btn-row">
                 <a id="open-app-btn" class="btn btn-primary" href="filmsammlung://join" data-i18n="openAppBtn">In der App öffnen</a>
+                <a id="open-web-btn" class="btn btn-secondary" href="https://filmsammlung.github.io/app/" data-i18n="openWebBtn">In der Web-App öffnen</a>
                 <button type="button" id="copy-code-btn" class="btn btn-secondary" data-i18n="copyCodeBtn">Code kopieren</button>
             </div>
             <div id="invite-status" class="status" role="status" aria-live="polite"></div>
@@ -47,10 +48,11 @@
                 inviteTitle: 'Gruppen-Einladung – Filmsammlung',
                 notFoundTitle: 'Seite nicht gefunden – Filmsammlung',
                 inviteHeading: 'Gruppen-Einladung',
-                inviteLead: 'Öffne diesen Einladungscode direkt in der Filmsammlung-App oder kopiere ihn.',
+                inviteLead: 'Öffne diesen Einladungscode direkt in der Filmsammlung-App, in der Web-App oder kopiere ihn.',
                 codeLabel: 'Erkannter Einladungscode',
                 invalidCode: 'Fehlender oder ungültiger Code',
                 openAppBtn: 'In der App öffnen',
+                openWebBtn: 'In der Web-App öffnen',
                 copyCodeBtn: 'Code kopieren',
                 codeCopied: '✓ Code kopiert: {code}',
                 copyFailed: 'Kopieren fehlgeschlagen – bitte manuell markieren.',
@@ -67,10 +69,11 @@
                 inviteTitle: 'Group Invite – Filmsammlung',
                 notFoundTitle: 'Page not found – Filmsammlung',
                 inviteHeading: 'Group Invite',
-                inviteLead: 'Open this invite code directly in the Filmsammlung app or copy it.',
+                inviteLead: 'Open this invite code directly in the Filmsammlung app, in the web app, or copy it.',
                 codeLabel: 'Detected invite code',
                 invalidCode: 'Missing or invalid code',
                 openAppBtn: 'Open in app',
+                openWebBtn: 'Open in web app',
                 copyCodeBtn: 'Copy code',
                 codeCopied: '✓ Code copied: {code}',
                 copyFailed: 'Copy failed – please select it manually.',
@@ -103,12 +106,15 @@
                 if (inviteView) inviteView.style.display = 'block';
                 const box = document.getElementById('code-box');
                 const openBtn = document.getElementById('open-app-btn');
+                const openWebBtn = document.getElementById('open-web-btn');
                 const copyBtn = document.getElementById('copy-code-btn');
                 const status = document.getElementById('invite-status');
+                const webAppUrl = 'https://filmsammlung.github.io/app/';
 
                 if (code) {
                     if (box) box.textContent = code;
                     if (openBtn) openBtn.href = 'filmsammlung://join?code=' + encodeURIComponent(code);
+                    if (openWebBtn) openWebBtn.href = webAppUrl + '?code=' + encodeURIComponent(code);
                     if (copyBtn) {
                         copyBtn.addEventListener('click', async () => {
                             const ok = await window.FSite.copyText(code);
@@ -122,6 +128,7 @@
                     }
                 } else {
                     if (box) box.textContent = window.FSite.t('invalidCode', 'Fehlender oder ungültiger Code');
+                    if (openWebBtn) openWebBtn.href = webAppUrl;
                     if (copyBtn) copyBtn.disabled = true;
                 }
             } else {
