@@ -1331,8 +1331,64 @@ async function bulkReloadTriggers() {
     }
 }
 
+function getTriggerQuickStats(list = movies) {
+    const src = Array.isArray(list) ? list : [];
+    let withTriggers = 0;
+    let missing = 0;
+    let checkedClean = 0;
+    let notFound = 0;
+
+    for (const m of src) {
+        if (!m) continue;
+        const hasActive = (typeof getActiveTriggers === 'function' ? getActiveTriggers(m).length : 0) > 0
+            || !!String(m.customTriggerNote || '').trim();
+        if (hasActive) {
+            withTriggers++;
+        } else if (!m.dtddFetchedAt) {
+            missing++;
+        } else if (m.dtddStatus === 'not_found') {
+            notFound++;
+        } else {
+            checkedClean++;
+        }
+    }
+
+    return { total: src.length, withTriggers, missing, checkedClean, notFound };
+}
+
+function quickCheckTriggers() {
+    const stats = getTriggerQuickStats(movies);
+    if (stats.total === 0) {
+        const msg = typeof t === 'function' ? t('quick_trigger_empty', 'Keine Filme vorhanden.') : 'Keine Filme vorhanden.';
+        showToast(msg);
+        return stats;
+    }
+
+    if (stats.missing === 0) {
+        const msg = typeof t === 'function'
+            ? t('quick_trigger_all_done', 'Trigger-Check: {withTriggers} von {total} Filmen mit Triggerwarnungen · 0 fehlen (alle geprüft).', stats)
+            : `Trigger-Check: ${stats.withTriggers} von ${stats.total} Filmen mit Triggerwarnungen · 0 fehlen (alle geprüft).`;
+        showToast(msg, { durationMs: 6000 });
+        return stats;
+    }
+
+    const promptText = typeof t === 'function'
+        ? t(
+            'quick_trigger_summary_prompt',
+            'Trigger-Check ({total} Filme):\n• Mit Triggerwarnungen: {withTriggers}\n• Geprüft ohne Trigger: {checkedClean}\n• Nicht auf DTDD gefunden: {notFound}\n• Noch nicht geprüft (fehlend): {missing}\n\nFehlende {missing} Filme jetzt auf DoesTheDogDie prüfen?',
+            stats
+        )
+        : `Trigger-Check (${stats.total} Filme):\n• Mit Triggerwarnungen: ${stats.withTriggers}\n• Geprüft ohne Trigger: ${stats.checkedClean}\n• Nicht auf DTDD gefunden: ${stats.notFound}\n• Noch nicht geprüft (fehlend): ${stats.missing}\n\nFehlende ${stats.missing} Filme jetzt auf DoesTheDogDie prüfen?`;
+
+    if (confirm(promptText)) {
+        checkRemainingMovies();
+    }
+    return stats;
+}
+
 function updateStats() {
     const statsEl = document.getElementById('stats');
+    if (!statsEl) return;
     if (movies.length === 0) {
         statsEl.innerHTML = '';
         return;
@@ -1340,16 +1396,21 @@ function updateStats() {
 
     const unknownLabel = typeof t === 'function' ? t('stats_unknown', 'Unbekannt') : 'Unbekannt';
     const totalLabel = typeof t === 'function' ? t('stats_total_movies', 'Filme gesamt') : 'Filme gesamt';
+    const withTriggersLabel = typeof t === 'function' ? t('stats_with_triggers', 'mit Triggerwarnungen') : 'mit Triggerwarnungen';
+    const triggersMissingLabel = typeof t === 'function' ? t('stats_triggers_missing', 'Trigger fehlen') : 'Trigger fehlen';
     const fskCounts = {};
     for (const movie of movies) {
         const key = movie.fsk === 'unknown' ? unknownLabel : `FSK ${movie.fsk}`;
         fskCounts[key] = (fskCounts[key] || 0) + 1;
     }
 
+    const triggerStats = getTriggerQuickStats(movies);
     let html = `<span><b>${movies.length}</b> ${escapeHtml(totalLabel)}</span>`;
     for (const [key, count] of Object.entries(fskCounts)) {
         html += `<span><b>${count}</b> ${escapeHtml(key)}</span>`;
     }
+    html += `<span><b>${triggerStats.withTriggers}</b> ${escapeHtml(withTriggersLabel)}</span>`;
+    html += `<span><b>${triggerStats.missing}</b> ${escapeHtml(triggersMissingLabel)}</span>`;
 
     statsEl.innerHTML = html;
 }
