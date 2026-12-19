@@ -247,8 +247,20 @@ return res({members:out},200,c);
 }
 async function chgR(req,d,u,g,t,k,c){
 const ar=await reqR(d,g,u.id,ADMIN,k);if(t===u.id)H('Eigene Rolle nicht änderbar.');
-const tr=await getR(d,g,t,k);if(!tr)H('Mitglied nicht gefunden.',404);if(tr==='head')H('Group Head nicht änderbar.',403);if(ar==='co_head'&&tr==='co_head')H('Nur Group Head darf Co-Heads ändern.',403);
-const nr=String((await rj(req,1024)).role||'');if(!ASSIGN.has(nr))H('Ungültige Rolle.');if(nr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head zuweisen.',403);
+const tr=await getR(d,g,t,k);if(!tr)H('Mitglied nicht gefunden.',404);
+const nr=String((await rj(req,1024)).role||'');
+if(nr==='head'){
+if(ar!=='head')H('Nur der aktuelle Group Head kann die Inhaberschaft übertragen.',403);
+if(tr==='head')H('Mitglied ist bereits Group Head.');
+await d.batch([
+prep(d,'UPDATE groups SET head_user_id=? WHERE id=?',[t,g]),
+prep(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',[await enc('head',k),g,t]),
+prep(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',[await enc('co_head',k),g,u.id])
+]);
+return res({ok:true,userId:t,role:'head',transferred:true},200,c);
+}
+if(tr==='head')H('Group Head nicht änderbar.',403);if(ar==='co_head'&&tr==='co_head')H('Nur Group Head darf Co-Heads ändern.',403);
+if(!ASSIGN.has(nr))H('Ungültige Rolle.');if(nr==='co_head'&&ar!=='head')H('Nur Group Head darf Co-Head zuweisen.',403);
 await run(d,'UPDATE group_members SET role=? WHERE group_id=? AND user_id=?',await enc(nr,k),g,t);return res({ok:true,userId:t,role:nr},200,c);
 }
 async function rmM(d,u,g,t,k,c){
