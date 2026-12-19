@@ -32,15 +32,17 @@
 
 ## Getting Started & Building
 
-To build the project locally or via GitHub Actions:
+### 1. Local Debug Build (Anyone)
+Anyone can clone and build a debug APK locally without signing secrets:
+```bash
+git clone https://github.com/GhosteRipper/Filmsammlung.git
+cd Filmsammlung
+./gradlew assembleDebug
+```
+The resulting debug APK will be at `app/build/outputs/apk/debug/app-debug.apk`.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/GhosteRipper/Filmsammlung.git
-   cd Filmsammlung
-   ```
-2. Open in Android Studio with Gradle.
-3. Trigger a debug build or run the GitHub Actions workflow `build-release-aab` with your signing secrets configured in repository settings.
+### 2. Release AAB Workflow (Repository Owner / Maintainers Only)
+Triggering the `build-release-aab` GitHub Actions workflow requires the repository signing secrets (`UPLOAD_KEYSTORE_BASE64`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`) configured in **Settings -> Secrets and variables -> Actions**. Only repository owners and maintainers with access to those secrets can generate signed production AABs for Google Play.
 
 ---
 
