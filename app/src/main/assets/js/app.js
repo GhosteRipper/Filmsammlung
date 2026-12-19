@@ -1322,7 +1322,19 @@ function saveCollection() {
     }
 
     try {
-        const data = JSON.stringify(movies, null, 2);
+        const barcodeMap = typeof loadEanMap === 'function' ? loadEanMap() : {};
+        const shelfCategories = (typeof customShelfCategories !== 'undefined' && Array.isArray(customShelfCategories))
+            ? customShelfCategories
+            : [];
+        const payload = {
+            version: 2,
+            app: 'Filmsammlung',
+            exportedAt: new Date().toISOString(),
+            movies: movies,
+            barcodeMap: barcodeMap,
+            shelfCategories: shelfCategories
+        };
+        const data = JSON.stringify(payload, null, 2);
         const blob = new Blob([data], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -1333,7 +1345,9 @@ function saveCollection() {
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        showToast('Sammlung als JSON-Datei gespeichert.');
+        const barcodeCount = Object.keys(barcodeMap).length;
+        const extraNote = barcodeCount > 0 ? ` (inkl. ${barcodeCount} Barcode-Zuordnungen)` : '';
+        showToast(`Sammlung als JSON-Datei gespeichert${extraNote}.`);
     } catch (error) {
         showToast(`Speicher-Fehler: ${error.message}`);
     }
@@ -1351,9 +1365,21 @@ async function loadCollection(event) {
 
     try {
         const text = await file.text();
-        const loadedMovies = JSON.parse(text);
+        const parsed = JSON.parse(text);
 
-        if (!Array.isArray(loadedMovies)) {
+        let loadedMovies = null;
+        let importedBarcodeMap = null;
+        let importedShelfCategories = null;
+
+        if (Array.isArray(parsed)) {
+            // Legacy V1 Format: Reines Array von Filmen
+            loadedMovies = parsed;
+        } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.movies)) {
+            // Modern V2 Format: Objekt mit movies, barcodeMap, shelfCategories
+            loadedMovies = parsed.movies;
+            importedBarcodeMap = parsed.barcodeMap;
+            importedShelfCategories = parsed.shelfCategories;
+        } else {
             throw new Error('Ungültiges Dateiformat.');
         }
 
@@ -1367,6 +1393,34 @@ async function loadCollection(event) {
         const prev = movies.slice();
         movies = loadedMovies;
         saveMovies(movies);
+
+        // Barcode-Zuordnungen importieren und mit Filmen abgleichen
+        let importedBarcodes = 0;
+        if (importedBarcodeMap && typeof importEanMap === 'function') {
+            importedBarcodes = importEanMap(importedBarcodeMap);
+        }
+        if (typeof saveEanMapping === 'function') {
+            for (const m of movies) {
+                if (m && (m.barcode || m.ean)) {
+                    const code = m.barcode || m.ean;
+                    const label = m.title + (m.year ? ` (${m.year})` : '');
+                    saveEanMapping(code, label);
+                }
+            }
+        }
+
+        // Regal-Fächer importieren
+        if (importedShelfCategories && Array.isArray(importedShelfCategories) && importedShelfCategories.length > 0) {
+            if (typeof customShelfCategories !== 'undefined') {
+                customShelfCategories = [...new Set([...customShelfCategories, ...importedShelfCategories])];
+                try {
+                    localStorage.setItem('filmsammlung_shelf_categories', JSON.stringify(customShelfCategories));
+                    if (typeof renderShelfCategoryManagement === 'function') renderShelfCategoryManagement();
+                    if (typeof updateShelfFilterOptions === 'function') updateShelfFilterOptions();
+                } catch (e) {}
+            }
+        }
+
         if (typeof syncOnCollectionReplaced === 'function' && typeof computeMovieSyncKey === 'function') {
             const nextKeys = new Set(movies.map(m => computeMovieSyncKey(m)));
             const removed = prev.filter(m => !nextKeys.has(computeMovieSyncKey(m)));
@@ -1376,7 +1430,8 @@ async function loadCollection(event) {
         ensureCollectionsLoaded();
         translateUntranslatedStoredTriggers();
 
-        showToast(`${movies.length} Filme aus Datei geladen.`);
+        const barcodeMsg = importedBarcodes > 0 ? ` und ${importedBarcodes} Barcodes` : '';
+        showToast(`${movies.length} Filme${barcodeMsg} aus Datei geladen.`);
     } catch (error) {
         showToast(`Lade-Fehler: ${error.message}`);
     }

@@ -25,6 +25,10 @@ def parse_args():
                         help="Path to decrypted raw SQL dump.")
     parser.add_argument("--out-sql", default=os.environ.get("SQL_FILE", ""),
                         help="Destination path for prepared SQL restore file.")
+    parser.add_argument("--validate-sqlite", action="store_true", default=False,
+                        help="Execute the prepared SQL in an in-memory SQLite database to verify syntax and count rows.")
+    parser.add_argument("--summary-file", default=os.environ.get("GITHUB_STEP_SUMMARY", ""),
+                        help="Path to append Markdown summary report (e.g. GITHUB_STEP_SUMMARY).")
     return parser.parse_args()
 
 def clean_identifier(name: str) -> str:
@@ -94,6 +98,52 @@ def extract_from_sql_text(path: str):
 
     return objects
 
+def validate_in_memory_sqlite(sql_path: str, summary_file: str = ""):
+    import sqlite3
+    print(f"\n[Validation] Testing SQL restore in in-memory SQLite engine...")
+    conn = sqlite3.connect(":memory:")
+    with open(sql_path, "r", encoding="utf-8", errors="ignore") as f:
+        full_sql = f.read()
+
+    try:
+        conn.executescript(full_sql)
+    except Exception as e:
+        print(f"::error::SQLite in-memory restore validation failed: {e}", file=sys.stderr)
+        raise
+
+    cur = conn.cursor()
+    cur.execute("SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type, name")
+    db_objects = cur.fetchall()
+
+    table_counts = {}
+    for obj_type, name in db_objects:
+        if obj_type == "table":
+            try:
+                cur.execute(f'SELECT COUNT(*) FROM "{name}"')
+                cnt = cur.fetchone()[0]
+                table_counts[name] = cnt
+            except Exception:
+                table_counts[name] = "N/A"
+
+    print(f"Validation succeeded! Total objects verified: {len(db_objects)}")
+    for tbl, count in table_counts.items():
+        print(f"  - Table '{tbl}': {count} rows")
+
+    if summary_file:
+        try:
+            with open(summary_file, "a", encoding="utf-8") as sf:
+                sf.write("\n### 🛡️ SQLite Backup Validation Report\n")
+                sf.write(f"- **Status**: ✅ 100% Valid SQLite 3 Dump\n")
+                sf.write(f"- **Verified Objects**: {len(db_objects)} total objects\n")
+                sf.write("\n| Table Name | Verified Rows |\n| --- | --- |\n")
+                for tbl, count in table_counts.items():
+                    sf.write(f"| `{tbl}` | {count} |\n")
+                sf.write("\n")
+        except Exception as se:
+            print(f"Warning: Could not write summary to '{summary_file}': {se}", file=sys.stderr)
+
+    return True
+
 def main():
     args = parse_args()
 
@@ -150,6 +200,9 @@ def main():
     print(f"Generated restore SQL with safe DROP statements for {len(combined)} objects:")
     for obj_type, name in combined:
         print(f"  - [{obj_type}] {name}")
+
+    if args.validate_sqlite:
+        validate_in_memory_sqlite(args.out_sql, args.summary_file)
 
 if __name__ == "__main__":
     main()

@@ -11,6 +11,16 @@ on:
         description: "Target D1 database name (e.g. filmsammlung-db or filmsammlung-db-restored)"
         required: false
         default: "filmsammlung-db"
+      dry_run:
+        description: "Dry-Run only (verify download, decryption, checksum and validate in-memory SQLite schema WITHOUT executing on D1)"
+        type: boolean
+        required: false
+        default: false
+      pre_restore_backup:
+        description: "Create an automatic encrypted safety backup of target D1 to R2 before restoring"
+        type: boolean
+        required: false
+        default: true
       drop_existing:
         description: "Drop and recreate existing tables before restoring (fixes 'table already exists' errors)"
         type: boolean
@@ -36,7 +46,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Download, decrypt, and restore D1 backup from R2
+      - name: Download, decrypt, verify, and restore D1 backup from R2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -44,6 +54,8 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'filmsammlung-backups' }}
           BACKUP_KEY: ${{ inputs.backup_key }}
           TARGET_DB: ${{ inputs.target_db }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PRE_RESTORE_BACKUP: ${{ inputs.pre_restore_backup }}
           DROP_EXISTING: ${{ inputs.drop_existing }}
           RESTORE_MODE: ${{ inputs.restore_mode }}
         run: |
@@ -87,7 +99,7 @@ jobs:
           EXEC_DB="${TARGET_DB}"
           STAGING_DB=""
 
-          if [ "${RESTORE_MODE}" = "staging" ]; then
+          if [ "${RESTORE_MODE}" = "staging" ] && [ "${DRY_RUN}" != "true" ]; then
             STAGING_DB="${TARGET_DB}-staging-$(date +%s)"
             echo "Staging mode enabled: creating temporary D1 database '${STAGING_DB}'..."
             npx --yes wrangler@4 d1 create "${STAGING_DB}" --remote || true
@@ -97,29 +109,87 @@ jobs:
           if [ "${DROP_EXISTING}" = "true" ]; then
             echo "Generating robust DROP statements (tables, views, indexes, triggers) from SQLite schema inspection..."
             
-            # 1) Query remote database to inspect all user objects before dropping
             SCHEMA_JSON="${WORK_DIR}/schema.json"
-            npx --yes wrangler@4 d1 execute "${EXEC_DB}" --remote --command="SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%';" --json > "${SCHEMA_JSON}" || echo '[]' > "${SCHEMA_JSON}"
+            if [ "${DRY_RUN}" != "true" ]; then
+              npx --yes wrangler@4 d1 execute "${EXEC_DB}" --remote --command="SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%';" --json > "${SCHEMA_JSON}" || echo '[]' > "${SCHEMA_JSON}"
+            else
+              echo '[]' > "${SCHEMA_JSON}"
+            fi
 
             python3 "${GITHUB_WORKSPACE}/.github/scripts/prepare-d1-restore.py" \
               --schema-json "${SCHEMA_JSON}" \
               --raw-sql "${RAW_SQL}" \
-              --out-sql "${SQL_FILE}"
+              --out-sql "${SQL_FILE}" \
+              --validate-sqlite \
+              --summary-file "${GITHUB_STEP_SUMMARY}"
           else
             cp "${RAW_SQL}" "${SQL_FILE}"
+            python3 "${GITHUB_WORKSPACE}/.github/scripts/prepare-d1-restore.py" \
+              --raw-sql "${RAW_SQL}" \
+              --out-sql "${SQL_FILE}" \
+              --validate-sqlite \
+              --summary-file "${GITHUB_STEP_SUMMARY}"
+          fi
+
+          # If Dry-Run is active, stop here safely after SQLite validation!
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "::notice::Dry-Run validation succeeded! No changes were applied to remote D1 database '${TARGET_DB}'."
+            {
+              echo "### 🧪 Dry-Run Succeeded"
+              echo "- **Status**: ✅ Backup is valid and test-restored cleanly in-memory"
+              echo "- **Target D1 DB**: \`${TARGET_DB}\` (unchanged)"
+              echo "- **R2 Backup Object**: \`${BACKUP_KEY}\`"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+
+          # Optional automatic safety snapshot of current D1 before overwriting
+          if [ "${PRE_RESTORE_BACKUP}" = "true" ]; then
+            echo "Creating automatic pre-restore safety snapshot of '${TARGET_DB}' to R2..."
+            TIMESTAMP=$(date -u +%Y-%m-%d_%H%M%SZ)
+            SAFETY_SQL="${WORK_DIR}/safety.sql"
+            SAFETY_GZ="${WORK_DIR}/safety.sql.gz"
+            SAFETY_ENC="${WORK_DIR}/safety.sql.gz.enc"
+            SAFETY_KEY="pre-restore/safety-${TARGET_DB}-${TIMESTAMP}.sql.gz.enc"
+
+            if npx --yes wrangler@4 d1 export "${TARGET_DB}" --remote --output="${SAFETY_SQL}"; then
+              gzip -c "${SAFETY_SQL}" > "${SAFETY_GZ}"
+              openssl enc -aes-256-cbc -pbkdf2 -iter 200000 \
+                -in "${SAFETY_GZ}" \
+                -out "${SAFETY_ENC}" \
+                -pass env:BACKUP_ENCRYPTION_KEY
+              sha256sum "${SAFETY_ENC}" | awk '{print $1}' > "${SAFETY_ENC}.sha256"
+
+              npx --yes wrangler@4 r2 object put "${R2_BUCKET}/${SAFETY_KEY}" --file="${SAFETY_ENC}" --remote
+              npx --yes wrangler@4 r2 object put "${R2_BUCKET}/${SAFETY_KEY}.sha256" --file="${SAFETY_ENC}.sha256" --remote
+              echo "Pre-restore safety snapshot uploaded to '${SAFETY_KEY}'."
+              {
+                echo "### 🔒 Pre-Restore Safety Snapshot Created"
+                echo "Before overwriting '${TARGET_DB}', a safety backup of its previous state was saved to R2:"
+                echo "- **R2 Path**: \`${SAFETY_KEY}\`"
+              } >> "${GITHUB_STEP_SUMMARY}"
+            else
+              echo "Notice: Could not export pre-restore snapshot (database may be empty). Continuing with restore..."
+            fi
           fi
 
           echo "Executing SQL restore against D1 database '${EXEC_DB}'..."
           npx --yes wrangler@4 d1 execute "${EXEC_DB}" --remote --file="${SQL_FILE}"
 
           if [ "${RESTORE_MODE}" = "staging" ]; then
-            echo "Staging verification complete. Swapping staging database data into production '${TARGET_DB}'..."
-            # In staging mode, we can optionally dump the staging db and apply to target, or keep staging as new db
-            # For safety, we apply the verified sql directly to TARGET_DB now that drop_existing is proven
+            echo "Staging verification complete. Swapping verified staging data into target '${TARGET_DB}'..."
             npx --yes wrangler@4 d1 execute "${TARGET_DB}" --remote --file="${SQL_FILE}"
             echo "Cleaning up temporary staging database '${STAGING_DB}'..."
             npx --yes wrangler@4 d1 delete "${STAGING_DB}" --remote --skip-confirmation || true
           fi
+
+          {
+            echo "### 🚀 Restore Succeeded"
+            echo "- **Target D1 Database**: \`${TARGET_DB}\`"
+            echo "- **Source Backup**: \`${BACKUP_KEY}\`"
+            echo "- **Restore Mode**: \`${RESTORE_MODE}\`"
+            echo "- **Drop Existing Objects**: \`${DROP_EXISTING}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"
 
           echo "Successfully restored R2 backup into D1 database '${TARGET_DB}'!"
 

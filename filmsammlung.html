@@ -39,6 +39,7 @@
                 </div>
                 <div class="action-buttons">
                     <button id="btn-add-movies" onclick="addMovies()" class="btn btn-primary btn-large">🔍 Suchen &amp; hinzufügen</button>
+                    <button id="btn-scan-barcode" type="button" onclick="startBarcodeScan()" class="btn btn-secondary btn-large" title="DVD-, Blu-ray- oder QR-Code scannen">📷 Barcode &amp; QR scannen</button>
                     <label id="label-import-xlsx" for="file-input" class="btn btn-secondary btn-large">📁 Liste importieren (.xlsx)</label>
                     <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="importFile(event)">
                     <button onclick="exportToXlsx()" class="btn btn-success btn-large">📥 Als Excel exportieren</button>
@@ -646,6 +647,61 @@
                     <button type="button" onclick="rerollRandomMovie()" class="btn btn-outline">🎲 Neu würfeln</button>
                     <button type="button" id="random-movie-edit-btn" onclick="editRandomMovie()" class="btn btn-primary">✏️ Bearbeiten / Details</button>
                     <button type="button" onclick="document.getElementById('random-movie-dialog').close()" class="btn btn-secondary">Schliessen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barcode & QR Code Scanner Dialog -->
+    <div id="barcode-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+        <div class="modal-card" style="max-width: 520px;">
+            <div class="dialog-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                    <h2 style="margin:0; font-size:1.25rem; display:flex; align-items:center; gap:8px;">
+                        <span>📷</span> <span>Barcode / QR-Code</span>
+                    </h2>
+                    <button type="button" class="btn btn-small btn-outline" onclick="closeBarcodeDialog()" style="min-width:36px; padding:6px 10px;" title="Schliessen">✕</button>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--background); border-radius:8px; border:1px solid var(--border); margin-top:10px;">
+                    <span id="barcode-result-format" style="background:var(--primary); color:#fff; font-weight:700; padding:3px 8px; border-radius:4px; font-size:12px; text-transform:uppercase;">EAN-13</span>
+                    <span id="barcode-result-code" style="font-family:monospace; font-size:14px; font-weight:600; flex:1; word-break:break-all; user-select:all;"></span>
+                    <button type="button" id="barcode-btn-copy" class="btn btn-small btn-outline" onclick="copyBarcodeResultCode()" title="Code kopieren">📋 Kopieren</button>
+                </div>
+
+                <div id="barcode-result-status" style="min-height:18px; color:var(--text-muted); font-size:13px; margin-top:8px;"></div>
+
+                <div class="dialog-field full" style="margin-top:10px;">
+                    <label for="barcode-title-input" style="font-weight:600; margin-bottom:4px; display:block;">Filmtitel für deine Sammlung:</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="barcode-title-input" class="form-input" style="flex:1;" placeholder="z. B. Der Herr der Ringe (2001)" autocomplete="off">
+                        <button type="button" id="barcode-btn-paste" class="btn btn-small btn-outline" onclick="pasteBarcodeTitle()" title="Aus Zwischenablage einfügen">📋 Einfügen</button>
+                    </div>
+                    <span class="hint" style="font-size:12px; color:var(--text-muted); margin-top:4px; display:block;">Tipp: Filmtitel prüfen oder anpassen. Jahr in Klammern hilft bei gleichnamigen Filmen.</span>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                    <button type="button" id="barcode-btn-google" class="btn btn-small btn-secondary" onclick="searchBarcodeOnGoogle()">
+                        🔍 In Google nach Code suchen
+                    </button>
+                    <button type="button" id="barcode-btn-amazon" class="btn btn-small btn-secondary" onclick="searchBarcodeOnAmazon()">
+                        🛒 Auf Amazon suchen
+                    </button>
+                    <button type="button" id="barcode-btn-rescan" class="btn btn-small btn-outline" onclick="startBarcodeScan()">
+                        📷 Erneut scannen
+                    </button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 12px; background:var(--background); border-radius:8px; border:1px solid var(--border);">
+                    <label for="barcode-batch-mode-toggle" style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px; font-weight:600;">
+                        <input type="checkbox" id="barcode-batch-mode-toggle" onchange="toggleBarcodeBatchMode(this.checked)" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
+                        <span>📦 Stapel-Scan (nach Speichern sofort nächsten scannen)</span>
+                    </label>
+                    <span id="barcode-batch-counter" class="badge" style="display:none; font-size:11px; background:var(--primary); color:#fff; font-weight:700; padding:2px 8px; border-radius:12px;">0 gescannt</span>
+                </div>
+
+                <div class="dialog-actions" style="margin-top:16px;">
+                    <button type="button" id="barcode-btn-cancel" class="btn btn-outline" onclick="closeBarcodeDialog()">Abbrechen</button>
+                    <button type="button" id="barcode-btn-submit" class="btn btn-primary" onclick="confirmBarcodeMovie()">🎬 Film hinzufügen</button>
                 </div>
             </div>
         </div>

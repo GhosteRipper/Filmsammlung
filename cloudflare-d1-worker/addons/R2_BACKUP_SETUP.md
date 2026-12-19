@@ -86,6 +86,19 @@ In your GitHub repository → **Settings → Secrets and variables → Actions**
 
 ## 5. How to Decrypt & Roll Back / Restore
 
+### Option 1: Via GitHub Actions (`restore-d1.yml`) – Recommended
+
+1. Go to **GitHub → Actions → Restore D1 Database from R2 Backup**.
+2. Click **Run workflow** and enter:
+   - `backup_key`: Exact R2 path (e.g. `daily/2026-12/filmsammlung-db-2026-12-18_030000Z.sql.gz.enc`).
+   - `target_db`: Target database name (default: `filmsammlung-db`).
+   - `dry_run`: Set to **`true`** for a zero-risk dry run. It downloads, decrypts, checks SHA-256 and validates the entire schema and row counts in an in-memory SQLite engine without touching your remote D1 database!
+   - `pre_restore_backup`: Set to **`true`** (default) to automatically export and save an encrypted safety backup (`pre-restore/safety-...`) of your target D1 database to R2 before overwriting it.
+   - `drop_existing`: Set to `true` (default) to dynamically drop existing tables/indexes/triggers in safe foreign-key order.
+   - `restore_mode`: `direct` (restores directly into `target_db`) or `staging` (creates a temporary staging database first).
+
+### Option 2: Local CLI Restore
+
 Decrypt locally and inspect or test in a separate D1 database before touching production:
 
 ```bash

@@ -299,6 +299,41 @@ private class AndroidBarcodeBridge(
       )
     }
   }
+
+  @Keep
+  @JavascriptInterface
+  fun copyToClipboard(text: String) {
+    val activity = activityProvider() ?: return
+    activity.runOnUiThread {
+      try {
+        val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+        val clip = android.content.ClipData.newPlainText("Filmsammlung", text)
+        clipboard?.setPrimaryClip(clip)
+        Toast.makeText(activity, "In Zwischenablage kopiert", Toast.LENGTH_SHORT).show()
+      } catch (_: Exception) {}
+    }
+  }
+
+  @Keep
+  @JavascriptInterface
+  fun openWebSearch(query: String) {
+    val activity = activityProvider() ?: return
+    activity.runOnUiThread {
+      val trimmed = query.trim()
+      if (trimmed.isEmpty()) return@runOnUiThread
+      try {
+        val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
+          putExtra(android.app.SearchManager.QUERY, trimmed)
+        }
+        activity.startActivity(intent)
+      } catch (_: Exception) {
+        try {
+          val url = Uri.parse("https://www.google.com/search?q=${Uri.encode(trimmed)}")
+          activity.startActivity(Intent(Intent.ACTION_VIEW, url))
+        } catch (_: Exception) {}
+      }
+    }
+  }
 }
 
 @SuppressLint("SetJavaScriptEnabled")

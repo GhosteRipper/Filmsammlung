@@ -17,12 +17,7 @@ object BarcodeScannerHelper {
     onError: (message: String) -> Unit
   ) {
     val options = GmsBarcodeScannerOptions.Builder()
-      .setBarcodeFormats(
-        Barcode.FORMAT_EAN_13,
-        Barcode.FORMAT_EAN_8,
-        Barcode.FORMAT_UPC_A,
-        Barcode.FORMAT_UPC_E
-      )
+      .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
       .enableAutoZoom()
       .build()
 
@@ -31,7 +26,7 @@ object BarcodeScannerHelper {
       .addOnSuccessListener { barcode ->
         val raw = barcode.rawValue?.trim().orEmpty()
         if (raw.isEmpty()) {
-          onError("Kein gültiger Barcode erkannt.")
+          onError("Kein lesbarer Barcode erkannt.")
           return@addOnSuccessListener
         }
         val fmt = when (barcode.format) {
@@ -39,7 +34,16 @@ object BarcodeScannerHelper {
           Barcode.FORMAT_EAN_8 -> "EAN-8"
           Barcode.FORMAT_UPC_A -> "UPC-A"
           Barcode.FORMAT_UPC_E -> "UPC-E"
-          else -> "BARCODE"
+          Barcode.FORMAT_QR_CODE -> "QR-Code"
+          Barcode.FORMAT_CODE_128 -> "Code 128"
+          Barcode.FORMAT_CODE_39 -> "Code 39"
+          Barcode.FORMAT_CODE_93 -> "Code 93"
+          Barcode.FORMAT_CODABAR -> "Codabar"
+          Barcode.FORMAT_DATA_MATRIX -> "Data Matrix"
+          Barcode.FORMAT_ITF -> "ITF"
+          Barcode.FORMAT_AZTEC -> "Aztec"
+          Barcode.FORMAT_PDF417 -> "PDF417"
+          else -> "Barcode"
         }
         onResult(raw, fmt)
       }

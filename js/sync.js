@@ -1675,6 +1675,16 @@ async function syncCloudNow(opts = {}) {
                 applyFilters();
                 ensureCollectionsLoaded();
                 translateUntranslatedStoredTriggers();
+
+                if (typeof saveEanMapping === 'function') {
+                    for (const m of movies) {
+                        if (m && (m.barcode || m.ean)) {
+                            const code = m.barcode || m.ean;
+                            const label = m.title + (m.year ? ` (${m.year})` : '');
+                            saveEanMapping(code, label);
+                        }
+                    }
+                }
             }
         }
 

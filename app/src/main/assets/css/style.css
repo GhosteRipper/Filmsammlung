@@ -828,6 +828,7 @@ legend { font-weight: 600; padding: 0 6px; font-size: 0.9rem; }
 
 /* ===== Export-Dialog ===== */
 #export-dialog .modal-card { max-width: 720px; }
+#barcode-dialog .modal-card { max-width: 520px; }
 
 .export-grid {
     display: grid;
@@ -920,6 +921,7 @@ html[data-device="tablet"] td { padding: 10px 8px; font-size: 0.9rem; }
 html[data-device="tablet"] .modal-overlay { padding: 14px; }
 html[data-device="tablet"] .modal-card { max-width: min(640px, 100%); }
 html[data-device="tablet"] #export-dialog .modal-card { max-width: min(720px, 100%); }
+html[data-device="tablet"] #barcode-dialog .modal-card { max-width: min(520px, 100%); }
 html[data-device="tablet"] #import-preview-dialog .modal-card { max-width: min(820px, 100%); }
 
 html[data-device="tablet"][data-orientation="portrait"] .add-grid {
@@ -1081,6 +1083,7 @@ html[data-device="tablet"][data-orientation="portrait"] .action-buttons hr {
 
     .modal-card,
     #export-dialog .modal-card,
+    #barcode-dialog .modal-card,
     #import-preview-dialog .modal-card {
         max-width: 100%;
         margin: 0;
