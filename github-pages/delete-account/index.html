@@ -4,82 +4,175 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Konto &amp; Daten löschen – Filmsammlung</title>
-    <link rel="stylesheet" href="/assets/site.css">
-    <script src="/assets/site.js" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=2">
+    <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body data-page="delete">
     <main class="page-wrap">
         <article class="card">
-            <h1>Konto &amp; Daten dauerhaft löschen</h1>
-            <p class="meta">App: <strong>Filmsammlung</strong> (<code>com.filmsammlung.chvklm</code>) · Backend: <code>DELETE /auth/me</code></p>
+            <div data-lang-block="de-CH">
+                <h1>Konto &amp; Daten dauerhaft löschen</h1>
+                <p class="meta">App: <strong>Filmsammlung</strong> (<code>com.filmsammlung.chvklm</code>) · Backend: <code>DELETE /auth/me</code></p>
 
-            <p>Du kannst dein optionales Cloud-Sync-Konto und alle zugehörigen Serverdaten jederzeit <strong>direkt in der App</strong> oder <strong>hier im Browser ohne App-Installation</strong> dauerhaft löschen.</p>
+                <p>Du kannst dein optionales Cloud-Sync-Konto und alle zugehörigen Serverdaten jederzeit <strong>direkt in der App</strong> oder <strong>hier im Browser ohne App-Installation</strong> dauerhaft löschen.</p>
 
-            <h2>Was dabei gelöscht wird</h2>
-            <ul>
-                <li>Dein Benutzerkonto (<code>users</code>: Anzeigename, Benutzername, Passwort-/Recovery-Hashes).</li>
-                <li>Alle deine persönlichen synchronisierten Filme (<code>user_movies</code>).</li>
-                <li>Alle von dir erstellten Gruppen-Einladungen (<code>group_invites</code>).</li>
-                <li>Alle geteilten Gruppen, bei denen du <strong>Group Head</strong> bist (inklusive der Gruppen-Filmlisten und Mitgliedschaften).</li>
-                <li>In Gruppen, die anderen Personen gehören, wird deine Mitgliedschaft entfernt; von dir bearbeitete Filme bleiben dort unter dem jeweiligen Group Head erhalten.</li>
-                <li><strong>Lokale Filme auf deinem Gerät</strong> werden nicht vom Server gelöscht. Um sie ebenfalls zu entfernen, tippe in der App auf <em>Liste leeren</em> oder lösche die App-Daten bzw. deinstalliere die App.</li>
-            </ul>
+                <h2>Was dabei gelöscht wird</h2>
+                <ul>
+                    <li>Dein Benutzerkonto (<code>users</code>: Anzeigename, Benutzername, Passwort-/Recovery-Hashes).</li>
+                    <li>Alle deine persönlichen synchronisierten Filme (<code>user_movies</code>).</li>
+                    <li>Alle von dir erstellten Gruppen-Einladungen (<code>group_invites</code>).</li>
+                    <li>Alle geteilten Gruppen, bei denen du <strong>Group Head</strong> bist (inklusive der Gruppen-Filmlisten und Mitgliedschaften).</li>
+                    <li>In Gruppen, die anderen Personen gehören, wird deine Mitgliedschaft entfernt; von dir bearbeitete Filme bleiben dort unter dem jeweiligen Group Head erhalten.</li>
+                    <li><strong>Lokale Filme auf deinem Gerät</strong> werden nicht vom Server gelöscht. Um sie ebenfalls zu entfernen, tippe in der App auf <em>Liste leeren</em> oder lösche die App-Daten bzw. deinstalliere die App.</li>
+                </ul>
 
-            <h2>Option 1: Direkt in der Filmsammlung-App</h2>
-            <ol>
-                <li>Öffne die App <strong>Filmsammlung</strong> und scrolle nach unten zu <strong>Konto &amp; Cloud-Sync</strong>.</li>
-                <li>Tippe auf die Kopfzeile, um den Bereich aufzuklappen, und wähle <strong>Konto verwalten</strong>.</li>
-                <li>Falls du nicht angemeldet bist, melde dich zuerst mit <strong>Benutzername &amp; Passwort</strong> oder deinem <strong>Recovery-Code</strong> an.</li>
-                <li>Tippe auf <strong>Konto löschen</strong> und bestätige die Rückfrage. Die App führt sofort <code>DELETE /auth/me</code> mit deinem Bearer-Token aus und meldet dich lokal ab.</li>
-            </ol>
+                <h2>Option 1: Direkt in der Filmsammlung-App</h2>
+                <ol>
+                    <li>Öffne die App <strong>Filmsammlung</strong> und scrolle nach unten zu <strong>Konto &amp; Cloud-Sync</strong>.</li>
+                    <li>Tippe auf die Kopfzeile, um den Bereich aufzuklappen, und wähle <strong>Konto verwalten</strong>.</li>
+                    <li>Falls du nicht angemeldet bist, melde dich zuerst mit <strong>Benutzername &amp; Passwort</strong> oder deinem <strong>Recovery-Code</strong> an.</li>
+                    <li>Tippe auf <strong>Konto löschen</strong> und bestätige die Rückfrage. Die App führt sofort <code>DELETE /auth/me</code> mit deinem Bearer-Token aus und meldet dich lokal ab.</li>
+                </ol>
 
-            <h2>Option 2: Direkt im Browser löschen (ohne App)</h2>
-            <p>Melde dich mit deinem Recovery-Code oder Benutzername/Passwort an. Der Browser sendet die Anfrage verschlüsselt per HTTPS an <code>POST /auth/login</code> (bzw. <code>POST /auth/recover</code>) und löscht das Konto anschliessend sofort via <code>DELETE /auth/me</code>.</p>
+                <h2>Option 2: Direkt im Browser löschen (ohne App)</h2>
+                <p>Melde dich mit deinem Recovery-Code oder Benutzername/Passwort an. Der Browser sendet die Anfrage verschlüsselt per HTTPS an <code>POST /auth/login</code> (bzw. <code>POST /auth/recover</code>) und löscht das Konto anschliessend sofort via <code>DELETE /auth/me</code>.</p>
+            </div>
+
+            <div data-lang-block="en" hidden>
+                <h1>Permanently Delete Account &amp; Data</h1>
+                <p class="meta">App: <strong>Filmsammlung</strong> (<code>com.filmsammlung.chvklm</code>) · Backend: <code>DELETE /auth/me</code></p>
+
+                <p>You can permanently delete your optional Cloud Sync account and all associated server data at any time <strong>directly inside the app</strong> or <strong>right here in the browser without installing the app</strong>.</p>
+
+                <h2>What gets deleted</h2>
+                <ul>
+                    <li>Your user account (<code>users</code>: display name, username, password/recovery hashes).</li>
+                    <li>All of your personal synchronized movies (<code>user_movies</code>).</li>
+                    <li>All group invites created by you (<code>group_invites</code>).</li>
+                    <li>All shared groups where you are the <strong>Group Head</strong> (including group movie lists and memberships).</li>
+                    <li>In groups owned by other people, your membership is removed; movies you edited remain there under the respective Group Head.</li>
+                    <li><strong>Local movies on your device</strong> are not stored on or deleted by the server. To remove them too, tap <em>Clear list</em> inside the app, clear app data, or uninstall the app.</li>
+                </ul>
+
+                <h2>Option 1: Directly in the Filmsammlung app</h2>
+                <ol>
+                    <li>Open the <strong>Filmsammlung</strong> app and scroll down to <strong>Account &amp; Cloud Sync</strong>.</li>
+                    <li>Tap the header to expand the section and choose <strong>Manage account</strong>.</li>
+                    <li>If you are signed out, sign in first with your <strong>username &amp; password</strong> or your <strong>recovery code</strong>.</li>
+                    <li>Tap <strong>Delete account</strong> and confirm the prompt. The app immediately calls <code>DELETE /auth/me</code> using your bearer token and signs you out locally.</li>
+                </ol>
+
+                <h2>Option 2: Delete in the browser (no app required)</h2>
+                <p>Sign in with your recovery code or username/password. Your browser sends the request over encrypted HTTPS to <code>POST /auth/login</code> (or <code>POST /auth/recover</code>) and then immediately deletes the account via <code>DELETE /auth/me</code>.</p>
+            </div>
 
             <div class="form-card">
-                <div class="mode-tabs" role="tablist" aria-label="Anmeldemethode">
-                    <button type="button" class="tab-btn active" id="tab-recovery" role="tab" aria-selected="true">Mit Recovery-Code</button>
-                    <button type="button" class="tab-btn" id="tab-credentials" role="tab" aria-selected="false">Mit Benutzername &amp; Passwort</button>
+                <div class="mode-tabs" role="tablist" aria-label="Anmeldemethode" data-i18n-aria-label="authMethodAria">
+                    <button type="button" class="tab-btn active" id="tab-recovery" role="tab" aria-selected="true" data-i18n="tabRecovery">Mit Recovery-Code</button>
+                    <button type="button" class="tab-btn" id="tab-credentials" role="tab" aria-selected="false" data-i18n="tabCredentials">Mit Benutzername &amp; Passwort</button>
                 </div>
 
                 <form id="delete-form">
                     <div id="fields-recovery">
-                        <label for="recovery-code">Recovery-Code (20 Zeichen)</label>
+                        <label for="recovery-code" data-i18n="recoveryLabel">Recovery-Code (20 Zeichen)</label>
                         <input type="text" id="recovery-code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX">
                     </div>
 
                     <div id="fields-credentials" style="display:none;">
-                        <label for="username">Benutzername</label>
-                        <input type="text" id="username" autocomplete="username" placeholder="Dein Benutzername">
-                        <label for="password">Passwort</label>
-                        <input type="password" id="password" autocomplete="current-password" placeholder="Dein Passwort">
+                        <label for="username" data-i18n="usernameLabel">Benutzername</label>
+                        <input type="text" id="username" autocomplete="username" placeholder="Dein Benutzername" data-i18n-placeholder="usernamePlaceholder">
+                        <label for="password" data-i18n="passwordLabel">Passwort</label>
+                        <input type="password" id="password" autocomplete="current-password" placeholder="Dein Passwort" data-i18n-placeholder="passwordPlaceholder">
                     </div>
 
                     <label class="confirm-row">
                         <input type="checkbox" id="confirm-delete" required>
-                        <span>Ich verstehe, dass mein Konto, meine persönlichen Cloud-Filme und alle eigenen Gruppen dauerhaft und unwiderruflich gelöscht werden.</span>
+                        <span data-i18n="confirmText">Ich verstehe, dass mein Konto, meine persönlichen Cloud-Filme und alle eigenen Gruppen dauerhaft und unwiderruflich gelöscht werden.</span>
                     </label>
 
-                    <button type="submit" id="submit-btn" class="btn btn-primary">Konto dauerhaft löschen</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary" data-i18n="submitBtn">Konto dauerhaft löschen</button>
                     <div id="status-msg" class="status" role="status" aria-live="polite"></div>
                 </form>
             </div>
 
-            <h2>Option 3: Hilfe bei verlorenem Zugriff</h2>
-            <p>Falls du keinen Zugriff mehr auf die App hast oder das Browser-Formular nicht erreichbar ist, schreibe bitte an <a href="mailto:filmsammlung@bluewin.ch?subject=Filmsammlung%20Kontol%C3%B6schung">filmsammlung@bluewin.ch</a> und gib – sofern vorhanden – deinen Benutzernamen an. Kontolöschungen werden so rasch wie möglich durchgeführt (maximal innert 30 Tagen).</p>
+            <div data-lang-block="de-CH">
+                <h2>Option 3: Hilfe bei verlorenem Zugriff</h2>
+                <p>Falls du keinen Zugriff mehr auf die App hast oder das Browser-Formular nicht erreichbar ist, schreibe bitte an <a href="mailto:filmsammlung@bluewin.ch?subject=Filmsammlung%20Kontol%C3%B6schung">filmsammlung@bluewin.ch</a> und gib – sofern vorhanden – deinen Benutzernamen an. Kontolöschungen werden so rasch wie möglich durchgeführt (maximal innert 30 Tagen).</p>
+            </div>
 
-            <nav class="nav-links" aria-label="Weiterführende Links">
-                <a href="/">Zur Übersicht</a>
-                <a href="/privacy/">Datenschutzerklärung</a>
+            <div data-lang-block="en" hidden>
+                <h2>Option 3: Help if you lost access</h2>
+                <p>If you no longer have access to the app or the browser form is unavailable, please email <a href="mailto:filmsammlung@bluewin.ch?subject=Filmsammlung%20Account%20Deletion">filmsammlung@bluewin.ch</a> and include your username if available. Deletion requests are processed as quickly as possible (within 30 days at the latest).</p>
+            </div>
+
+            <nav class="nav-links" aria-label="Weiterführende Links" data-i18n-aria-label="moreLinksLabel">
+                <a href="/" data-i18n="linkHome">Zur Übersicht</a>
+                <a href="/privacy/" data-i18n="linkPrivacy">Datenschutzerklärung</a>
             </nav>
         </article>
     </main>
 
     <script>
+        window.PAGE_I18N = {
+            'de-CH': {
+                pageTitle: 'Konto & Daten löschen – Filmsammlung',
+                authMethodAria: 'Anmeldemethode',
+                tabRecovery: 'Mit Recovery-Code',
+                tabCredentials: 'Mit Benutzername & Passwort',
+                recoveryLabel: 'Recovery-Code (20 Zeichen)',
+                usernameLabel: 'Benutzername',
+                usernamePlaceholder: 'Dein Benutzername',
+                passwordLabel: 'Passwort',
+                passwordPlaceholder: 'Dein Passwort',
+                confirmText: 'Ich verstehe, dass mein Konto, meine persönlichen Cloud-Filme und alle eigenen Gruppen dauerhaft und unwiderruflich gelöscht werden.',
+                submitBtn: 'Konto dauerhaft löschen',
+                errConfirm: 'Bitte bestätige zuerst die unwiderrufliche Löschung.',
+                errRecovery: 'Bitte gib deinen Recovery-Code ein.',
+                errCredentials: 'Bitte Benutzername und Passwort eingeben.',
+                stCheckingAuth: 'Prüfe Zugangsdaten …',
+                errLogin: 'Anmeldung fehlgeschlagen (HTTP {status}).',
+                stDeleting: 'Lösche Konto und Serverdaten …',
+                errDelete: 'Löschung fehlgeschlagen (HTTP {status}).',
+                stDeleted: '✓ Dein Konto und alle zugehörigen Serverdaten wurden dauerhaft gelöscht.',
+                errPrefix: 'Fehler: {message}',
+                errConnection: 'Verbindung fehlgeschlagen. Bitte nutze die App oder die E-Mail-Option.',
+                moreLinksLabel: 'Weiterführende Links',
+                linkHome: 'Zur Übersicht',
+                linkPrivacy: 'Datenschutzerklärung'
+            },
+            en: {
+                pageTitle: 'Delete Account & Data – Filmsammlung',
+                authMethodAria: 'Sign-in method',
+                tabRecovery: 'With recovery code',
+                tabCredentials: 'With username & password',
+                recoveryLabel: 'Recovery code (20 characters)',
+                usernameLabel: 'Username',
+                usernamePlaceholder: 'Your username',
+                passwordLabel: 'Password',
+                passwordPlaceholder: 'Your password',
+                confirmText: 'I understand that my account, my personal cloud movies, and all groups I own will be permanently and irreversibly deleted.',
+                submitBtn: 'Permanently delete account',
+                errConfirm: 'Please confirm the irreversible deletion first.',
+                errRecovery: 'Please enter your recovery code.',
+                errCredentials: 'Please enter both username and password.',
+                stCheckingAuth: 'Verifying credentials …',
+                errLogin: 'Sign-in failed (HTTP {status}).',
+                stDeleting: 'Deleting account and server data …',
+                errDelete: 'Deletion failed (HTTP {status}).',
+                stDeleted: '✓ Your account and all associated server data have been permanently deleted.',
+                errPrefix: 'Error: {message}',
+                errConnection: 'Connection failed. Please use the app or the email option.',
+                moreLinksLabel: 'Related links',
+                linkHome: 'Back to overview',
+                linkPrivacy: 'Privacy Policy'
+            }
+        };
+
         let activeMode = 'recovery';
 
         function setStatus(msg, type) {
             const el = document.getElementById('status-msg');
+            if (!el) return;
             el.textContent = msg;
             el.className = 'status' + (type ? ' ' + type : '');
         }
@@ -87,46 +180,59 @@
         function setMode(mode) {
             activeMode = mode;
             const isRec = mode === 'recovery';
-            document.getElementById('fields-recovery').style.display = isRec ? 'block' : 'none';
-            document.getElementById('fields-credentials').style.display = isRec ? 'none' : 'block';
-            document.getElementById('tab-recovery').classList.toggle('active', isRec);
-            document.getElementById('tab-credentials').classList.toggle('active', !isRec);
-            document.getElementById('tab-recovery').setAttribute('aria-selected', String(isRec));
-            document.getElementById('tab-credentials').setAttribute('aria-selected', String(!isRec));
+            const recFields = document.getElementById('fields-recovery');
+            const credFields = document.getElementById('fields-credentials');
+            const tabRec = document.getElementById('tab-recovery');
+            const tabCred = document.getElementById('tab-credentials');
+            if (recFields) recFields.style.display = isRec ? 'block' : 'none';
+            if (credFields) credFields.style.display = isRec ? 'none' : 'block';
+            if (tabRec) {
+                tabRec.classList.toggle('active', isRec);
+                tabRec.setAttribute('aria-selected', String(isRec));
+            }
+            if (tabCred) {
+                tabCred.classList.toggle('active', !isRec);
+                tabCred.setAttribute('aria-selected', String(!isRec));
+            }
             setStatus('', '');
         }
 
         async function handleDelete(event) {
             event.preventDefault();
+            const tr = window.FSite.t;
             const btn = document.getElementById('submit-btn');
-            const confirmed = document.getElementById('confirm-delete').checked;
+            const confirmEl = document.getElementById('confirm-delete');
+            const confirmed = Boolean(confirmEl && confirmEl.checked);
             if (!confirmed) {
-                setStatus('Bitte bestätige zuerst die unwiderrufliche Löschung.', 'err');
+                setStatus(tr('errConfirm', 'Bitte bestätige zuerst die unwiderrufliche Löschung.'), 'err');
                 return;
             }
 
             let loginPath = '/auth/recover';
             let loginBody = null;
             if (activeMode === 'recovery') {
-                const rc = document.getElementById('recovery-code').value.trim();
+                const rcEl = document.getElementById('recovery-code');
+                const rc = rcEl ? rcEl.value.trim() : '';
                 if (!rc) {
-                    setStatus('Bitte gib deinen Recovery-Code ein.', 'err');
+                    setStatus(tr('errRecovery', 'Bitte gib deinen Recovery-Code ein.'), 'err');
                     return;
                 }
                 loginBody = { recoveryCode: rc };
             } else {
-                const un = document.getElementById('username').value.trim();
-                const pw = document.getElementById('password').value;
+                const unEl = document.getElementById('username');
+                const pwEl = document.getElementById('password');
+                const un = unEl ? unEl.value.trim() : '';
+                const pw = pwEl ? pwEl.value : '';
                 if (!un || !pw) {
-                    setStatus('Bitte Benutzername und Passwort eingeben.', 'err');
+                    setStatus(tr('errCredentials', 'Bitte Benutzername und Passwort eingeben.'), 'err');
                     return;
                 }
                 loginPath = '/auth/login';
                 loginBody = { username: un, password: pw };
             }
 
-            btn.disabled = true;
-            setStatus('Prüfe Zugangsdaten …', '');
+            if (btn) btn.disabled = true;
+            setStatus(tr('stCheckingAuth', 'Prüfe Zugangsdaten …'), '');
 
             try {
                 const origin = window.FSite.WORKER_ORIGIN;
@@ -140,10 +246,10 @@
                 });
                 const loginData = await loginRes.json().catch(() => ({}));
                 if (!loginRes.ok || !loginData.token) {
-                    throw new Error(loginData.error || 'Anmeldung fehlgeschlagen (HTTP ' + loginRes.status + ').');
+                    throw new Error(loginData.error || tr('errLogin', 'Anmeldung fehlgeschlagen (HTTP {status}).', { status: loginRes.status }));
                 }
 
-                setStatus('Lösche Konto und Serverdaten …', '');
+                setStatus(tr('stDeleting', 'Lösche Konto und Serverdaten …'), '');
                 const delRes = await fetch(origin + '/auth/me', {
                     method: 'DELETE',
                     headers: { Authorization: 'Bearer ' + loginData.token },
@@ -153,22 +259,27 @@
                 });
                 const delData = await delRes.json().catch(() => ({}));
                 if (!delRes.ok) {
-                    throw new Error(delData.error || 'Löschung fehlgeschlagen (HTTP ' + delRes.status + ').');
+                    throw new Error(delData.error || tr('errDelete', 'Löschung fehlgeschlagen (HTTP {status}).', { status: delRes.status }));
                 }
 
-                document.getElementById('delete-form').reset();
-                setStatus('✓ Dein Konto und alle zugehörigen Serverdaten wurden dauerhaft gelöscht.', 'ok');
+                const form = document.getElementById('delete-form');
+                if (form) form.reset();
+                setStatus(tr('stDeleted', '✓ Dein Konto und alle zugehörigen Serverdaten wurden dauerhaft gelöscht.'), 'ok');
             } catch (err) {
-                setStatus('Fehler: ' + (err && err.message ? err.message : 'Verbindung fehlgeschlagen. Bitte nutze die App oder die E-Mail-Option.'), 'err');
+                const message = err && err.message ? err.message : tr('errConnection', 'Verbindung fehlgeschlagen. Bitte nutze die App oder die E-Mail-Option.');
+                setStatus(tr('errPrefix', 'Fehler: {message}', { message }), 'err');
             } finally {
-                btn.disabled = false;
+                if (btn) btn.disabled = false;
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('tab-recovery').addEventListener('click', () => setMode('recovery'));
-            document.getElementById('tab-credentials').addEventListener('click', () => setMode('credentials'));
-            document.getElementById('delete-form').addEventListener('submit', handleDelete);
+            const tabRec = document.getElementById('tab-recovery');
+            const tabCred = document.getElementById('tab-credentials');
+            const form = document.getElementById('delete-form');
+            if (tabRec) tabRec.addEventListener('click', () => setMode('recovery'));
+            if (tabCred) tabCred.addEventListener('click', () => setMode('credentials'));
+            if (form) form.addEventListener('submit', handleDelete);
         });
     </script>
 </body>

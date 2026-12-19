@@ -2,6 +2,7 @@
     const WORKER_ORIGIN = 'https://filmsammlung-db.luca-mathias.workers.dev';
     const CONTACT_EMAIL = 'filmsammlung@bluewin.ch';
     const PACKAGE_NAME = 'com.filmsammlung.chvklm';
+    const LANG_STORAGE_KEY = 'filmsammlung_lang';
 
     const ICONS = {
         film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>',
@@ -14,16 +15,229 @@
         mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>'
     };
 
+    const SHELL_I18N = {
+        'de-CH': {
+            menuOpen: 'Menü öffnen',
+            menuClose: 'Menü schliessen',
+            mainMenuLabel: 'Hauptmenü',
+            langGroupLabel: 'Sprache wählen',
+            langSection: 'Sprache / Language',
+            navSection: 'Navigation',
+            legalSection: 'Konto & Rechtliches',
+            navHome: 'Start / Übersicht',
+            navInvite: 'Einladung öffnen',
+            navStatus: 'Cloud-Status prüfen',
+            navDelete: 'Konto & Daten löschen',
+            navPrivacy: 'Datenschutzerklärung',
+            navContact: 'Kontakt & Hilfe',
+            footerPackage: 'Paket',
+            tmdbAttribution: 'Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.'
+        },
+        en: {
+            menuOpen: 'Open menu',
+            menuClose: 'Close menu',
+            mainMenuLabel: 'Main menu',
+            langGroupLabel: 'Select language',
+            langSection: 'Language / Sprache',
+            navSection: 'Navigation',
+            legalSection: 'Account & Legal',
+            navHome: 'Home / Overview',
+            navInvite: 'Open Invite',
+            navStatus: 'Check Cloud Status',
+            navDelete: 'Delete Account & Data',
+            navPrivacy: 'Privacy Policy',
+            navContact: 'Contact & Help',
+            footerPackage: 'Package',
+            tmdbAttribution: 'This app uses the TMDB API but is not endorsed or certified by TMDB.'
+        }
+    };
+
     const MENU_ITEMS = [
-        { section: 'Navigation' },
-        { id: 'home', label: 'Start / Übersicht', href: '/', icon: ICONS.home },
-        { id: 'invite', label: 'Einladung öffnen', href: '/invite/', icon: ICONS.invite },
-        { id: 'status', label: 'Cloud-Status prüfen', href: '/#status', icon: ICONS.status },
-        { section: 'Konto & Rechtliches' },
-        { id: 'delete', label: 'Konto & Daten löschen', href: '/delete-account/', icon: ICONS.trash },
-        { id: 'privacy', label: 'Datenschutzerklärung', href: '/privacy/', icon: ICONS.shield },
-        { id: 'contact', label: 'Kontakt & Hilfe', href: '/#kontakt', icon: ICONS.mail }
+        { sectionKey: 'navSection' },
+        { id: 'home', labelKey: 'navHome', href: '/', icon: ICONS.home },
+        { id: 'invite', labelKey: 'navInvite', href: '/invite/', icon: ICONS.invite },
+        { id: 'status', labelKey: 'navStatus', href: '/#status', icon: ICONS.status },
+        { sectionKey: 'legalSection' },
+        { id: 'delete', labelKey: 'navDelete', href: '/delete-account/', icon: ICONS.trash },
+        { id: 'privacy', labelKey: 'navPrivacy', href: '/privacy/', icon: ICONS.shield },
+        { id: 'contact', labelKey: 'navContact', href: '/#kontakt', icon: ICONS.mail }
     ];
+
+    const langListeners = [];
+    let currentLang = detectInitialLang();
+    let shellBuilt = false;
+
+    function normalizeLang(raw) {
+        const val = String(raw || '').trim().toLowerCase();
+        if (val === 'en' || val.startsWith('en-')) return 'en';
+        if (val === 'de' || val === 'de-ch' || val.startsWith('de-')) return 'de-CH';
+        return '';
+    }
+
+    function detectInitialLang() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = normalizeLang(params.get('lang'));
+            if (fromQuery) {
+                try {
+                    localStorage.setItem(LANG_STORAGE_KEY, fromQuery);
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+                return fromQuery;
+            }
+        } catch (err) {
+            // Ignore URL parsing errors
+        }
+        try {
+            const saved = normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+            if (saved) return saved;
+        } catch (err) {
+            // Ignore storage restrictions
+        }
+        return 'de-CH';
+    }
+
+    // Apply documentElement.lang immediately to avoid flash on data-lang-block pages
+    if (document.documentElement) {
+        document.documentElement.lang = currentLang;
+    }
+
+    function getLang() {
+        return currentLang;
+    }
+
+    function shellText(key, lang) {
+        const code = lang || currentLang;
+        const pack = SHELL_I18N[code] || SHELL_I18N['de-CH'];
+        return pack[key] || SHELL_I18N['de-CH'][key] || key;
+    }
+
+    function formatVars(template, vars) {
+        let text = String(template || '');
+        if (!vars || typeof vars !== 'object') return text;
+        Object.keys(vars).forEach((k) => {
+            text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+        });
+        return text;
+    }
+
+    function t(key, fallback, vars) {
+        const pageDict = window.PAGE_I18N || {};
+        const langPack = pageDict[currentLang] || {};
+        const dePack = pageDict['de-CH'] || {};
+        const raw = Object.prototype.hasOwnProperty.call(langPack, key)
+            ? langPack[key]
+            : (Object.prototype.hasOwnProperty.call(dePack, key) ? dePack[key] : (fallback !== undefined ? fallback : key));
+        return formatVars(raw, vars);
+    }
+
+    function updateShellTranslations() {
+        if (!shellBuilt) return;
+        const menuBtn = document.getElementById('site-menu-btn');
+        const closeBtn = document.getElementById('site-drawer-close');
+        const drawer = document.getElementById('site-drawer');
+        const drawerOpen = document.body.classList.contains('drawer-open');
+
+        if (menuBtn) {
+            menuBtn.setAttribute('aria-label', shellText(drawerOpen ? 'menuClose' : 'menuOpen'));
+        }
+        if (closeBtn) {
+            closeBtn.setAttribute('aria-label', shellText('menuClose'));
+        }
+        if (drawer) {
+            drawer.setAttribute('aria-label', shellText('mainMenuLabel'));
+        }
+
+        document.querySelectorAll('[data-shell-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-shell-i18n');
+            if (key) el.textContent = shellText(key);
+        });
+
+        document.querySelectorAll('.lang-switch').forEach((group) => {
+            group.setAttribute('aria-label', shellText('langGroupLabel'));
+        });
+
+        document.querySelectorAll('.lang-btn[data-lang-choice]').forEach((btn) => {
+            const choice = btn.getAttribute('data-lang-choice');
+            const active = choice === currentLang;
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    function applyPageTranslations() {
+        if (document.documentElement) {
+            document.documentElement.lang = currentLang;
+        }
+        updateShellTranslations();
+
+        document.querySelectorAll('[data-lang-block]').forEach((el) => {
+            const match = el.getAttribute('data-lang-block') === currentLang;
+            el.hidden = !match;
+        });
+
+        const pageDict = window.PAGE_I18N || {};
+        const hasPageDict = Boolean(pageDict['de-CH'] || pageDict.en);
+
+        if (hasPageDict) {
+            const title = t('pageTitle', '');
+            if (title) {
+                document.title = title;
+            }
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key, el.textContent);
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-html');
+                if (key) el.innerHTML = t(key, el.innerHTML);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (key) el.setAttribute('placeholder', t(key, el.getAttribute('placeholder') || ''));
+            });
+            document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-aria-label');
+                if (key) el.setAttribute('aria-label', t(key, el.getAttribute('aria-label') || ''));
+            });
+            document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-title');
+                if (key) el.setAttribute('title', t(key, el.getAttribute('title') || ''));
+            });
+        }
+
+        langListeners.forEach((cb) => {
+            try {
+                cb(currentLang);
+            } catch (err) {
+                // Prevent one listener from breaking others
+            }
+        });
+
+        try {
+            document.dispatchEvent(new CustomEvent('fsite:langchange', { detail: { lang: currentLang } }));
+        } catch (err) {
+            // Ignore CustomEvent issues
+        }
+    }
+
+    function setLang(rawLang) {
+        const next = normalizeLang(rawLang) || 'de-CH';
+        currentLang = next;
+        try {
+            localStorage.setItem(LANG_STORAGE_KEY, next);
+        } catch (err) {
+            // Ignore storage restrictions
+        }
+        applyPageTranslations();
+        return next;
+    }
+
+    function onLangChange(cb) {
+        if (typeof cb === 'function') {
+            langListeners.push(cb);
+        }
+    }
 
     function sanitizeCode(raw) {
         return String(raw || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
@@ -95,12 +309,22 @@
         return { ok: res.ok && Boolean(data.ok), status: res.status, data };
     }
 
+    function buildLangToggleMarkup(compact) {
+        const deLabel = compact ? 'DE' : 'Deutsch (CH)';
+        const enLabel = compact ? 'EN' : 'English';
+        return '<div class="lang-switch" role="group" aria-label="' + shellText('langGroupLabel') + '">' +
+            '<button type="button" class="lang-btn" data-lang-choice="de-CH" aria-pressed="' + String(currentLang === 'de-CH') + '" title="Deutsch (Schweiz)">' + deLabel + '</button>' +
+            '<button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="' + String(currentLang === 'en') + '" title="English">' + enLabel + '</button>' +
+        '</div>';
+    }
+
     function buildShell() {
+        if (shellBuilt) return;
         const activeId = document.body.getAttribute('data-page') || 'home';
         const header = document.createElement('header');
         header.className = 'site-topbar';
         header.innerHTML =
-            '<button type="button" id="site-menu-btn" class="menu-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="site-drawer">' +
+            '<button type="button" id="site-menu-btn" class="menu-btn" aria-label="' + shellText('menuOpen') + '" aria-expanded="false" aria-controls="site-drawer">' +
                 '<span class="menu-bar"></span>' +
                 '<span class="menu-bar"></span>' +
                 '<span class="menu-bar"></span>' +
@@ -109,8 +333,8 @@
                 '<span class="brand-mark">' + ICONS.film + '</span>' +
                 '<span>Filmsammlung</span>' +
             '</a>' +
-            '<span class="topbar-spacer"></span>' +
-            '<span class="topbar-pill">' + PACKAGE_NAME + '</span>';
+            '<span class="topbar-pill">' + PACKAGE_NAME + '</span>' +
+            buildLangToggleMarkup(true);
 
         const backdrop = document.createElement('div');
         backdrop.id = 'drawer-backdrop';
@@ -120,17 +344,17 @@
         const drawer = document.createElement('aside');
         drawer.id = 'site-drawer';
         drawer.className = 'site-drawer';
-        drawer.setAttribute('aria-label', 'Hauptmenü');
+        drawer.setAttribute('aria-label', shellText('mainMenuLabel'));
         drawer.setAttribute('aria-hidden', 'true');
 
         const navHtml = MENU_ITEMS.map((item) => {
-            if (item.section) {
-                return '<div class="drawer-section-label">' + item.section + '</div>';
+            if (item.sectionKey) {
+                return '<div class="drawer-section-label" data-shell-i18n="' + item.sectionKey + '">' + shellText(item.sectionKey) + '</div>';
             }
             const currentAttr = item.id === activeId ? ' aria-current="page"' : '';
             return '<a class="drawer-link" href="' + item.href + '"' + currentAttr + '>' +
                 item.icon +
-                '<span>' + item.label + '</span>' +
+                '<span data-shell-i18n="' + item.labelKey + '">' + shellText(item.labelKey) + '</span>' +
             '</a>';
         }).join('');
 
@@ -140,13 +364,17 @@
                     '<span class="brand-mark">' + ICONS.film + '</span>' +
                     '<span>Filmsammlung</span>' +
                 '</div>' +
-                '<button type="button" id="site-drawer-close" class="drawer-close" aria-label="Menü schliessen">' +
+                '<button type="button" id="site-drawer-close" class="drawer-close" aria-label="' + shellText('menuClose') + '">' +
                     ICONS.close +
                 '</button>' +
             '</div>' +
-            '<nav class="drawer-nav">' + navHtml + '</nav>' +
+            '<nav class="drawer-nav">' +
+                '<div class="drawer-section-label" data-shell-i18n="langSection">' + shellText('langSection') + '</div>' +
+                '<div class="drawer-lang">' + buildLangToggleMarkup(false) + '</div>' +
+                navHtml +
+            '</nav>' +
             '<div class="drawer-footer">' +
-                '<div>Paket: <code>' + PACKAGE_NAME + '</code></div>' +
+                '<div><span data-shell-i18n="footerPackage">' + shellText('footerPackage') + '</span>: <code>' + PACKAGE_NAME + '</code></div>' +
                 '<div style="margin-top:4px;"><a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></div>' +
             '</div>';
 
@@ -154,39 +382,55 @@
         footer.className = 'site-footer';
         footer.innerHTML =
             '<div><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="tmdb-badge">TMDB</a>' +
-            'Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.</div>';
+            '<span data-shell-i18n="tmdbAttribution">' + shellText('tmdbAttribution') + '</span></div>';
 
         document.body.prepend(drawer);
         document.body.prepend(backdrop);
         document.body.prepend(header);
         document.body.appendChild(footer);
+        shellBuilt = true;
 
         const menuBtn = document.getElementById('site-menu-btn');
         const closeBtn = document.getElementById('site-drawer-close');
 
         function setOpen(open) {
             document.body.classList.toggle('drawer-open', open);
-            menuBtn.setAttribute('aria-expanded', String(open));
-            menuBtn.setAttribute('aria-label', open ? 'Menü schliessen' : 'Menü öffnen');
+            if (menuBtn) {
+                menuBtn.setAttribute('aria-expanded', String(open));
+                menuBtn.setAttribute('aria-label', shellText(open ? 'menuClose' : 'menuOpen'));
+            }
             drawer.setAttribute('aria-hidden', String(!open));
             backdrop.setAttribute('aria-hidden', String(!open));
-            if (open) {
+            if (open && closeBtn) {
                 closeBtn.focus();
-            } else {
+            } else if (!open && menuBtn) {
                 menuBtn.focus();
             }
         }
 
-        menuBtn.addEventListener('click', () => {
-            setOpen(!document.body.classList.contains('drawer-open'));
-        });
-        closeBtn.addEventListener('click', () => setOpen(false));
+        if (menuBtn) {
+            menuBtn.addEventListener('click', () => {
+                setOpen(!document.body.classList.contains('drawer-open'));
+            });
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => setOpen(false));
+        }
         backdrop.addEventListener('click', () => setOpen(false));
+
+        document.querySelectorAll('.lang-btn[data-lang-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                setLang(btn.getAttribute('data-lang-choice'));
+            });
+        });
 
         drawer.querySelectorAll('a.drawer-link').forEach((link) => {
             link.addEventListener('click', () => {
                 document.body.classList.remove('drawer-open');
-                menuBtn.setAttribute('aria-expanded', 'false');
+                if (menuBtn) {
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                    menuBtn.setAttribute('aria-label', shellText('menuOpen'));
+                }
                 drawer.setAttribute('aria-hidden', 'true');
                 backdrop.setAttribute('aria-hidden', 'true');
             });
@@ -197,12 +441,30 @@
                 setOpen(false);
             }
         });
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === LANG_STORAGE_KEY && event.newValue) {
+                const next = normalizeLang(event.newValue);
+                if (next && next !== currentLang) {
+                    currentLang = next;
+                    applyPageTranslations();
+                }
+            }
+        });
+
+        applyPageTranslations();
     }
 
     window.FSite = {
         WORKER_ORIGIN,
         CONTACT_EMAIL,
         PACKAGE_NAME,
+        LANG_STORAGE_KEY,
+        getLang,
+        setLang,
+        t,
+        onLangChange,
+        applyPageTranslations,
         sanitizeCode,
         parseInviteCode,
         getInviteCodeFromLocation,

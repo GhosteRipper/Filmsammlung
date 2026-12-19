@@ -86,8 +86,8 @@ code {
     z-index: 1000;
     display: flex;
     align-items: center;
-    padding: 0 12px;
-    gap: 10px;
+    padding: 0 8px;
+    gap: 6px;
 }
 
 .menu-btn {
@@ -142,14 +142,22 @@ body.drawer-open .menu-btn .menu-bar:nth-child(3) {
 .topbar-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     text-decoration: none;
     color: var(--text);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 0.96rem;
     min-height: 48px;
-    padding: 0 6px;
+    min-width: 0;
+    margin-right: auto;
+    padding: 0 4px;
     border-radius: 8px;
+    white-space: nowrap;
+}
+
+.topbar-brand > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .topbar-brand:hover {
@@ -157,8 +165,8 @@ body.drawer-open .menu-btn .menu-bar:nth-child(3) {
 }
 
 .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 8px;
     background: var(--primary);
     color: #ffffff;
@@ -169,12 +177,8 @@ body.drawer-open .menu-btn .menu-bar:nth-child(3) {
 }
 
 .brand-mark svg {
-    width: 18px;
-    height: 18px;
-}
-
-.topbar-spacer {
-    flex: 1;
+    width: 17px;
+    height: 17px;
 }
 
 .topbar-pill {
@@ -187,13 +191,107 @@ body.drawer-open .menu-btn .menu-bar:nth-child(3) {
     border-radius: 999px;
     padding: 4px 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    flex-shrink: 0;
 }
 
 @media (min-width: 560px) {
+    .site-topbar {
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .topbar-brand {
+        font-size: 1.05rem;
+        gap: 10px;
+    }
+
+    .brand-mark {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (min-width: 720px) {
     .topbar-pill {
         display: inline-flex;
         align-items: center;
     }
+}
+
+/* Language switcher (topbar + drawer) */
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn:hover,
+.lang-btn:focus-visible {
+    color: var(--text);
+    background: rgba(148, 163, 184, 0.16);
+    outline: none;
+}
+
+.lang-btn:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
+.lang-btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.drawer-lang {
+    padding: 10px 12px 6px;
+}
+
+.drawer-lang .lang-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.drawer-lang .lang-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.84rem;
+    padding: 0 8px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+[data-lang-block] {
+    display: none;
+}
+
+html[lang="de-CH"] [data-lang-block="de-CH"],
+html[lang="en"] [data-lang-block="en"] {
+    display: block;
 }
 
 /* Slide-out drawer */

@@ -4,67 +4,136 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Datenschutzerklärung – Filmsammlung</title>
-    <link rel="stylesheet" href="/assets/site.css">
-    <script src="/assets/site.js" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=2">
+    <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body data-page="privacy">
     <main class="page-wrap">
         <article class="card">
-            <h1>Datenschutzerklärung – Filmsammlung</h1>
-            <p class="meta">App-Paket: <code>com.filmsammlung.chvklm</code> · Stand: 18. Dezember 2026 · Gültig für die Android-App und die Web-Version</p>
+            <div data-lang-block="de-CH">
+                <h1>Datenschutzerklärung – Filmsammlung</h1>
+                <p class="meta">App-Paket: <code>com.filmsammlung.chvklm</code> · Stand: 18. Dezember 2026 · Gültig für die Android-App und die Web-Version</p>
 
-            <h2>1. Verantwortliche Stelle &amp; Kontakt</h2>
-            <p>
-                Verantwortlich für die Datenverarbeitung in der App <strong>Filmsammlung</strong> ist der Betreiber des Projekts.<br>
-                Kontakt für Datenschutzanfragen und Datenlöschungen: <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>
-            </p>
+                <h2>1. Verantwortliche Stelle &amp; Kontakt</h2>
+                <p>
+                    Verantwortlich für die Datenverarbeitung in der App <strong>Filmsammlung</strong> ist der Betreiber des Projekts.<br>
+                    Kontakt für Datenschutzanfragen und Datenlöschungen: <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>
+                </p>
 
-            <h2>2. Welche Daten wir verarbeiten</h2>
-            <p>Die Nutzung der Filmsammlung ist <strong>ohne Google-Konto und ohne E-Mail-Adresse</strong> möglich. Je nach Nutzung werden folgende Daten verarbeitet:</p>
-            <ul>
-                <li><strong>Lokale Daten auf deinem Gerät:</strong> Deine Filmliste, Regal-Fächer, Einstellungen, Filmreihen-Cache, Trigger-Übersetzungscache (de-CH), optionaler ausstehender Gruppen-Einladungscode sowie deine Cloud-Sitzung (Bearer-Token). In der Android-App sind Backups und Geräteübertragungen von WebView- und Auth-Daten deaktiviert (<code>allowBackup="false"</code>).</li>
-                <li><strong>Optionales Cloud-Konto (Cloudflare D1):</strong> Bei freiwilliger Registrierung werden ein Anzeigename (<code>display_name</code>), optional ein Benutzername (<code>username</code>), ein gehashtes Passwort (<code>PBKDF2</code> mit zufälligem Salt) sowie ein gehashter Recovery-Code gespeichert.</li>
-                <li><strong>Synchronisierte Film- &amp; Gruppendaten:</strong> Wenn du die Cloud-Synchronisation oder geteilte Gruppen nutzt, werden Gruppennamen, Mitgliedsrollen, Einladungs-Hashes (mit optionaler Ablaufzeit und Nutzungslimit) sowie deine gespeicherten Filmobjekte auf unseren Servern abgelegt.</li>
-            </ul>
+                <h2>2. Welche Daten wir verarbeiten</h2>
+                <p>Die Nutzung der Filmsammlung ist <strong>ohne Google-Konto und ohne E-Mail-Adresse</strong> möglich. Je nach Nutzung werden folgende Daten verarbeitet:</p>
+                <ul>
+                    <li><strong>Lokale Daten auf deinem Gerät:</strong> Deine Filmliste, Regal-Fächer, Einstellungen, Filmreihen-Cache, Trigger-Übersetzungscache (de-CH), optionaler ausstehender Gruppen-Einladungscode sowie deine Cloud-Sitzung (Bearer-Token). In der Android-App sind Backups und Geräteübertragungen von WebView- und Auth-Daten deaktiviert (<code>allowBackup="false"</code>).</li>
+                    <li><strong>Optionales Cloud-Konto (Cloudflare D1):</strong> Bei freiwilliger Registrierung werden ein Anzeigename (<code>display_name</code>), optional ein Benutzername (<code>username</code>), ein gehashtes Passwort (<code>PBKDF2</code> mit zufälligem Salt) sowie ein gehashter Recovery-Code gespeichert.</li>
+                    <li><strong>Synchronisierte Film- &amp; Gruppendaten:</strong> Wenn du die Cloud-Synchronisation oder geteilte Gruppen nutzt, werden Gruppennamen, Mitgliedsrollen, Einladungs-Hashes (mit optionaler Ablaufzeit und Nutzungslimit) sowie deine gespeicherten Filmobjekte auf unseren Servern abgelegt.</li>
+                </ul>
 
-            <h2>3. Sicherheit &amp; Verschlüsselung</h2>
-            <ul>
-                <li><strong>Übertragung:</strong> Sämtliche API-Verbindungen nutzen ausschliesslich HTTPS (TLS). Klartext-HTTP-Verkehr ist im Android-WebView blockiert.</li>
-                <li><strong>Speicherung (Encryption at Rest):</strong> Im Cloudflare-D1-Backend werden <code>display_name</code>, <code>username</code>, Gruppennamen, Rollen, Einladungsrollen sowie alle Film-Payloads vor der Speicherung mit <strong>AES-GCM</strong> verschlüsselt. Suchindizes nutzen <strong>HMAC-SHA256</strong>, Passwörter und Recovery-Codes <strong>PBKDF2</strong>.</li>
-                <li><strong>Kein Tracking &amp; keine Werbung:</strong> Die App enthält keine Werbe-SDKs, keine Analyse-Tracker und verkauft keine personenbezogenen Daten an Dritte.</li>
-            </ul>
+                <h2>3. Sicherheit &amp; Verschlüsselung</h2>
+                <ul>
+                    <li><strong>Übertragung:</strong> Sämtliche API-Verbindungen nutzen ausschliesslich HTTPS (TLS). Klartext-HTTP-Verkehr ist im Android-WebView blockiert.</li>
+                    <li><strong>Speicherung (Encryption at Rest):</strong> Im Cloudflare-D1-Backend werden <code>display_name</code>, <code>username</code>, Gruppennamen, Rollen, Einladungsrollen sowie alle Film-Payloads vor der Speicherung mit <strong>AES-GCM</strong> verschlüsselt. Suchindizes nutzen <strong>HMAC-SHA256</strong>, Passwörter und Recovery-Codes <strong>PBKDF2</strong>.</li>
+                    <li><strong>Kein Tracking &amp; keine Werbung:</strong> Die App enthält keine Werbe-SDKs, keine Analyse-Tracker und verkauft keine personenbezogenen Daten an Dritte.</li>
+                </ul>
 
-            <h2>4. Externe Dienste &amp; Drittanbieter</h2>
-            <p>Um Filminformationen, Altersfreigaben, Poster und Triggerwarnungen abzurufen, kontaktiert die App folgende Dienste:</p>
-            <ul>
-                <li><strong>Cloudflare Workers &amp; D1:</strong> Proxy-Endpunkte für Metadaten, Übersetzungen, Konto-Authentifizierung und verschlüsselten Cloud-Sync (ohne Weitergabe deiner persönlichen Kontodaten an Drittanbieter-APIs).</li>
-                <li><strong>TMDB (The Movie Database):</strong> Filmmetadaten, FSK-Freigaben, Filmreihen und Posterbilder (<code>image.tmdb.org</code>). Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.</li>
-                <li><strong>DoesTheDogDie:</strong> Community-basierte Triggerwarnungen (über den abgesicherten Cloudflare Worker abgefragt).</li>
-                <li><strong>Wikidata:</strong> Ergänzende Film- und FSK-Informationen bei Bedarf.</li>
-                <li><strong>Google Fonts:</strong> Optionales Laden der Schriftart <em>Inter</em> über <code>fonts.googleapis.com</code> in der Web-Oberfläche.</li>
-            </ul>
-            <p>Excel-Export und -Import (<code>.xlsx</code>) erfolgen vollständig lokal auf deinem Gerät mittels gebündeltem SheetJS – es werden keine Tabellen an externe CDNs gesendet.</p>
+                <h2>4. Externe Dienste &amp; Drittanbieter</h2>
+                <p>Um Filminformationen, Altersfreigaben, Poster und Triggerwarnungen abzurufen, kontaktiert die App folgende Dienste:</p>
+                <ul>
+                    <li><strong>Cloudflare Workers &amp; D1:</strong> Proxy-Endpunkte für Metadaten, Übersetzungen, Konto-Authentifizierung und verschlüsselten Cloud-Sync (ohne Weitergabe deiner persönlichen Kontodaten an Drittanbieter-APIs).</li>
+                    <li><strong>TMDB (The Movie Database):</strong> Filmmetadaten, FSK-Freigaben, Filmreihen und Posterbilder (<code>image.tmdb.org</code>). Diese App nutzt die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.</li>
+                    <li><strong>DoesTheDogDie:</strong> Community-basierte Triggerwarnungen (über den abgesicherten Cloudflare Worker abgefragt).</li>
+                    <li><strong>Wikidata:</strong> Ergänzende Film- und FSK-Informationen bei Bedarf.</li>
+                    <li><strong>Google Fonts:</strong> Optionales Laden der Schriftart <em>Inter</em> über <code>fonts.googleapis.com</code> in der Web-Oberfläche.</li>
+                </ul>
+                <p>Excel-Export und -Import (<code>.xlsx</code>) erfolgen vollständig lokal auf deinem Gerät mittels gebündeltem SheetJS – es werden keine Tabellen an externe CDNs gesendet.</p>
 
-            <h2>5. Speicherdauer &amp; Löschung von Daten</h2>
-            <ul>
-                <li><strong>Lokale Daten:</strong> Verbleiben auf deinem Gerät, bis du die Liste leerst, den Browser-/App-Speicher löschst oder die App deinstallierst.</li>
-                <li><strong>Cloud-Konto &amp; synchronisierte Daten:</strong> Bleiben gespeichert, bis du dein Konto selbst löschst. Bei Löschung werden dein Konto, deine persönlichen Cloud-Filme, deine erstellten Einladungen sowie alle Gruppen, deren Group Head du bist, dauerhaft vom Server entfernt. In Gruppen anderer Mitglieder bleibt deine Mitgliedschaft entfernt; von dir bearbeitete Filme werden dem jeweiligen Group Head zugeordnet.</li>
-            </ul>
-            <p>Eine Schritt-für-Schritt-Anleitung sowie ein Formular zur sofortigen Kontolöschung findest du auf <a href="/delete-account/">filmsammlung.github.io/delete-account/</a>.</p>
+                <h2>5. Speicherdauer &amp; Löschung von Daten</h2>
+                <ul>
+                    <li><strong>Lokale Daten:</strong> Verbleiben auf deinem Gerät, bis du die Liste leerst, den Browser-/App-Speicher löschst oder die App deinstallierst.</li>
+                    <li><strong>Cloud-Konto &amp; synchronisierte Daten:</strong> Bleiben gespeichert, bis du dein Konto selbst löschst. Bei Löschung werden dein Konto, deine persönlichen Cloud-Filme, deine erstellten Einladungen sowie alle Gruppen, deren Group Head du bist, dauerhaft vom Server entfernt. In Gruppen anderer Mitglieder bleibt deine Mitgliedschaft entfernt; von dir bearbeitete Filme werden dem jeweiligen Group Head zugeordnet.</li>
+                </ul>
+                <p>Eine Schritt-für-Schritt-Anleitung sowie ein Formular zur sofortigen Kontolöschung findest du auf <a href="/delete-account/">filmsammlung.github.io/delete-account/</a>.</p>
 
-            <h2>6. Deine Rechte</h2>
-            <p>Du hast das Recht auf Auskunft, Berichtigung, Export (JSON/CSV/XLSX direkt in der App) sowie dauerhafte Löschung deiner gespeicherten Daten. Wende dich bei Fragen an <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>.</p>
+                <h2>6. Deine Rechte</h2>
+                <p>Du hast das Recht auf Auskunft, Berichtigung, Export (JSON/CSV/XLSX direkt in der App) sowie dauerhafte Löschung deiner gespeicherten Daten. Wende dich bei Fragen an <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>.</p>
 
-            <h2>7. Änderungen dieser Datenschutzerklärung</h2>
-            <p>Bei funktionalen oder rechtlichen Änderungen wird diese Seite aktualisiert. Das Datum am Seitenanfang gibt jeweils die gültige Fassung an.</p>
+                <h2>7. Änderungen dieser Datenschutzerklärung</h2>
+                <p>Bei funktionalen oder rechtlichen Änderungen wird diese Seite aktualisiert. Das Datum am Seitenanfang gibt jeweils die gültige Fassung an.</p>
+            </div>
 
-            <nav class="nav-links" aria-label="Weiterführende Links">
-                <a href="/">Zur Übersicht</a>
-                <a href="/delete-account/">Konto &amp; Daten löschen</a>
+            <div data-lang-block="en" hidden>
+                <h1>Privacy Policy – Filmsammlung</h1>
+                <p class="meta">App package: <code>com.filmsammlung.chvklm</code> · Updated: December 18, 2026 · Applies to the Android app and web version</p>
+
+                <h2>1. Controller &amp; Contact</h2>
+                <p>
+                    The operator of the <strong>Filmsammlung</strong> project is responsible for data processing in the app.<br>
+                    Contact for privacy inquiries and data deletion requests: <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>
+                </p>
+
+                <h2>2. Data We Process</h2>
+                <p>You can use Filmsammlung <strong>without a Google account and without an email address</strong>. Depending on how you use the app, the following data may be processed:</p>
+                <ul>
+                    <li><strong>Local data on your device:</strong> Your movie list, shelf compartments, settings, movie series cache, trigger translation cache (de-CH), optional pending group invite code, and your cloud session (bearer token). In the Android app, backups and device transfers of WebView and authentication data are disabled (<code>allowBackup="false"</code>).</li>
+                    <li><strong>Optional cloud account (Cloudflare D1):</strong> When you voluntarily register, we store a display name (<code>display_name</code>), an optional username (<code>username</code>), a hashed password (<code>PBKDF2</code> with random salt), and a hashed recovery code.</li>
+                    <li><strong>Synchronized movie &amp; group data:</strong> If you enable Cloud Sync or shared groups, group names, member roles, invite hashes (with optional expiration and usage limit), and your saved movie entries are stored on our servers.</li>
+                </ul>
+
+                <h2>3. Security &amp; Encryption</h2>
+                <ul>
+                    <li><strong>In transit:</strong> All API connections use HTTPS (TLS) exclusively. Cleartext HTTP traffic is blocked inside the Android WebView.</li>
+                    <li><strong>At rest:</strong> On the Cloudflare D1 backend, <code>display_name</code>, <code>username</code>, group names, roles, invite roles, and all movie payloads are encrypted with <strong>AES-GCM</strong> prior to storage. Lookup indexes use <strong>HMAC-SHA256</strong>, and passwords and recovery codes use <strong>PBKDF2</strong>.</li>
+                    <li><strong>No tracking &amp; no ads:</strong> The app contains no advertising SDKs, no analytics trackers, and does not sell personal data to third parties.</li>
+                </ul>
+
+                <h2>4. External Services &amp; Third Parties</h2>
+                <p>To retrieve movie details, age ratings, posters, and trigger warnings, the app contacts the following services:</p>
+                <ul>
+                    <li><strong>Cloudflare Workers &amp; D1:</strong> Proxy endpoints for metadata, translations, account authentication, and encrypted cloud sync (without forwarding your personal account data to third-party APIs).</li>
+                    <li><strong>TMDB (The Movie Database):</strong> Movie metadata, FSK ratings, movie collections, and poster images (<code>image.tmdb.org</code>). This app uses the TMDB API but is not endorsed or certified by TMDB.</li>
+                    <li><strong>DoesTheDogDie:</strong> Community-based trigger warnings (queried through our secured Cloudflare Worker).</li>
+                    <li><strong>Wikidata:</strong> Supplementary movie and FSK rating details when needed.</li>
+                    <li><strong>Google Fonts:</strong> Optional loading of the <em>Inter</em> font via <code>fonts.googleapis.com</code> in the web interface.</li>
+                </ul>
+                <p>Excel export and import (<code>.xlsx</code>) run completely locally on your device via bundled SheetJS – no spreadsheets are sent to external CDNs.</p>
+
+                <h2>5. Retention &amp; Data Deletion</h2>
+                <ul>
+                    <li><strong>Local data:</strong> Remains on your device until you clear the list, erase browser/app storage, or uninstall the app.</li>
+                    <li><strong>Cloud account &amp; synced data:</strong> Retained until you delete your account. Upon deletion, your account, your personal cloud movies, your created invites, and all groups where you are the Group Head are permanently removed from the server. In groups owned by other members, your membership is removed; movies you edited are reassigned to the respective Group Head.</li>
+                </ul>
+                <p>Step-by-step instructions and an instant self-service deletion form are available at <a href="/delete-account/">filmsammlung.github.io/delete-account/</a>.</p>
+
+                <h2>6. Your Rights</h2>
+                <p>You have the right to access, rectify, export (JSON/CSV/XLSX directly in the app), and permanently delete your stored data. If you have questions, contact <a href="mailto:filmsammlung@bluewin.ch">filmsammlung@bluewin.ch</a>.</p>
+
+                <h2>7. Changes to This Privacy Policy</h2>
+                <p>This page is updated whenever functional or legal changes require it. The date at the top of the page reflects the current version.</p>
+            </div>
+
+            <nav class="nav-links" aria-label="Weiterführende Links" data-i18n-aria-label="moreLinksLabel">
+                <a href="/" data-i18n="linkHome">Zur Übersicht</a>
+                <a href="/delete-account/" data-i18n="linkDelete">Konto &amp; Daten löschen</a>
                 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
                 <a href="https://www.doesthedogdie.com/" target="_blank" rel="noopener">DoesTheDogDie</a>
             </nav>
         </article>
     </main>
+
+    <script>
+        window.PAGE_I18N = {
+            'de-CH': {
+                pageTitle: 'Datenschutzerklärung – Filmsammlung',
+                moreLinksLabel: 'Weiterführende Links',
+                linkHome: 'Zur Übersicht',
+                linkDelete: 'Konto & Daten löschen'
+            },
+            en: {
+                pageTitle: 'Privacy Policy – Filmsammlung',
+                moreLinksLabel: 'Related links',
+                linkHome: 'Back to overview',
+                linkDelete: 'Delete Account & Data'
+            }
+        };
+    </script>
 </body>
 </html>

@@ -5,72 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Filmsammlung</title>
-    <link rel="stylesheet" href="/assets/site.css">
-    <script src="/assets/site.js" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=2">
+    <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body data-page="invite">
     <main class="page-wrap">
         <section class="card" id="invite-view" style="display:none;">
-            <h1>Gruppen-Einladung</h1>
-            <p class="lead">Öffne diesen Einladungscode direkt in der Filmsammlung-App oder kopiere ihn.</p>
+            <h1 data-i18n="inviteHeading">Gruppen-Einladung</h1>
+            <p class="lead" data-i18n="inviteLead">Öffne diesen Einladungscode direkt in der Filmsammlung-App oder kopiere ihn.</p>
             <div>
-                <div class="status-label">Erkannter Einladungscode</div>
+                <div class="status-label" data-i18n="codeLabel">Erkannter Einladungscode</div>
                 <div id="code-box" class="invite-code-box">Prüfe …</div>
             </div>
             <div class="btn-row">
-                <a id="open-app-btn" class="btn btn-primary" href="filmsammlung://join">In der App öffnen</a>
-                <button type="button" id="copy-code-btn" class="btn btn-secondary">Code kopieren</button>
+                <a id="open-app-btn" class="btn btn-primary" href="filmsammlung://join" data-i18n="openAppBtn">In der App öffnen</a>
+                <button type="button" id="copy-code-btn" class="btn btn-secondary" data-i18n="copyCodeBtn">Code kopieren</button>
             </div>
             <div id="invite-status" class="status" role="status" aria-live="polite"></div>
-            <nav class="nav-links" aria-label="Weiterführende Links">
-                <a href="/">Zur Übersicht</a>
-                <a href="/privacy/">Datenschutzerklärung</a>
-                <a href="/delete-account/">Konto löschen</a>
+            <nav class="nav-links" aria-label="Weiterführende Links" data-i18n-aria-label="moreLinksLabel">
+                <a href="/" data-i18n="linkHome">Zur Übersicht</a>
+                <a href="/privacy/" data-i18n="linkPrivacy">Datenschutzerklärung</a>
+                <a href="/delete-account/" data-i18n="linkDelete">Konto löschen</a>
             </nav>
         </section>
 
         <section class="card" id="notfound-view" style="display:none;">
-            <h1>Seite nicht gefunden</h1>
-            <p class="lead">Diese Adresse existiert auf <code>filmsammlung.github.io</code> nicht. Nutze das Menü oben links <strong>☰</strong> oder wähle einen der Bereiche unten.</p>
+            <h1 data-i18n="notFoundHeading">Seite nicht gefunden</h1>
+            <p class="lead" data-i18n-html="notFoundLead">Diese Adresse existiert auf <code>filmsammlung.github.io</code> nicht. Nutze das Menü oben links <strong>☰</strong> oder wähle einen der Bereiche unten.</p>
             <div class="btn-row">
-                <a class="btn btn-primary" href="/">Zur Übersicht</a>
-                <a class="btn btn-secondary" href="/invite/">Einladung öffnen</a>
-                <a class="btn btn-secondary" href="/delete-account/">Konto löschen</a>
-                <a class="btn btn-secondary" href="/privacy/">Datenschutz</a>
+                <a class="btn btn-primary" href="/" data-i18n="linkHome">Zur Übersicht</a>
+                <a class="btn btn-secondary" href="/invite/" data-i18n="linkInvite">Einladung öffnen</a>
+                <a class="btn btn-secondary" href="/delete-account/" data-i18n="linkDelete">Konto löschen</a>
+                <a class="btn btn-secondary" href="/privacy/" data-i18n="linkPrivacyShort">Datenschutz</a>
             </div>
         </section>
     </main>
 
     <script>
+        window.PAGE_I18N = {
+            'de-CH': {
+                inviteTitle: 'Gruppen-Einladung – Filmsammlung',
+                notFoundTitle: 'Seite nicht gefunden – Filmsammlung',
+                inviteHeading: 'Gruppen-Einladung',
+                inviteLead: 'Öffne diesen Einladungscode direkt in der Filmsammlung-App oder kopiere ihn.',
+                codeLabel: 'Erkannter Einladungscode',
+                invalidCode: 'Fehlender oder ungültiger Code',
+                openAppBtn: 'In der App öffnen',
+                copyCodeBtn: 'Code kopieren',
+                codeCopied: '✓ Code kopiert: {code}',
+                copyFailed: 'Kopieren fehlgeschlagen – bitte manuell markieren.',
+                notFoundHeading: 'Seite nicht gefunden',
+                notFoundLead: 'Diese Adresse existiert auf <code>filmsammlung.github.io</code> nicht. Nutze das Menü oben links <strong>☰</strong> oder wähle einen der Bereiche unten.',
+                moreLinksLabel: 'Weiterführende Links',
+                linkHome: 'Zur Übersicht',
+                linkInvite: 'Einladung öffnen',
+                linkPrivacy: 'Datenschutzerklärung',
+                linkPrivacyShort: 'Datenschutz',
+                linkDelete: 'Konto löschen'
+            },
+            en: {
+                inviteTitle: 'Group Invite – Filmsammlung',
+                notFoundTitle: 'Page not found – Filmsammlung',
+                inviteHeading: 'Group Invite',
+                inviteLead: 'Open this invite code directly in the Filmsammlung app or copy it.',
+                codeLabel: 'Detected invite code',
+                invalidCode: 'Missing or invalid code',
+                openAppBtn: 'Open in app',
+                copyCodeBtn: 'Copy code',
+                codeCopied: '✓ Code copied: {code}',
+                copyFailed: 'Copy failed – please select it manually.',
+                notFoundHeading: 'Page not found',
+                notFoundLead: 'This address does not exist on <code>filmsammlung.github.io</code>. Use the menu in the top-left corner <strong>☰</strong> or choose one of the sections below.',
+                moreLinksLabel: 'Related links',
+                linkHome: 'Back to overview',
+                linkInvite: 'Open Invite',
+                linkPrivacy: 'Privacy Policy',
+                linkPrivacyShort: 'Privacy',
+                linkDelete: 'Delete account'
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
             const code = window.FSite.getInviteCodeFromLocation();
             const isInvitePath = window.location.pathname.toLowerCase().includes('/invite');
+            const isInviteView = Boolean(code || isInvitePath);
 
-            if (code || isInvitePath) {
-                document.title = 'Gruppen-Einladung – Filmsammlung';
-                document.getElementById('invite-view').style.display = 'block';
+            function syncDynamicCopy() {
+                document.title = window.FSite.t(isInviteView ? 'inviteTitle' : 'notFoundTitle', 'Filmsammlung');
+                if (isInviteView && !code) {
+                    const box = document.getElementById('code-box');
+                    if (box) box.textContent = window.FSite.t('invalidCode', 'Fehlender oder ungültiger Code');
+                }
+            }
+
+            if (isInviteView) {
+                const inviteView = document.getElementById('invite-view');
+                if (inviteView) inviteView.style.display = 'block';
                 const box = document.getElementById('code-box');
                 const openBtn = document.getElementById('open-app-btn');
                 const copyBtn = document.getElementById('copy-code-btn');
                 const status = document.getElementById('invite-status');
 
                 if (code) {
-                    box.textContent = code;
-                    openBtn.href = 'filmsammlung://join?code=' + encodeURIComponent(code);
-                    copyBtn.addEventListener('click', async () => {
-                        const ok = await window.FSite.copyText(code);
-                        status.textContent = ok ? '✓ Code kopiert: ' + code : 'Kopieren fehlgeschlagen – bitte manuell markieren.';
-                        status.className = 'status ' + (ok ? 'ok' : 'err');
-                    });
+                    if (box) box.textContent = code;
+                    if (openBtn) openBtn.href = 'filmsammlung://join?code=' + encodeURIComponent(code);
+                    if (copyBtn) {
+                        copyBtn.addEventListener('click', async () => {
+                            const ok = await window.FSite.copyText(code);
+                            if (status) {
+                                status.textContent = ok
+                                    ? window.FSite.t('codeCopied', '✓ Code kopiert: {code}', { code })
+                                    : window.FSite.t('copyFailed', 'Kopieren fehlgeschlagen – bitte manuell markieren.');
+                                status.className = 'status ' + (ok ? 'ok' : 'err');
+                            }
+                        });
+                    }
                 } else {
-                    box.textContent = 'Fehlender oder ungültiger Code';
-                    copyBtn.disabled = true;
+                    if (box) box.textContent = window.FSite.t('invalidCode', 'Fehlender oder ungültiger Code');
+                    if (copyBtn) copyBtn.disabled = true;
                 }
             } else {
                 document.body.setAttribute('data-page', '');
-                document.title = 'Seite nicht gefunden – Filmsammlung';
-                document.getElementById('notfound-view').style.display = 'block';
+                const nfView = document.getElementById('notfound-view');
+                if (nfView) nfView.style.display = 'block';
             }
+
+            syncDynamicCopy();
+            window.FSite.onLangChange(() => {
+                syncDynamicCopy();
+                const status = document.getElementById('invite-status');
+                if (status) status.textContent = '';
+            });
         });
     </script>
 </body>

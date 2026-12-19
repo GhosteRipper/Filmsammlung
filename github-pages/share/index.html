@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Geteilte Filmliste – Filmsammlung</title>
-    <link rel="stylesheet" href="/assets/site.css">
-    <script src="/assets/site.js" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=2">
+    <script src="/assets/site.js?v=2" defer></script>
     <style>
         .share-toolbar {
             display: flex;
@@ -79,12 +79,12 @@
     <main class="page-wrap">
         <section class="card">
             <h1 id="share-title">Geteilte Filmliste</h1>
-            <p class="lead" id="share-subtitle">Schreibgeschützte Ansicht – kein Konto erforderlich.</p>
+            <p class="lead" id="share-subtitle" data-i18n="subtitle">Schreibgeschützte Ansicht – kein Konto erforderlich.</p>
 
             <div class="share-toolbar" id="share-toolbar" style="display:none;">
-                <input type="search" id="share-search" placeholder="Titel, Genre oder Regie suchen …" autocomplete="off">
-                <select id="share-fsk" aria-label="Nach FSK filtern">
-                    <option value="">Alle FSK-Freigaben</option>
+                <input type="search" id="share-search" placeholder="Titel, Genre oder Regie suchen …" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+                <select id="share-fsk" aria-label="Nach FSK filtern" data-i18n-aria-label="fskAria">
+                    <option value="" data-i18n="allFsk">Alle FSK-Freigaben</option>
                     <option value="0">FSK 0</option>
                     <option value="6">FSK 6</option>
                     <option value="12">FSK 12</option>
@@ -99,13 +99,68 @@
     </main>
 
     <script>
+        window.PAGE_I18N = {
+            'de-CH': {
+                defaultTitle: 'Geteilte Filmliste',
+                pageTitle: 'Geteilte Filmliste – Filmsammlung',
+                subtitle: 'Schreibgeschützte Ansicht – kein Konto erforderlich.',
+                searchPlaceholder: 'Titel, Genre oder Regie suchen …',
+                fskAria: 'Nach FSK filtern',
+                allFsk: 'Alle FSK-Freigaben',
+                loading: 'Lade Filmliste …',
+                countText: '{shown} von {total} Filmen',
+                posterAltFallback: 'Film-Poster',
+                missingToken: 'Kein Freigabe-Token in der URL gefunden.',
+                loadError: 'Freigabelink konnte nicht geladen werden (HTTP {status}).',
+                connectionError: 'Verbindung fehlgeschlagen.'
+            },
+            en: {
+                defaultTitle: 'Shared Movie List',
+                pageTitle: 'Shared Movie List – Filmsammlung',
+                subtitle: 'Read-only view – no account required.',
+                searchPlaceholder: 'Search title, genre, or director …',
+                fskAria: 'Filter by FSK rating',
+                allFsk: 'All FSK ratings',
+                loading: 'Loading movie list …',
+                countText: '{shown} of {total} movies',
+                posterAltFallback: 'Movie poster',
+                missingToken: 'No share token found in the URL.',
+                loadError: 'Could not load share link (HTTP {status}).',
+                connectionError: 'Connection failed.'
+            }
+        };
+
         let allMovies = [];
+        let shareLabel = '';
+        let shareState = 'loading';
+        let shareErrorMsg = '';
+        let shareErrorKey = '';
+
+        function updateHeading() {
+            const titleEl = document.getElementById('share-title');
+            const label = shareLabel || window.FSite.t('defaultTitle', 'Geteilte Filmliste');
+            if (titleEl) titleEl.textContent = label;
+            document.title = label + ' – Filmsammlung';
+        }
+
+        function renderShareError() {
+            const status = document.getElementById('share-status');
+            if (!status) return;
+            status.textContent = shareErrorKey
+                ? window.FSite.t(shareErrorKey, shareErrorMsg || 'Fehler')
+                : (shareErrorMsg || window.FSite.t('connectionError', 'Verbindung fehlgeschlagen.'));
+            status.className = 'status err';
+        }
 
         function renderMovies() {
-            const q = (document.getElementById('share-search').value || '').trim().toLowerCase();
-            const fsk = document.getElementById('share-fsk').value;
+            const searchEl = document.getElementById('share-search');
+            const fskEl = document.getElementById('share-fsk');
             const grid = document.getElementById('movie-grid');
             const status = document.getElementById('share-status');
+            if (!grid || !status) return;
+
+            const q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
+            const fsk = fskEl ? fskEl.value : '';
 
             const filtered = allMovies.filter((m) => {
                 if (fsk !== '' && String(m.fsk) !== fsk) return false;
@@ -115,8 +170,13 @@
             });
 
             grid.innerHTML = '';
-            status.textContent = filtered.length + ' von ' + allMovies.length + ' Filmen';
+            status.textContent = window.FSite.t('countText', '{shown} von {total} Filmen', {
+                shown: filtered.length,
+                total: allMovies.length
+            });
             status.className = 'status';
+
+            const fallbackAlt = window.FSite.t('posterAltFallback', 'Film-Poster');
 
             for (const m of filtered) {
                 const card = document.createElement('article');
@@ -126,7 +186,7 @@
                     const img = document.createElement('img');
                     img.className = 'movie-poster';
                     img.src = m.posterUrl;
-                    img.alt = m.title || 'Film-Poster';
+                    img.alt = m.title || fallbackAlt;
                     img.loading = 'lazy';
                     card.appendChild(img);
                 } else {
@@ -166,11 +226,26 @@
             const token = (params.get('token') || '').trim();
             const status = document.getElementById('share-status');
 
+            updateHeading();
+            window.FSite.onLangChange(() => {
+                updateHeading();
+                if (shareState === 'ready') {
+                    renderMovies();
+                } else if (shareState === 'error') {
+                    renderShareError();
+                } else if (status) {
+                    status.textContent = window.FSite.t('loading', 'Lade Filmliste …');
+                }
+            });
+
             if (!token) {
-                status.textContent = 'Kein Freigabe-Token in der URL gefunden.';
-                status.className = 'status err';
+                shareState = 'error';
+                shareErrorKey = 'missingToken';
+                renderShareError();
                 return;
             }
+
+            if (status) status.textContent = window.FSite.t('loading', 'Lade Filmliste …');
 
             try {
                 const res = await fetch(window.FSite.WORKER_ORIGIN + '/public/share/' + encodeURIComponent(token), {
@@ -181,20 +256,26 @@
                 });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
-                    throw new Error(data.error || 'Freigabelink konnte nicht geladen werden (HTTP ' + res.status + ').');
+                    throw new Error(data.error || window.FSite.t('loadError', 'Freigabelink konnte nicht geladen werden (HTTP {status}).', { status: res.status }));
                 }
-                document.getElementById('share-title').textContent = data.label || 'Geteilte Filmliste';
-                document.title = (data.label || 'Geteilte Filmliste') + ' – Filmsammlung';
+                shareLabel = data.label || '';
+                updateHeading();
                 allMovies = Array.isArray(data.movies) ? data.movies : [];
-                document.getElementById('share-toolbar').style.display = 'flex';
+                const toolbar = document.getElementById('share-toolbar');
+                if (toolbar) toolbar.style.display = 'flex';
+                shareState = 'ready';
                 renderMovies();
             } catch (err) {
-                status.textContent = err && err.message ? err.message : 'Verbindung fehlgeschlagen.';
-                status.className = 'status err';
+                shareState = 'error';
+                shareErrorMsg = err && err.message ? err.message : '';
+                shareErrorKey = shareErrorMsg ? '' : 'connectionError';
+                renderShareError();
             }
 
-            document.getElementById('share-search').addEventListener('input', renderMovies);
-            document.getElementById('share-fsk').addEventListener('change', renderMovies);
+            const searchEl = document.getElementById('share-search');
+            const fskEl = document.getElementById('share-fsk');
+            if (searchEl) searchEl.addEventListener('input', renderMovies);
+            if (fskEl) fskEl.addEventListener('change', renderMovies);
         });
     </script>
 </body>

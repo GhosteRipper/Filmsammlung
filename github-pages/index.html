@@ -4,164 +4,322 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Filmsammlung – Übersicht &amp; Werkzeuge</title>
-    <link rel="stylesheet" href="/assets/site.css">
-    <script src="/assets/site.js" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=2">
+    <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body data-page="home">
     <main class="page-wrap">
         <section class="card">
-            <div class="hero-eyebrow">Android &amp; Cloud-Sync · de-CH</div>
-            <h1>Willkommen bei Filmsammlung</h1>
-            <p class="lead">Hier findest du alle Online-Werkzeuge rund um deine Filmsammlung-App: Gruppen-Einladungen öffnen, Cloud-Status prüfen, Datenschutzerklärung lesen oder dein Konto dauerhaft löschen. Tippe oben links auf <strong>☰</strong>, um jederzeit zwischen allen Bereichen zu wechseln.</p>
+            <div class="hero-eyebrow" data-i18n="eyebrow">Android &amp; Cloud-Sync · de-CH</div>
+            <h1 data-i18n="heroTitle">Willkommen bei Filmsammlung</h1>
+            <p class="lead" data-i18n-html="heroLead">Hier findest du alle Online-Werkzeuge rund um deine Filmsammlung-App: Gruppen-Einladungen öffnen, Cloud-Status prüfen, Datenschutzerklärung lesen oder dein Konto dauerhaft löschen. Tippe oben links auf <strong>☰</strong>, um jederzeit zwischen allen Bereichen zu wechseln.</p>
             <div class="btn-row">
-                <a class="btn btn-primary" href="/invite/">Einladung öffnen</a>
-                <a class="btn btn-secondary" href="/delete-account/">Konto löschen</a>
-                <a class="btn btn-secondary" href="/privacy/">Datenschutz</a>
+                <a class="btn btn-primary" href="/invite/" data-i18n="ctaInvite">Einladung öffnen</a>
+                <a class="btn btn-secondary" href="/delete-account/" data-i18n="ctaDelete">Konto löschen</a>
+                <a class="btn btn-secondary" href="/privacy/" data-i18n="ctaPrivacy">Datenschutz</a>
             </div>
         </section>
 
-        <section class="option-grid" aria-label="Schnellauswahl">
+        <section class="option-grid" aria-label="Schnellauswahl" data-i18n-aria-label="quickGridLabel">
             <a class="option-card" href="/invite/">
                 <span class="option-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                 </span>
-                <span class="option-title">Einladung öffnen</span>
-                <span class="option-desc">Gruppen-Einladungscode oder Link einfügen und direkt in der App beitreten.</span>
+                <span class="option-title" data-i18n="cardInviteTitle">Einladung öffnen</span>
+                <span class="option-desc" data-i18n="cardInviteDesc">Gruppen-Einladungscode oder Link einfügen und direkt in der App beitreten.</span>
             </a>
 
             <a class="option-card" href="#status">
                 <span class="option-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 </span>
-                <span class="option-title">Cloud-Status</span>
-                <span class="option-desc">Live-Prüfung von Cloudflare Worker, D1-Datenbank und Verschlüsselung.</span>
+                <span class="option-title" data-i18n="cardStatusTitle">Cloud-Status</span>
+                <span class="option-desc" data-i18n="cardStatusDesc">Live-Prüfung von Cloudflare Worker, D1-Datenbank und Verschlüsselung.</span>
             </a>
 
             <a class="option-card" href="/delete-account/">
                 <span class="option-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                 </span>
-                <span class="option-title">Konto &amp; Daten löschen</span>
-                <span class="option-desc">Optionales Cloud-Konto direkt im Browser oder in der App dauerhaft entfernen.</span>
+                <span class="option-title" data-i18n="cardDeleteTitle">Konto &amp; Daten löschen</span>
+                <span class="option-desc" data-i18n="cardDeleteDesc">Optionales Cloud-Konto direkt im Browser oder in der App dauerhaft entfernen.</span>
             </a>
 
             <a class="option-card" href="/privacy/">
                 <span class="option-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </span>
-                <span class="option-title">Datenschutzerklärung</span>
-                <span class="option-desc">Alle Infos zu Speicherung, AES-GCM-Verschlüsselung, TMDB und deinen Rechten.</span>
+                <span class="option-title" data-i18n="cardPrivacyTitle">Datenschutzerklärung</span>
+                <span class="option-desc" data-i18n="cardPrivacyDesc">Alle Infos zu Speicherung, AES-GCM-Verschlüsselung, TMDB und deinen Rechten.</span>
             </a>
         </section>
 
         <section class="card" id="quick-invite">
-            <h2>Schnell-Einladung</h2>
-            <p class="note" style="margin-top:0;">Füge einen Code oder einen kompletten Einladungslink ein, um direkt zur Einladungsseite oder in die App zu wechseln.</p>
+            <h2 data-i18n="quickInviteHeading">Schnell-Einladung</h2>
+            <p class="note" style="margin-top:0;" data-i18n="quickInviteNote">Füge einen Code oder einen kompletten Einladungslink ein, um direkt zur Einladungsseite oder in die App zu wechseln.</p>
             <form id="quick-invite-form">
-                <label for="quick-code-input">Einladungscode oder Link</label>
+                <label for="quick-code-input" data-i18n="quickInviteLabel">Einladungscode oder Link</label>
                 <div class="input-inline">
-                    <input type="text" id="quick-code-input" placeholder="z.B. AB12CD34 oder https://filmsammlung.github.io/invite/AB12CD34" autocomplete="off">
-                    <button type="submit" class="btn btn-primary">Öffnen</button>
+                    <input type="text" id="quick-code-input" placeholder="z.B. AB12CD34 oder https://filmsammlung.github.io/invite/AB12CD34" data-i18n-placeholder="quickInvitePlaceholder" autocomplete="off">
+                    <button type="submit" class="btn btn-primary" data-i18n="quickInviteBtn">Öffnen</button>
                 </div>
                 <div id="quick-invite-status" class="status" role="status" aria-live="polite"></div>
             </form>
         </section>
 
         <section class="card" id="status">
-            <h2>Cloud-Status (Live)</h2>
-            <p class="note" style="margin-top:0;">Endpunkt: <code>https://filmsammlung-db.luca-mathias.workers.dev/health</code></p>
+            <h2 data-i18n="statusHeading">Cloud-Status (Live)</h2>
+            <p class="note" style="margin-top:0;"><span data-i18n="statusEndpointLabel">Endpunkt:</span> <code>https://filmsammlung-db.luca-mathias.workers.dev/health</code></p>
             <div class="status-grid">
                 <div class="status-tile">
-                    <div class="status-label">Worker API</div>
+                    <div class="status-label" data-i18n="tileApi">Worker API</div>
                     <div class="status-value" id="st-api">Prüfe …</div>
                 </div>
                 <div class="status-tile">
-                    <div class="status-label">D1-Datenbank</div>
+                    <div class="status-label" data-i18n="tileDb">D1-Datenbank</div>
                     <div class="status-value" id="st-db">Prüfe …</div>
                 </div>
                 <div class="status-tile">
-                    <div class="status-label">Tabellen</div>
+                    <div class="status-label" data-i18n="tileTables">Tabellen</div>
                     <div class="status-value" id="st-tables">Prüfe …</div>
                 </div>
                 <div class="status-tile">
-                    <div class="status-label">Verschlüsselung</div>
+                    <div class="status-label" data-i18n="tileEnc">Verschlüsselung</div>
                     <div class="status-value" id="st-enc">Prüfe …</div>
                 </div>
             </div>
             <div class="btn-row">
-                <button type="button" id="recheck-btn" class="btn btn-secondary">Neu prüfen</button>
+                <button type="button" id="recheck-btn" class="btn btn-secondary" data-i18n="recheckBtn">Neu prüfen</button>
                 <span id="status-time" class="note" style="margin:0;"></span>
             </div>
         </section>
 
         <section class="card" id="kontakt">
-            <h2>Kontakt &amp; Hilfe</h2>
-            <p>Bei Fragen zur App, zu Datenschutzanfragen oder zur Kontolöschung erreichst du uns direkt per E-Mail:</p>
+            <h2 data-i18n="contactHeading">Kontakt &amp; Hilfe</h2>
+            <p data-i18n="contactDesc">Bei Fragen zur App, zu Datenschutzanfragen oder zur Kontolöschung erreichst du uns direkt per E-Mail:</p>
             <div class="btn-row" style="margin-top:12px;">
-                <a class="btn btn-primary" href="mailto:filmsammlung@bluewin.ch?subject=Filmsammlung%20Anfrage">E-Mail schreiben</a>
-                <button type="button" id="copy-email-btn" class="btn btn-secondary">Adresse kopieren</button>
+                <a id="mailto-btn" class="btn btn-primary" href="mailto:filmsammlung@bluewin.ch?subject=Filmsammlung%20Anfrage" data-i18n="contactMailBtn">E-Mail schreiben</a>
+                <button type="button" id="copy-email-btn" class="btn btn-secondary" data-i18n="contactCopyBtn">Adresse kopieren</button>
             </div>
             <div id="email-status" class="status" role="status" aria-live="polite"></div>
-            <p class="note">App-Paket: <code>com.filmsammlung.chvklm</code> · Host: <code>https://filmsammlung.github.io</code></p>
+            <p class="note"><span data-i18n="appPackageLabel">App-Paket:</span> <code>com.filmsammlung.chvklm</code> · Host: <code>https://filmsammlung.github.io</code></p>
         </section>
     </main>
 
     <script>
-        async function refreshStatus() {
-            const btn = document.getElementById('recheck-btn');
-            const setTile = (id, text, cls) => {
-                const el = document.getElementById(id);
-                el.textContent = text;
-                el.className = 'status-value' + (cls ? ' ' + cls : '');
-            };
+        window.PAGE_I18N = {
+            'de-CH': {
+                pageTitle: 'Filmsammlung – Übersicht & Werkzeuge',
+                eyebrow: 'Android & Cloud-Sync · de-CH',
+                heroTitle: 'Willkommen bei Filmsammlung',
+                heroLead: 'Hier findest du alle Online-Werkzeuge rund um deine Filmsammlung-App: Gruppen-Einladungen öffnen, Cloud-Status prüfen, Datenschutzerklärung lesen oder dein Konto dauerhaft löschen. Tippe oben links auf <strong>☰</strong>, um jederzeit zwischen allen Bereichen zu wechseln.',
+                ctaInvite: 'Einladung öffnen',
+                ctaDelete: 'Konto löschen',
+                ctaPrivacy: 'Datenschutz',
+                quickGridLabel: 'Schnellauswahl',
+                cardInviteTitle: 'Einladung öffnen',
+                cardInviteDesc: 'Gruppen-Einladungscode oder Link einfügen und direkt in der App beitreten.',
+                cardStatusTitle: 'Cloud-Status',
+                cardStatusDesc: 'Live-Prüfung von Cloudflare Worker, D1-Datenbank und Verschlüsselung.',
+                cardDeleteTitle: 'Konto & Daten löschen',
+                cardDeleteDesc: 'Optionales Cloud-Konto direkt im Browser oder in der App dauerhaft entfernen.',
+                cardPrivacyTitle: 'Datenschutzerklärung',
+                cardPrivacyDesc: 'Alle Infos zu Speicherung, AES-GCM-Verschlüsselung, TMDB und deinen Rechten.',
+                quickInviteHeading: 'Schnell-Einladung',
+                quickInviteNote: 'Füge einen Code oder einen kompletten Einladungslink ein, um direkt zur Einladungsseite oder in die App zu wechseln.',
+                quickInviteLabel: 'Einladungscode oder Link',
+                quickInvitePlaceholder: 'z.B. AB12CD34 oder https://filmsammlung.github.io/invite/AB12CD34',
+                quickInviteBtn: 'Öffnen',
+                quickInviteInvalid: 'Bitte gib einen gültigen Einladungscode oder Link ein.',
+                statusHeading: 'Cloud-Status (Live)',
+                statusEndpointLabel: 'Endpunkt:',
+                tileApi: 'Worker API',
+                tileDb: 'D1-Datenbank',
+                tileTables: 'Tabellen',
+                tileEnc: 'Verschlüsselung',
+                recheckBtn: 'Neu prüfen',
+                stChecking: 'Prüfe …',
+                stOnline: 'Online ({status})',
+                stError: 'Fehler ({status})',
+                stConnected: 'Verbunden',
+                stNotReady: 'Nicht bereit',
+                stReady: 'Bereit',
+                stUnknown: 'Unbekannt',
+                stActive: 'Aktiv',
+                stUnreachable: 'Nicht erreichbar',
+                lastChecked: 'Zuletzt geprüft: {time}',
+                contactHeading: 'Kontakt & Hilfe',
+                contactDesc: 'Bei Fragen zur App, zu Datenschutzanfragen oder zur Kontolöschung erreichst du uns direkt per E-Mail:',
+                contactMailBtn: 'E-Mail schreiben',
+                contactCopyBtn: 'Adresse kopieren',
+                mailtoSubject: 'Filmsammlung Anfrage',
+                emailCopied: '✓ E-Mail-Adresse kopiert: {email}',
+                emailCopyFailed: 'Kopieren nicht möglich – bitte manuell markieren.',
+                appPackageLabel: 'App-Paket:'
+            },
+            en: {
+                pageTitle: 'Filmsammlung – Overview & Tools',
+                eyebrow: 'Android & Cloud Sync · EN',
+                heroTitle: 'Welcome to Filmsammlung',
+                heroLead: 'Here you will find all online tools for your Filmsammlung app: open group invites, check cloud status, read the privacy policy, or permanently delete your account. Tap <strong>☰</strong> in the top-left corner at any time to switch sections.',
+                ctaInvite: 'Open Invite',
+                ctaDelete: 'Delete Account',
+                ctaPrivacy: 'Privacy',
+                quickGridLabel: 'Quick actions',
+                cardInviteTitle: 'Open Invite',
+                cardInviteDesc: 'Paste a group invite code or link and join directly in the app.',
+                cardStatusTitle: 'Cloud Status',
+                cardStatusDesc: 'Live health check for the Cloudflare Worker, D1 database, and encryption.',
+                cardDeleteTitle: 'Delete Account & Data',
+                cardDeleteDesc: 'Permanently remove your optional cloud account right in the browser or app.',
+                cardPrivacyTitle: 'Privacy Policy',
+                cardPrivacyDesc: 'Full details on storage, AES-GCM encryption, TMDB, and your rights.',
+                quickInviteHeading: 'Quick Invite',
+                quickInviteNote: 'Paste a code or full invite link to jump straight to the invite page or app.',
+                quickInviteLabel: 'Invite code or link',
+                quickInvitePlaceholder: 'e.g. AB12CD34 or https://filmsammlung.github.io/invite/AB12CD34',
+                quickInviteBtn: 'Open',
+                quickInviteInvalid: 'Please enter a valid invite code or link.',
+                statusHeading: 'Cloud Status (Live)',
+                statusEndpointLabel: 'Endpoint:',
+                tileApi: 'Worker API',
+                tileDb: 'D1 Database',
+                tileTables: 'Tables',
+                tileEnc: 'Encryption',
+                recheckBtn: 'Check again',
+                stChecking: 'Checking …',
+                stOnline: 'Online ({status})',
+                stError: 'Error ({status})',
+                stConnected: 'Connected',
+                stNotReady: 'Not ready',
+                stReady: 'Ready',
+                stUnknown: 'Unknown',
+                stActive: 'Active',
+                stUnreachable: 'Unreachable',
+                lastChecked: 'Last checked: {time}',
+                contactHeading: 'Contact & Help',
+                contactDesc: 'For questions about the app, privacy inquiries, or account deletion, reach us directly by email:',
+                contactMailBtn: 'Send email',
+                contactCopyBtn: 'Copy address',
+                mailtoSubject: 'Filmsammlung Inquiry',
+                emailCopied: '✓ Email address copied: {email}',
+                emailCopyFailed: 'Could not copy – please select it manually.',
+                appPackageLabel: 'App package:'
+            }
+        };
 
-            btn.disabled = true;
-            setTile('st-api', 'Prüfe …', '');
-            setTile('st-db', 'Prüfe …', '');
-            setTile('st-tables', 'Prüfe …', '');
-            setTile('st-enc', 'Prüfe …', '');
+        let lastStatusState = null;
 
-            try {
-                const result = await window.FSite.checkWorkerHealth();
-                const d = result.data || {};
-                setTile('st-api', result.ok ? 'Online (' + result.status + ')' : 'Fehler (' + result.status + ')', result.ok ? 'ok' : 'err');
-                setTile('st-db', d.dbBound ? 'Verbunden' : 'Nicht bereit', d.dbBound ? 'ok' : 'err');
-                setTile('st-tables', d.tablesReady ? 'Bereit' : 'Unbekannt', d.tablesReady ? 'ok' : 'warn');
-                setTile('st-enc', d.encryptionReady ? 'Aktiv' : 'Unbekannt', d.encryptionReady ? 'ok' : 'warn');
-            } catch (err) {
-                setTile('st-api', 'Nicht erreichbar', 'err');
+        function setTile(id, text, cls) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'status-value' + (cls ? ' ' + cls : '');
+        }
+
+        function renderStatusTiles() {
+            const tr = window.FSite.t;
+            const timeEl = document.getElementById('status-time');
+            if (!lastStatusState) {
+                const checking = tr('stChecking', 'Prüfe …');
+                setTile('st-api', checking, '');
+                setTile('st-db', checking, '');
+                setTile('st-tables', checking, '');
+                setTile('st-enc', checking, '');
+                return;
+            }
+            if (lastStatusState.error) {
+                setTile('st-api', tr('stUnreachable', 'Nicht erreichbar'), 'err');
                 setTile('st-db', '—', '');
                 setTile('st-tables', '—', '');
                 setTile('st-enc', '—', '');
+            } else {
+                const r = lastStatusState.result;
+                const d = r.data || {};
+                setTile('st-api', r.ok ? tr('stOnline', 'Online ({status})', { status: r.status }) : tr('stError', 'Fehler ({status})', { status: r.status }), r.ok ? 'ok' : 'err');
+                setTile('st-db', d.dbBound ? tr('stConnected', 'Verbunden') : tr('stNotReady', 'Nicht bereit'), d.dbBound ? 'ok' : 'err');
+                setTile('st-tables', d.tablesReady ? tr('stReady', 'Bereit') : tr('stUnknown', 'Unbekannt'), d.tablesReady ? 'ok' : 'warn');
+                setTile('st-enc', d.encryptionReady ? tr('stActive', 'Aktiv') : tr('stUnknown', 'Unbekannt'), d.encryptionReady ? 'ok' : 'warn');
+            }
+            if (timeEl && lastStatusState.checkedAt) {
+                const locale = window.FSite.getLang() === 'en' ? 'en-GB' : 'de-CH';
+                timeEl.textContent = tr('lastChecked', 'Zuletzt geprüft: {time}', {
+                    time: lastStatusState.checkedAt.toLocaleTimeString(locale)
+                });
+            }
+        }
+
+        function updateMailtoLink() {
+            const mailtoBtn = document.getElementById('mailto-btn');
+            if (!mailtoBtn || !window.FSite) return;
+            mailtoBtn.href = 'mailto:' + window.FSite.CONTACT_EMAIL + '?subject=' + encodeURIComponent(window.FSite.t('mailtoSubject', 'Filmsammlung Anfrage'));
+        }
+
+        async function refreshStatus() {
+            const btn = document.getElementById('recheck-btn');
+            if (btn) btn.disabled = true;
+            lastStatusState = null;
+            renderStatusTiles();
+
+            try {
+                const result = await window.FSite.checkWorkerHealth();
+                lastStatusState = { error: false, result, checkedAt: new Date() };
+            } catch (err) {
+                lastStatusState = { error: true, checkedAt: new Date() };
             } finally {
-                document.getElementById('status-time').textContent = 'Zuletzt geprüft: ' + new Date().toLocaleTimeString('de-CH');
-                btn.disabled = false;
+                renderStatusTiles();
+                if (btn) btn.disabled = false;
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            updateMailtoLink();
             refreshStatus();
-            document.getElementById('recheck-btn').addEventListener('click', refreshStatus);
 
-            document.getElementById('quick-invite-form').addEventListener('submit', (event) => {
-                event.preventDefault();
-                const input = document.getElementById('quick-code-input').value;
-                const code = window.FSite.parseInviteCode(input);
-                const msg = document.getElementById('quick-invite-status');
-                if (!code) {
-                    msg.textContent = 'Bitte gib einen gültigen Einladungscode oder Link ein.';
-                    msg.className = 'status err';
-                    return;
-                }
-                window.location.href = '/invite/?code=' + encodeURIComponent(code);
+            window.FSite.onLangChange(() => {
+                renderStatusTiles();
+                updateMailtoLink();
+                const qiStatus = document.getElementById('quick-invite-status');
+                if (qiStatus) qiStatus.textContent = '';
+                const emStatus = document.getElementById('email-status');
+                if (emStatus) emStatus.textContent = '';
             });
 
-            document.getElementById('copy-email-btn').addEventListener('click', async () => {
-                const ok = await window.FSite.copyText(window.FSite.CONTACT_EMAIL);
-                const msg = document.getElementById('email-status');
-                msg.textContent = ok ? '✓ E-Mail-Adresse kopiert: ' + window.FSite.CONTACT_EMAIL : 'Kopieren nicht möglich – bitte manuell markieren.';
-                msg.className = 'status ' + (ok ? 'ok' : 'err');
-            });
+            const recheckBtn = document.getElementById('recheck-btn');
+            if (recheckBtn) recheckBtn.addEventListener('click', refreshStatus);
+
+            const quickForm = document.getElementById('quick-invite-form');
+            if (quickForm) {
+                quickForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const inputEl = document.getElementById('quick-code-input');
+                    const input = inputEl ? inputEl.value : '';
+                    const code = window.FSite.parseInviteCode(input);
+                    const msg = document.getElementById('quick-invite-status');
+                    if (!code) {
+                        if (msg) {
+                            msg.textContent = window.FSite.t('quickInviteInvalid', 'Bitte gib einen gültigen Einladungscode oder Link ein.');
+                            msg.className = 'status err';
+                        }
+                        return;
+                    }
+                    window.location.href = '/invite/?code=' + encodeURIComponent(code);
+                });
+            }
+
+            const copyEmailBtn = document.getElementById('copy-email-btn');
+            if (copyEmailBtn) {
+                copyEmailBtn.addEventListener('click', async () => {
+                    const ok = await window.FSite.copyText(window.FSite.CONTACT_EMAIL);
+                    const msg = document.getElementById('email-status');
+                    if (msg) {
+                        msg.textContent = ok
+                            ? window.FSite.t('emailCopied', '✓ E-Mail-Adresse kopiert: {email}', { email: window.FSite.CONTACT_EMAIL })
+                            : window.FSite.t('emailCopyFailed', 'Kopieren nicht möglich – bitte manuell markieren.');
+                        msg.className = 'status ' + (ok ? 'ok' : 'err');
+                    }
+                });
+            }
         });
     </script>
 </body>
