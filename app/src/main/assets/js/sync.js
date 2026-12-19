@@ -482,7 +482,8 @@ function applyRolePermissionsUI() {
         'btn-refetch-missing', 'btn-remove-duplicates', 'btn-clear-all',
         'btn-add-tmdb-link', 'btn-reload-all-triggers', 'btn-check-remaining-movies',
         'btn-bulk-apply', 'btn-bulk-dtdd', 'bulk-shelf-select', 'bulk-shelf-custom',
-        'bulk-fsk-select', 'bulk-note-mode', 'bulk-note-input', 'random-movie-edit-btn'
+        'bulk-fsk-select', 'bulk-note-mode', 'bulk-note-input', 'random-movie-edit-btn',
+        'movie-desc-edit-btn'
     ];
     for (const id of writeIds) {
         const el = document.getElementById(id);

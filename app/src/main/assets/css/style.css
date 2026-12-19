@@ -2016,3 +2016,91 @@ tr.row-selected {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Klickbare Filmtitel & Filmbeschreibung Modal ===== */
+.movie-title-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: inline-block;
+    max-width: 100%;
+    min-height: 36px;
+    line-height: 1.35;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.movie-title-btn b {
+    text-decoration: underline;
+    text-decoration-color: rgba(220, 38, 38, 0.35);
+    text-underline-offset: 3px;
+}
+
+.movie-title-btn:hover,
+.movie-title-btn:focus-visible {
+    color: var(--primary);
+    background: rgba(220, 38, 38, 0.08);
+    outline: none;
+}
+
+.movie-title-btn:hover b,
+.movie-title-btn:focus-visible b {
+    text-decoration-color: var(--primary);
+}
+
+.movie-desc-section {
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.movie-desc-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.movie-desc-source {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.movie-desc-text {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-line;
+    max-height: 36vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.movie-desc-empty,
+.movie-desc-loading {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.movie-desc-fallback-note {
+    font-size: 0.8rem;
+    color: #b45309;
+    background: rgba(217, 119, 6, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+}

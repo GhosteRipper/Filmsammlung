@@ -9,6 +9,8 @@ let excludedTriggers = new Set();
 let editDtddDraft = null;
 let selectedMovies = new Set();
 let currentRandomMovie = null;
+let currentDescriptionMovie = null;
+let descriptionDialogRequestSeq = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
@@ -667,13 +669,17 @@ function renderMovieRow(movie, index) {
     const editTitle = typeof t === 'function' ? t('action_edit', 'Bearbeiten') : 'Bearbeiten';
     const deleteTitle = typeof t === 'function' ? t('action_delete', 'Löschen') : 'Löschen';
 
+    const titleClickHint = typeof t === 'function'
+        ? t('movie_title_click_hint', 'Klicken für Filmbeschreibung')
+        : 'Klicken für Filmbeschreibung';
+
     return `
         <tr data-id="${movie.id || ''}" data-index="${index}" class="${isSelected ? 'row-selected' : ''}">
             <td class="select-col">
                 <input type="checkbox" class="row-select-cb" data-index="${index}" ${isSelected ? 'checked' : ''} onchange="toggleMovieSelection(${index}, this.checked)" aria-label="${escapeHtml(selectAria)}">
             </td>
             <td class="poster-cell">${posterHtml}</td>
-            <td><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}${historyText}</td>
+            <td class="title-cell"><button type="button" class="movie-title-btn" onclick="openMovieDescriptionDialog(${index})" title="${escapeHtml(titleClickHint)}"><b>${escapeHtml(movie.title)}</b>${movie.year ? ` (${movie.year})` : ''}</button>${historyText}</td>
             <td>${movie.year || '-'}</td>
             <td><span class="fsk-badge ${fskClass}">${escapeHtml(fskText)}</span></td>
             <td>${genresHtml || '<span>-</span>'}</td>
@@ -1061,6 +1067,220 @@ function editRandomMovie() {
     const dialog = document.getElementById('random-movie-dialog');
     if (dialog) dialog.close();
     if (idx >= 0) editMovie(idx);
+}
+
+// ===================================================================
+// Filmbeschreibung (Klick auf Filmtitel, de-CH / en)
+// ===================================================================
+
+function renderMovieDescriptionDialog(movie, state = {}) {
+    const container = document.getElementById('movie-desc-content');
+    if (!container || !movie) return;
+
+    const lang = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
+    const posterHtml = movie.posterUrl
+        ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)}" class="random-movie-poster">`
+        : '<div class="random-movie-poster random-movie-poster-empty">🎬</div>';
+
+    let fskClass = '';
+    let fskText = typeof t === 'function' ? t('movie_desc_fsk_unknown', 'FSK unbekannt') : 'FSK unbekannt';
+    if (movie.fsk !== 'unknown' && movie.fsk != null && movie.fsk !== '') {
+        fskClass = `fsk-${movie.fsk}`;
+        fskText = `FSK ${movie.fsk}`;
+    }
+
+    const shelfNoneLabel = typeof t === 'function' ? t('movie_desc_shelf_none', 'Kein Regal-Fach') : 'Kein Regal-Fach';
+    const shelfHtml = movie.shelfCategory
+        ? `<span class="shelf-badge">📁 ${escapeHtml(toSwissGerman(movie.shelfCategory))}</span>`
+        : `<span class="hint">${escapeHtml(shelfNoneLabel)}</span>`;
+
+    const genresHtml = (movie.genres || []).map(g =>
+        `<span class="genre-tag">${escapeHtml(toSwissGerman(g))}</span>`
+    ).join('');
+
+    const subtitleParts = [];
+    if (movie.originalTitle && movie.originalTitle !== movie.title) subtitleParts.push(movie.originalTitle);
+    if (movie.director) {
+        const dirText = typeof t === 'function'
+            ? t('movie_desc_director_prefix', 'Regie: {director}', { director: movie.director })
+            : `Regie: ${movie.director}`;
+        subtitleParts.push(dirText);
+    }
+    if (movie.runtime) {
+        const rtText = typeof t === 'function'
+            ? t('movie_desc_runtime_suffix', '{min} Min.', { min: movie.runtime })
+            : `${movie.runtime} Min.`;
+        subtitleParts.push(rtText);
+    }
+    if (movie.voteAverage > 0) {
+        subtitleParts.push(`★ ${(movie.voteAverage * 10).toFixed(0)}/100`);
+    }
+
+    const overviewHeading = typeof t === 'function'
+        ? t('movie_desc_overview_heading', 'Beschreibung / Handlung')
+        : 'Beschreibung / Handlung';
+
+    let sourceBadge = '';
+    if (state.source === 'tmdb') {
+        sourceBadge = typeof t === 'function' ? t('movie_desc_source_tmdb', 'Quelle: TMDB') : 'Quelle: TMDB';
+    } else if (state.source === 'wikipedia') {
+        sourceBadge = typeof t === 'function' ? t('movie_desc_source_wiki', 'Quelle: Wikipedia') : 'Quelle: Wikipedia';
+    }
+
+    let fallbackBanner = '';
+    if (state.fallbackFromLang === 'de-CH') {
+        const note = typeof t === 'function'
+            ? t('movie_desc_fallback_en', 'Hinweis: Auf TMDB ist aktuell keine deutsche Beschreibung hinterlegt – englische Beschreibung wird angezeigt.')
+            : 'Hinweis: Auf TMDB ist aktuell keine deutsche Beschreibung hinterlegt – englische Beschreibung wird angezeigt.';
+        fallbackBanner = `<div class="movie-desc-fallback-note">${escapeHtml(note)}</div>`;
+    } else if (state.fallbackFromLang === 'en') {
+        const note = typeof t === 'function'
+            ? t('movie_desc_fallback_de', 'Note: No English overview is available on TMDB yet – showing the German overview.')
+            : 'Note: No English overview is available on TMDB yet – showing the German overview.';
+        fallbackBanner = `<div class="movie-desc-fallback-note">${escapeHtml(note)}</div>`;
+    }
+
+    let descriptionBody = '';
+    if (state.loading) {
+        const loadingText = typeof t === 'function' ? t('movie_desc_loading', 'Filmbeschreibung wird geladen…') : 'Filmbeschreibung wird geladen…';
+        descriptionBody = `<div class="movie-desc-loading">${escapeHtml(loadingText)}</div>`;
+    } else if (state.text && String(state.text).trim()) {
+        const cleanText = lang === 'de-CH' && state.langUsed !== 'en'
+            ? toSwissGerman(String(state.text).trim())
+            : String(state.text).trim();
+        descriptionBody = `<div class="movie-desc-text">${escapeHtml(cleanText)}</div>`;
+    } else {
+        const emptyText = typeof t === 'function'
+            ? t('movie_desc_empty', 'Keine Filmbeschreibung in der gewählten Sprache verfügbar.')
+            : 'Keine Filmbeschreibung in der gewählten Sprache verfügbar.';
+        descriptionBody = `<div class="movie-desc-empty">${escapeHtml(emptyText)}</div>`;
+    }
+
+    const triggersLabel = typeof t === 'function' ? t('movie_desc_triggers_label', 'Triggerwarnungen') : 'Triggerwarnungen';
+    const consolidated = typeof getConsolidatedTriggers === 'function' ? getConsolidatedTriggers(movie) : [];
+    const customTriggers = movie.customTriggers || [];
+    let triggersHtml = '';
+    if (consolidated.length > 0 || customTriggers.length > 0) {
+        triggersHtml = `
+            <div class="random-movie-triggers">
+                <div class="random-movie-triggers-label">${escapeHtml(triggersLabel)}:</div>
+                <div class="trigger-badges">${
+                    consolidated.map(g => `<span class="trigger-badge" title="${escapeHtml(consolidatedTooltip(g))}">⚠ ${escapeHtml(g.parent)}${g.items.length > 1 ? ` (${g.items.length})` : ''}</span>`).join('')
+                }${
+                    customTriggers.map(ct => `<span class="trigger-badge custom">📝 ${escapeHtml(toSwissGerman(ct))}</span>`).join('')
+                }</div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = `
+        <div class="random-movie-card">
+            ${posterHtml}
+            <div class="random-movie-info">
+                <div class="random-movie-title">${escapeHtml(movie.title)}${movie.year ? ` (${movie.year})` : ''}</div>
+                ${subtitleParts.length ? `<div class="random-movie-subtitle">${escapeHtml(lang === 'de-CH' ? toSwissGerman(subtitleParts.join(' · ')) : subtitleParts.join(' · '))}</div>` : ''}
+                <div class="random-movie-badges">
+                    <span class="fsk-badge ${fskClass}">${escapeHtml(fskText)}</span>
+                    ${shelfHtml}
+                    ${genresHtml}
+                </div>
+                <div class="movie-desc-section">
+                    <div class="movie-desc-heading">
+                        <span>${escapeHtml(overviewHeading)}</span>
+                        ${sourceBadge ? `<span class="movie-desc-source">${escapeHtml(sourceBadge)}</span>` : ''}
+                    </div>
+                    ${fallbackBanner}
+                    ${descriptionBody}
+                </div>
+                ${triggersHtml}
+            </div>
+        </div>
+    `;
+
+    const editBtn = document.getElementById('movie-desc-edit-btn');
+    if (editBtn) {
+        editBtn.disabled = typeof isSyncReadOnly === 'function' && isSyncReadOnly();
+    }
+    const reloadBtn = document.getElementById('movie-desc-reload-btn');
+    if (reloadBtn) {
+        reloadBtn.disabled = !!state.loading;
+    }
+}
+
+async function openMovieDescriptionDialog(index, options = {}) {
+    const movie = movies[index];
+    if (!movie) return;
+
+    currentDescriptionMovie = movie;
+    const requestSeq = ++descriptionDialogRequestSeq;
+    const lang = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
+    const cacheProp = lang === 'en' ? 'overviewEn' : 'overviewDe';
+    const cachedText = (!options.forceRefresh && typeof movie[cacheProp] === 'string') ? movie[cacheProp].trim() : '';
+
+    const dialog = document.getElementById('movie-description-dialog');
+    renderMovieDescriptionDialog(movie, cachedText
+        ? { loading: false, text: cachedText, langUsed: lang, fallbackFromLang: null, source: 'tmdb' }
+        : { loading: true });
+
+    if (dialog && !dialog.classList.contains('open') && typeof dialog.showModal === 'function') {
+        dialog.showModal();
+    }
+
+    if (cachedText) return;
+
+    try {
+        const result = await fetchMovieDescription(movie, lang, options);
+        if (result && result.text) {
+            const targetProp = result.langUsed === 'en' ? 'overviewEn' : 'overviewDe';
+            if (result.source === 'tmdb' || !movie[targetProp]) {
+                movie[targetProp] = result.text;
+            }
+            if (result.tmdbId && !movie.id && !(typeof isSyncReadOnly === 'function' && isSyncReadOnly())) {
+                movie.id = result.tmdbId;
+            }
+            if (!(typeof isSyncReadOnly === 'function' && isSyncReadOnly())) {
+                saveMovies(movies);
+            }
+        }
+
+        if (requestSeq !== descriptionDialogRequestSeq || currentDescriptionMovie !== movie) return;
+        renderMovieDescriptionDialog(movie, {
+            loading: false,
+            text: result ? result.text : '',
+            langUsed: result ? result.langUsed : lang,
+            fallbackFromLang: result ? result.fallbackFromLang : null,
+            source: result ? result.source : 'none'
+        });
+    } catch (e) {
+        if (requestSeq !== descriptionDialogRequestSeq || currentDescriptionMovie !== movie) return;
+        renderMovieDescriptionDialog(movie, { loading: false, text: '', langUsed: lang, source: 'none' });
+    }
+}
+
+function reloadCurrentMovieDescription() {
+    if (!currentDescriptionMovie) return;
+    const idx = movies.indexOf(currentDescriptionMovie);
+    if (idx >= 0) {
+        openMovieDescriptionDialog(idx, { forceRefresh: true });
+    }
+}
+
+function editDescriptionMovie() {
+    if (!currentDescriptionMovie) return;
+    if (typeof guardWriteAction === 'function' && !guardWriteAction()) return;
+    const idx = movies.indexOf(currentDescriptionMovie);
+    const dialog = document.getElementById('movie-description-dialog');
+    if (dialog) dialog.close();
+    if (idx >= 0) editMovie(idx);
+}
+
+function refreshOpenMovieDescriptionDialog() {
+    const dialog = document.getElementById('movie-description-dialog');
+    if (!dialog || !dialog.classList.contains('open') || !currentDescriptionMovie) return;
+    const idx = movies.indexOf(currentDescriptionMovie);
+    if (idx >= 0) {
+        openMovieDescriptionDialog(idx);
+    }
 }
 
 // ===================================================================

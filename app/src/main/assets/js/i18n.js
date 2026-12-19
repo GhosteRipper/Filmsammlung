@@ -543,7 +543,23 @@ const I18N_DICT = {
         trigger_open_movie_page: 'Filmseite auf DoesTheDogDie öffnen ↗',
         trigger_search_on_dtdd: 'Auf DoesTheDogDie suchen ↗',
         trigger_edit_none_loaded: 'Noch keine Trigger geladen.',
-        trigger_edit_comment_prefix: 'Kommentar: {comment}'
+        trigger_edit_comment_prefix: 'Kommentar: {comment}',
+
+        movie_title_click_hint: 'Klicken für Filmbeschreibung',
+        movie_desc_dialog_title: '🎬 Filmbeschreibung',
+        movie_desc_loading: 'Filmbeschreibung wird geladen…',
+        movie_desc_empty: 'Keine Filmbeschreibung in der gewählten Sprache verfügbar.',
+        movie_desc_fallback_en: 'Hinweis: Auf TMDB ist aktuell keine deutsche Beschreibung hinterlegt – englische Beschreibung wird angezeigt.',
+        movie_desc_fallback_de: 'Hinweis: Auf TMDB ist aktuell keine englische Beschreibung hinterlegt – deutsche Beschreibung wird angezeigt.',
+        movie_desc_director_prefix: 'Regie: {director}',
+        movie_desc_runtime_suffix: '{min} Min.',
+        movie_desc_shelf_none: 'Kein Regal-Fach',
+        movie_desc_fsk_unknown: 'FSK unbekannt',
+        movie_desc_triggers_label: 'Triggerwarnungen',
+        movie_desc_overview_heading: 'Beschreibung / Handlung',
+        movie_desc_source_tmdb: 'Quelle: TMDB',
+        movie_desc_source_wiki: 'Quelle: Wikipedia',
+        movie_desc_btn_reload: '🔄 Neu laden'
     },
     'en': {
         page_title: 'Filmsammlung - Age Rating & Collection Manager',
@@ -1081,7 +1097,23 @@ const I18N_DICT = {
         trigger_open_movie_page: 'Open movie page on DoesTheDogDie ↗',
         trigger_search_on_dtdd: 'Search on DoesTheDogDie ↗',
         trigger_edit_none_loaded: 'No triggers loaded yet.',
-        trigger_edit_comment_prefix: 'Comment: {comment}'
+        trigger_edit_comment_prefix: 'Comment: {comment}',
+
+        movie_title_click_hint: 'Click for movie description',
+        movie_desc_dialog_title: '🎬 Movie Description',
+        movie_desc_loading: 'Loading movie description…',
+        movie_desc_empty: 'No movie description available in the selected language.',
+        movie_desc_fallback_en: 'Note: No German overview is available on TMDB yet – showing the English overview.',
+        movie_desc_fallback_de: 'Note: No English overview is available on TMDB yet – showing the German overview.',
+        movie_desc_director_prefix: 'Director: {director}',
+        movie_desc_runtime_suffix: '{min} min',
+        movie_desc_shelf_none: 'Unassigned shelf',
+        movie_desc_fsk_unknown: 'FSK unknown',
+        movie_desc_triggers_label: 'Trigger warnings',
+        movie_desc_overview_heading: 'Overview / Synopsis',
+        movie_desc_source_tmdb: 'Source: TMDB',
+        movie_desc_source_wiki: 'Source: Wikipedia',
+        movie_desc_btn_reload: '🔄 Reload'
     }
 };
 
@@ -1218,6 +1250,11 @@ function applyTranslations(langOverride) {
         () => {
             if (typeof renderEditTriggerList === 'function' && typeof editDtddDraft !== 'undefined' && editDtddDraft) {
                 renderEditTriggerList();
+            }
+        },
+        () => {
+            if (typeof refreshOpenMovieDescriptionDialog === 'function') {
+                refreshOpenMovieDescriptionDialog();
             }
         },
         () => { if (typeof updateBatchModeUI === 'function') updateBatchModeUI(); }

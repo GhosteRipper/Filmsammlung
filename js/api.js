@@ -119,6 +119,7 @@ async function getMovieDetailsFromTmdb(movieId) {
             collectionId: collection ? collection.id : null,
             collectionName: collection ? collection.name : null,
             posterUrl: details.poster_path ? `${TMDB_IMAGE_BASE}${details.poster_path}` : null,
+            overviewDe: details.overview ? toSwissGerman(String(details.overview).trim()) : '',
             fsk: fsk,
             source: 'tmdb'
         };
@@ -818,3 +819,154 @@ async function testApiConnection() {
     showToast('API-Verbindung fehlgeschlagen');
     return false;
 }
+
+// ===== Lokalisierte Filmbeschreibung (de-CH / en) =====
+async function searchTmdbMovieForDescription(movie, tmdbLang) {
+    if (!movie) return null;
+    const rawTitle = String(movie.title || '').replace(/\s*\(\d{4}\)\s*$/, '').trim();
+    const rawOriginal = String(movie.originalTitle || '').replace(/\s*\(\d{4}\)\s*$/, '').trim();
+    const year = parseInt(movie.year, 10);
+    const hasYear = Number.isFinite(year) && year > 1880 && year < 2100;
+
+    const attempts = [];
+    if (rawTitle) {
+        if (hasYear) attempts.push({ query: rawTitle, year });
+        attempts.push({ query: rawTitle, year: null });
+    }
+    if (rawOriginal && rawOriginal.toLowerCase() !== rawTitle.toLowerCase()) {
+        if (hasYear) attempts.push({ query: rawOriginal, year });
+        attempts.push({ query: rawOriginal, year: null });
+    }
+
+    for (const attempt of attempts) {
+        try {
+            const yearParam = attempt.year ? `&year=${attempt.year}` : '';
+            const path = `/search/movie?language=${encodeURIComponent(tmdbLang)}&query=${encodeURIComponent(attempt.query)}${yearParam}&include_adult=false`;
+            const response = await workerFetch(tmdbUrl(toTmdbV3Path(path)));
+            if (!response.ok) continue;
+            const data = await response.json();
+            if (data && Array.isArray(data.results) && data.results.length > 0) {
+                if (hasYear) {
+                    const exactYear = data.results.find(r => r.release_date && parseInt(r.release_date.substring(0, 4), 10) === year);
+                    if (exactYear) return exactYear;
+                }
+                return data.results[0];
+            }
+        } catch (e) {}
+    }
+
+    return null;
+}
+
+async function fetchTmdbOverviewById(tmdbId, tmdbLang) {
+    const cleanId = parseInt(tmdbId, 10);
+    if (!Number.isFinite(cleanId) || cleanId <= 0) return '';
+    try {
+        const response = await workerFetch(
+            tmdbUrl(toTmdbV3Path(`/movie/${cleanId}?language=${encodeURIComponent(tmdbLang)}`))
+        );
+        if (!response.ok) return '';
+        const details = await response.json();
+        return details && details.overview ? String(details.overview).trim() : '';
+    } catch (e) {
+        return '';
+    }
+}
+
+async function getOverviewFromWikipedia(movie, targetLang) {
+    if (!movie || !movie.title) return '';
+    const wikiLang = targetLang === 'en' ? 'en' : 'de';
+    const cleanTitle = String(movie.title).replace(/\s*\(\d{4}\)\s*$/, '').trim();
+    if (!cleanTitle) return '';
+    const year = parseInt(movie.year, 10);
+    const hasYear = Number.isFinite(year) && year > 1880 && year < 2100;
+    const searchQuery = hasYear ? `${cleanTitle} ${year} film` : `${cleanTitle} film`;
+
+    try {
+        const searchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=3&format=json&origin=*`;
+        const searchRes = await fetch(searchUrl, { cache: 'no-store', referrerPolicy: 'strict-origin' });
+        if (!searchRes.ok) return '';
+        const searchData = await searchRes.json();
+        const hits = (searchData && searchData.query && searchData.query.search) || [];
+        if (hits.length === 0) return '';
+
+        const normTitle = cleanTitle.toLowerCase();
+        const bestHit = hits.find(h => {
+            const ht = String(h.title || '').toLowerCase();
+            return ht === normTitle || ht.startsWith(`${normTitle} (`) || ht.includes(normTitle);
+        });
+        if (!bestHit || !bestHit.title) return '';
+
+        const extractUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=5&redirects=1&titles=${encodeURIComponent(bestHit.title)}&format=json&origin=*`;
+        const extractRes = await fetch(extractUrl, { cache: 'no-store', referrerPolicy: 'strict-origin' });
+        if (!extractRes.ok) return '';
+        const extractData = await extractRes.json();
+        const pages = extractData && extractData.query && extractData.query.pages;
+        if (!pages) return '';
+
+        for (const page of Object.values(pages)) {
+            if (page && page.extract && String(page.extract).trim()) {
+                const text = String(page.extract).trim();
+                return targetLang === 'de-CH' ? toSwissGerman(text) : text;
+            }
+        }
+    } catch (e) {}
+
+    return '';
+}
+
+async function fetchMovieDescription(movie, appLang, options = {}) {
+    if (!movie) {
+        return { text: '', langUsed: 'de-CH', fallbackFromLang: null, tmdbId: null, source: 'none' };
+    }
+
+    const targetLang = appLang === 'en' ? 'en' : 'de-CH';
+    const tmdbLang = targetLang === 'en' ? 'en-US' : 'de-DE';
+    const altTargetLang = targetLang === 'en' ? 'de-CH' : 'en';
+    const altTmdbLang = targetLang === 'en' ? 'de-DE' : 'en-US';
+    const cacheProp = targetLang === 'en' ? 'overviewEn' : 'overviewDe';
+    const forceRefresh = !!(options && options.forceRefresh);
+
+    const parsedId = parseInt(movie.id, 10);
+    let tmdbId = (Number.isFinite(parsedId) && parsedId > 0) ? parsedId : null;
+
+    if (!forceRefresh && typeof movie[cacheProp] === 'string' && movie[cacheProp].trim()) {
+        const cachedText = movie[cacheProp].trim();
+        return {
+            text: targetLang === 'de-CH' ? toSwissGerman(cachedText) : cachedText,
+            langUsed: targetLang,
+            fallbackFromLang: null,
+            tmdbId,
+            source: 'tmdb'
+        };
+    }
+
+    if (!tmdbId) {
+        const found = await searchTmdbMovieForDescription(movie, tmdbLang);
+        if (found && Number.isFinite(parseInt(found.id, 10))) {
+            tmdbId = parseInt(found.id, 10);
+        }
+    }
+
+    if (tmdbId) {
+        const primaryOverview = await fetchTmdbOverviewById(tmdbId, tmdbLang);
+        if (primaryOverview) {
+            const formatted = targetLang === 'de-CH' ? toSwissGerman(primaryOverview) : primaryOverview;
+            return { text: formatted, langUsed: targetLang, fallbackFromLang: null, tmdbId, source: 'tmdb' };
+        }
+
+        const altOverview = await fetchTmdbOverviewById(tmdbId, altTmdbLang);
+        if (altOverview) {
+            const formattedAlt = altTargetLang === 'de-CH' ? toSwissGerman(altOverview) : altOverview;
+            return { text: formattedAlt, langUsed: altTargetLang, fallbackFromLang: targetLang, tmdbId, source: 'tmdb' };
+        }
+    }
+
+    const wikiOverview = await getOverviewFromWikipedia(movie, targetLang);
+    if (wikiOverview) {
+        return { text: wikiOverview, langUsed: targetLang, fallbackFromLang: null, tmdbId, source: 'wikipedia' };
+    }
+
+    return { text: '', langUsed: targetLang, fallbackFromLang: null, tmdbId, source: 'none' };
+}
+

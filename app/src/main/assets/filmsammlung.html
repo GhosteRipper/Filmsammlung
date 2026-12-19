@@ -662,6 +662,21 @@
         </div>
     </div>
 
+    <!-- Movie Description Dialog -->
+    <div id="movie-description-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+        <div class="modal-card">
+            <div class="dialog-body">
+                <h2 data-i18n="movie_desc_dialog_title">🎬 Filmbeschreibung</h2>
+                <div id="movie-desc-content"></div>
+                <div class="dialog-actions">
+                    <button type="button" id="movie-desc-reload-btn" onclick="reloadCurrentMovieDescription()" class="btn btn-outline" data-i18n="movie_desc_btn_reload">🔄 Neu laden</button>
+                    <button type="button" id="movie-desc-edit-btn" onclick="editDescriptionMovie()" class="btn btn-primary" data-i18n="btn_edit_details">✏️ Bearbeiten / Details</button>
+                    <button type="button" onclick="document.getElementById('movie-description-dialog').close()" class="btn btn-secondary" data-i18n="btn_close">Schliessen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Barcode & QR Code Scanner Dialog -->
     <div id="barcode-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
         <div class="modal-card" style="max-width: 520px;">
