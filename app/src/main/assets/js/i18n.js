@@ -495,7 +495,46 @@ const I18N_DICT = {
         invite_copy_failed: 'Kopieren fehlgeschlagen',
         invite_applied_notice: 'Einladungscode „{code}“ aus Link übernommen. Jetzt beitreten oder bei Bedarf anpassen.',
         invite_pending_login_toast: 'Einladungscode ({code}) vorgemerkt. Bitte zuerst anmelden oder Konto erstellen.',
-        invite_inserted_toast: 'Einladungscode „{code}“ eingefügt.'
+        invite_inserted_toast: 'Einladungscode „{code}“ eingefügt.',
+
+        dtdd_status_ok: 'Von DoesTheDogDie geladen',
+        dtdd_status_not_found: 'Film nicht auf DoesTheDogDie gefunden',
+        dtdd_status_no_api_key: 'Kein DoesTheDogDie API-Schlüssel konfiguriert',
+        dtdd_status_invalid_api_key: 'DoesTheDogDie-Zugriff vom Worker abgelehnt',
+        dtdd_status_proxy_unavailable: 'DoesTheDogDie-Worker nicht erreichbar',
+        dtdd_status_rate_limited: 'DoesTheDogDie-Limit erreicht (429) – bitte später erneut versuchen',
+        dtdd_status_monthly_limit: 'Monatslimit für DoesTheDogDie-Anfragen erreicht',
+        dtdd_status_error: 'Fehler beim Abruf von DoesTheDogDie',
+
+        trigger_tooltip_category: 'Kategorie: {category}',
+        trigger_tooltip_votes: 'Ja: {yes} · Nein: {no} Stimmen',
+        trigger_note_one: 'Hinweis',
+        trigger_note_many: 'Hinweise',
+        trigger_tooltip_header: '{parent} ({count} {noun} · Ja: {yes} · Nein: {no})',
+        trigger_tooltip_more: '… und {count} weitere',
+        trigger_checked_badge: '✓ geprüft',
+        trigger_checked_title: 'Trigger manuell geprüft',
+        trigger_none_confirmed: 'Keine bestätigten Trigger',
+        trigger_not_fetched: 'Noch nicht abgerufen',
+        trigger_not_fetched_dtdd: 'Noch nicht von DoesTheDogDie abgerufen',
+        trigger_dtdd_lookup_title: 'IMDb-ID und englischen Titel über TMDB ermitteln, dann auf DoesTheDogDie suchen',
+        trigger_custom_note_title: 'Eigener Hinweis',
+        trigger_show_all_title: 'Alle Trigger anzeigen',
+        trigger_details_btn: 'Details',
+        trigger_dialog_heading_movie: 'Triggerwarnungen: {title}',
+        trigger_dialog_fetched_date: 'Stand: {date}',
+        trigger_dialog_checked_yes: '✓ Manuell geprüft',
+        trigger_dialog_checked_no: 'Nicht manuell geprüft',
+        trigger_dialog_total_votes_title: 'Gesamtstimmen dieser Kategorie',
+        trigger_dialog_active_count: '({active} von {total} aktiv)',
+        trigger_dialog_community_votes_title: 'Community-Stimmen',
+        trigger_dialog_hidden_tag: '(ausgeblendet)',
+        trigger_dialog_team_note: 'Eigener Hinweis des Teams',
+        trigger_dialog_empty: 'Keine bestätigten Triggerwarnungen vorhanden. Bitte ggf. direkt auf DoesTheDogDie prüfen.',
+        trigger_open_movie_page: 'Filmseite auf DoesTheDogDie öffnen ↗',
+        trigger_search_on_dtdd: 'Auf DoesTheDogDie suchen ↗',
+        trigger_edit_none_loaded: 'Noch keine Trigger geladen.',
+        trigger_edit_comment_prefix: 'Kommentar: {comment}'
     },
     'en': {
         page_title: 'Filmsammlung - Age Rating & Collection Manager',
@@ -985,7 +1024,46 @@ const I18N_DICT = {
         invite_copy_failed: 'Copy failed',
         invite_applied_notice: 'Invite code "{code}" loaded from link. Join now or edit if needed.',
         invite_pending_login_toast: 'Invite code ({code}) queued. Please sign in or create an account first.',
-        invite_inserted_toast: 'Invite code "{code}" inserted.'
+        invite_inserted_toast: 'Invite code "{code}" inserted.',
+
+        dtdd_status_ok: 'Loaded from DoesTheDogDie',
+        dtdd_status_not_found: 'Movie not found on DoesTheDogDie',
+        dtdd_status_no_api_key: 'No DoesTheDogDie API key configured',
+        dtdd_status_invalid_api_key: 'DoesTheDogDie access rejected by Worker',
+        dtdd_status_proxy_unavailable: 'DoesTheDogDie Worker unreachable',
+        dtdd_status_rate_limited: 'DoesTheDogDie limit reached (429) – please try again later',
+        dtdd_status_monthly_limit: 'Monthly limit for DoesTheDogDie requests reached',
+        dtdd_status_error: 'Error fetching from DoesTheDogDie',
+
+        trigger_tooltip_category: 'Category: {category}',
+        trigger_tooltip_votes: 'Yes: {yes} · No: {no} votes',
+        trigger_note_one: 'entry',
+        trigger_note_many: 'entries',
+        trigger_tooltip_header: '{parent} ({count} {noun} · Yes: {yes} · No: {no})',
+        trigger_tooltip_more: '… and {count} more',
+        trigger_checked_badge: '✓ verified',
+        trigger_checked_title: 'Triggers manually verified',
+        trigger_none_confirmed: 'No confirmed triggers',
+        trigger_not_fetched: 'Not fetched yet',
+        trigger_not_fetched_dtdd: 'Not fetched from DoesTheDogDie yet',
+        trigger_dtdd_lookup_title: 'Look up IMDb ID and English title via TMDB, then search DoesTheDogDie',
+        trigger_custom_note_title: 'Custom note',
+        trigger_show_all_title: 'Show all triggers',
+        trigger_details_btn: 'Details',
+        trigger_dialog_heading_movie: 'Trigger Warnings: {title}',
+        trigger_dialog_fetched_date: 'Updated: {date}',
+        trigger_dialog_checked_yes: '✓ Manually verified',
+        trigger_dialog_checked_no: 'Not manually verified',
+        trigger_dialog_total_votes_title: 'Total votes in this category',
+        trigger_dialog_active_count: '({active} of {total} active)',
+        trigger_dialog_community_votes_title: 'Community votes',
+        trigger_dialog_hidden_tag: '(hidden)',
+        trigger_dialog_team_note: 'Custom team note',
+        trigger_dialog_empty: 'No confirmed trigger warnings found. Please check DoesTheDogDie directly if needed.',
+        trigger_open_movie_page: 'Open movie page on DoesTheDogDie ↗',
+        trigger_search_on_dtdd: 'Search on DoesTheDogDie ↗',
+        trigger_edit_none_loaded: 'No triggers loaded yet.',
+        trigger_edit_comment_prefix: 'Comment: {comment}'
     }
 };
 
@@ -1119,11 +1197,28 @@ function applyTranslations(langOverride) {
                 rerenderGroupsDialogIfOpen();
             }
         },
+        () => {
+            if (typeof renderEditTriggerList === 'function' && typeof editDtddDraft !== 'undefined' && editDtddDraft) {
+                renderEditTriggerList();
+            }
+        },
         () => { if (typeof updateBatchModeUI === 'function') updateBatchModeUI(); }
     ];
     for (const run of dynamicRefreshers) {
         try { run(); } catch (e) {}
     }
+}
+
+function translateExcludedTriggersForLang(targetLang) {
+    try {
+        if (typeof excludedTriggers === 'undefined' || !excludedTriggers || typeof localizeTriggerParent !== 'function') return;
+        const next = new Set();
+        for (const label of excludedTriggers) {
+            next.add(localizeTriggerParent(label, targetLang));
+        }
+        excludedTriggers.clear();
+        for (const item of next) excludedTriggers.add(item);
+    } catch (e) {}
 }
 
 function setAppLanguage(lang, options = {}) {
@@ -1138,6 +1233,7 @@ function setAppLanguage(lang, options = {}) {
         }
     }
 
+    translateExcludedTriggersForLang(normalized);
     applyTranslations(normalized);
 
     if (options.showToast !== false && typeof showToast === 'function') {

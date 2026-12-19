@@ -682,6 +682,46 @@ const DTDD_KEY_TO_PARENT = (() => {
     return map;
 })();
 
+const DTDD_PARENT_TRANSLATIONS_EN = Object.freeze({
+    'Tierleid': 'Animal Harm',
+    'Suizid & Selbstverletzung': 'Suicide & Self-Harm',
+    'Sexuelle Gewalt': 'Sexual Violence',
+    'Häusliche Gewalt & Missbrauch': 'Domestic Violence & Abuse',
+    'Körperliche Gewalt & Waffen': 'Physical Violence & Weapons',
+    'Blut, Gore & Körperhorror': 'Blood, Gore & Body Horror',
+    'Tod & Verlust': 'Death & Loss',
+    'Krieg, Katastrophen & Unfälle': 'War, Disasters & Accidents',
+    'Medizin & Körper': 'Medical & Body',
+    'Psychische Gesundheit': 'Mental Health',
+    'Sucht & Substanzen': 'Addiction & Substances',
+    'Diskriminierung & Mobbing': 'Discrimination & Bullying',
+    'Sinne & Schreckmomente': 'Sensory & Jump Scares',
+    'Phobien & Horror-Motive': 'Phobias & Horror Motifs',
+    'Sexuelle Inhalte & Nacktheit': 'Sexual Content & Nudity',
+    'Familien- & Beziehungskonflikte': 'Family & Relationship Conflict',
+    'Emotionale Handlung & Sprache': 'Emotional Plot & Language'
+});
+
+const DTDD_PARENT_TRANSLATIONS_DE = Object.freeze(
+    Object.fromEntries(Object.entries(DTDD_PARENT_TRANSLATIONS_EN).map(([de, en]) => [en, de]))
+);
+
+function localizeTriggerParent(parentLabel, langOverride) {
+    const lang = langOverride || (typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH');
+    const clean = String(parentLabel || '').trim();
+    if (!clean) return '';
+    if (lang === 'en') {
+        return DTDD_PARENT_TRANSLATIONS_EN[clean] || clean;
+    }
+    return toSwissGerman(DTDD_PARENT_TRANSLATIONS_DE[clean] || clean);
+}
+
+function getEnglishTriggerLabel(t) {
+    const raw = String(t?.enShort || t?.enName || t?.enQuestion || '').replace(/\?+$/, '').replace(/\s+/g, ' ').trim();
+    if (!raw) return '';
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 function resolveTriggerParentLabel(t, deLabel) {
     if (t && t.parentCategory) return toSwissGerman(t.parentCategory);
     const candidates = [t?.enShort, t?.enName, t?.enQuestion, t?.deName, deLabel].filter(Boolean);
@@ -864,15 +904,39 @@ function translateDtddTopic(...candidates) {
     return { de: cleaned, translated: false };
 }
 
-// Anzeige-Label eines Triggers: immer de-CH (inkl. konsolidierter Eltern-Kategorie)
+// Anzeige-Label eines Triggers: folgt der App-Sprache (de-CH oder en) inkl. konsolidierter Eltern-Kategorie
 function getTriggerDisplay(t) {
+    const lang = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
     const hit = translateDtddTopic(t.enShort, t.enName, t.enQuestion);
-    const de = hit.translated
+    const deLabel = hit.translated
         ? hit.de
         : toSwissGerman(t.deName || hit.de);
-    const translated = hit.translated || t.translated === true;
-    const parent = resolveTriggerParentLabel(t, de);
-    return { de, parent, translated };
+    const enLabel = getEnglishTriggerLabel(t);
+    const translatedDe = hit.translated || t.translated === true;
+    const parentDe = resolveTriggerParentLabel(t, deLabel);
+
+    if (lang === 'en') {
+        const label = enLabel || deLabel;
+        const parent = DTDD_PARENT_TRANSLATIONS_EN[parentDe]
+            || (parentDe === deLabel ? label : localizeTriggerParent(parentDe, 'en'));
+        return {
+            de: label,
+            deLabel,
+            en: label,
+            parent,
+            parentDe,
+            translated: !!enLabel || translatedDe
+        };
+    }
+
+    return {
+        de: deLabel,
+        deLabel,
+        en: enLabel,
+        parent: parentDe,
+        parentDe,
+        translated: translatedDe
+    };
 }
 
 // Default custom sorting categories for physical disc organization (shelf bins)

@@ -1002,9 +1002,9 @@ function renderRandomMovieDialog(movie) {
     let triggersHtml = '';
     if (consolidated.length === 0 && customTriggers.length === 0) {
         const statusText = movie.dtddStatus === 'ok'
-            ? 'Keine bestätigten Triggerwarnungen auf DoesTheDogDie.'
-            : (DTDD_STATUS_TEXT[movie.dtddStatus] || 'Keine Triggerwarnungen erfasst.');
-        triggersHtml = `<span class="hint">${escapeHtml(toSwissGerman(statusText))}</span>`;
+            ? (typeof t === 'function' ? t('trigger_none_confirmed', 'Keine bestätigten Trigger') : 'Keine bestätigten Triggerwarnungen auf DoesTheDogDie.')
+            : (getDtddStatusText(movie.dtddStatus) || (typeof t === 'function' ? t('trigger_not_fetched', 'Noch nicht abgerufen') : 'Keine Triggerwarnungen erfasst.'));
+        triggersHtml = `<span class="hint">${escapeHtml(statusText)}</span>`;
     } else {
         triggersHtml = `<div class="trigger-badges">${
             consolidated.map(g => `<span class="trigger-badge" title="${escapeHtml(consolidatedTooltip(g))}">⚠ ${escapeHtml(g.parent)}${g.items.length > 1 ? ` (${g.items.length})` : ''}</span>`).join('')
@@ -1298,7 +1298,7 @@ async function bulkReloadTriggers() {
                 saveMovies(movies);
                 if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(updatedList);
                 applyFilters();
-                showToast(`${DTDD_STATUS_TEXT[result.reason]} – Abbruch.`);
+                showToast(`${getDtddStatusText(result.reason)} – Abbruch.`);
                 return;
             }
             applyDtddResult(movie, result);
@@ -1643,12 +1643,19 @@ const DTDD_STATUS_TEXT = {
     error: 'Fehler beim Abruf von DoesTheDogDie'
 };
 
+function getDtddStatusText(code) {
+    if (!code) return '';
+    const fallback = DTDD_STATUS_TEXT[code] || '';
+    return typeof t === 'function' ? t(`dtdd_status_${code}`, fallback) : fallback;
+}
+
 function getActiveTriggers(movie) {
     return (movie.dtddTriggers || []).filter(t => t.enabled !== false);
 }
 
-// Gruppiert aktive Trigger eines Films nach ihrer uebergeordneten Eltern-Kategorie (z. B. Tierleid)
+// Gruppiert aktive Trigger eines Films nach ihrer uebergeordneten Eltern-Kategorie (z. B. Tierleid / Animal Harm)
 function getConsolidatedTriggers(movie) {
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
     const groups = new Map();
     for (const t of getActiveTriggers(movie)) {
         const disp = getTriggerDisplay(t);
@@ -1671,7 +1678,7 @@ function getConsolidatedTriggers(movie) {
         g.items.push({ trigger: t, display: disp });
     }
     return [...groups.values()].sort((a, b) =>
-        b.yesVotes - a.yesVotes || a.parent.localeCompare(b.parent, 'de-CH')
+        b.yesVotes - a.yesVotes || a.parent.localeCompare(b.parent, langLocale)
     );
 }
 
@@ -1686,90 +1693,122 @@ function getDtddLink(movie) {
     return movie.dtddUrl || movie.dtddSearchUrl || buildDtddSearchUrl(movie.originalTitle || movie.title);
 }
 
-function triggerTooltip(t) {
-    const disp = getTriggerDisplay(t);
-    const parts = [disp.de, `Kategorie: ${disp.parent}`, `Ja: ${t.yesVotes} · Nein: ${t.noVotes} Stimmen`];
-    if (t.enName) parts.push(`DoesTheDogDie: „${t.enName}“`);
+function triggerTooltip(trItem) {
+    const tr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
+    const disp = getTriggerDisplay(trItem);
+    const parts = [
+        disp.de,
+        tr('trigger_tooltip_category', 'Kategorie: {category}', { category: disp.parent }),
+        tr('trigger_tooltip_votes', 'Ja: {yes} · Nein: {no} Stimmen', { yes: trItem.yesVotes, no: trItem.noVotes })
+    ];
+    if (trItem.enName && (typeof getAppLanguage !== 'function' || getAppLanguage() !== 'en')) {
+        parts.push(`DoesTheDogDie: „${trItem.enName}“`);
+    }
     return parts.join('\n');
 }
 
 function consolidatedTooltip(group) {
+    const tr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
+    const noun = group.count === 1
+        ? tr('trigger_note_one', 'Hinweis')
+        : tr('trigger_note_many', 'Hinweise');
     const lines = [
-        `${group.parent} (${group.count} ${group.count === 1 ? 'Hinweis' : 'Hinweise'} · Ja: ${group.yesVotes} · Nein: ${group.noVotes})`
+        tr('trigger_tooltip_header', '{parent} ({count} {noun} · Ja: {yes} · Nein: {no})', {
+            parent: group.parent,
+            count: group.count,
+            noun,
+            yes: group.yesVotes,
+            no: group.noVotes
+        })
     ];
     for (const { trigger, display } of group.items.slice(0, 6)) {
         lines.push(`• ${display.de} (${trigger.yesVotes}/${trigger.noVotes})`);
     }
     if (group.items.length > 6) {
-        lines.push(`… und ${group.items.length - 6} weitere`);
+        lines.push(tr('trigger_tooltip_more', '… und {count} weitere', { count: group.items.length - 6 }));
     }
     return lines.join('\n');
 }
 
-function triggerLabelHtml(t) {
-    const d = getTriggerDisplay(t);
-    return `${escapeHtml(d.de)}${d.translated === false ? ' <span class="en-tag">(EN)</span>' : ''}`;
+function triggerLabelHtml(trItem) {
+    const d = getTriggerDisplay(trItem);
+    const lang = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
+    const showEnTag = lang !== 'en' && d.translated === false;
+    return `${escapeHtml(d.de)}${showEnTag ? ' <span class="en-tag">(EN)</span>' : ''}`;
 }
 
-// Tabellenzelle mit konsolidierten Trigger-Badges (de-CH)
+// Tabellenzelle mit konsolidierten Trigger-Badges (folgt der App-Sprache)
 function renderTriggerCell(movie, index) {
+    const tr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
+    const lang = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
     const groups = getConsolidatedTriggers(movie);
     const custom = (movie.customTriggers || []).map(c => toSwissGerman(c));
-    const checked = movie.triggersChecked ? '<span class="checked-mark" title="Trigger manuell geprüft">✓ geprüft</span>' : '';
+    const checked = movie.triggersChecked
+        ? `<span class="checked-mark" title="${escapeHtml(tr('trigger_checked_title', 'Trigger manuell geprüft'))}">${escapeHtml(tr('trigger_checked_badge', '✓ geprüft'))}</span>`
+        : '';
 
     if (groups.length === 0 && custom.length === 0) {
         const status = movie.dtddStatus === 'ok'
-            ? 'Keine bestätigten Trigger'
-            : (DTDD_STATUS_TEXT[movie.dtddStatus] || 'Noch nicht abgerufen');
-        return `<div class="trigger-status">${escapeHtml(status)} · <button type="button" class="link-btn" onclick="lookupDtdd(${index})" title="IMDb-ID und englischen Titel über TMDB ermitteln, dann auf DoesTheDogDie suchen">🔍 DTDD</button> ${checked}</div>`;
+            ? tr('trigger_none_confirmed', 'Keine bestätigten Trigger')
+            : (getDtddStatusText(movie.dtddStatus) || tr('trigger_not_fetched', 'Noch nicht abgerufen'));
+        return `<div class="trigger-status">${escapeHtml(status)} · <button type="button" class="link-btn" onclick="lookupDtdd(${index})" title="${escapeHtml(tr('trigger_dtdd_lookup_title', 'IMDb-ID und englischen Titel über TMDB ermitteln, dann auf DoesTheDogDie suchen'))}">🔍 DTDD</button> ${checked}</div>`;
     }
 
     const MAX = 4;
     const badges = groups.slice(0, MAX).map(g => {
         const countTag = g.count > 1 ? ` <span class="en-tag">(${g.count})</span>` : '';
-        const enTag = !g.allTranslated ? ' <span class="en-tag">(EN)</span>' : '';
+        const enTag = lang !== 'en' && !g.allTranslated ? ' <span class="en-tag">(EN)</span>' : '';
         return `<span class="trigger-badge" title="${escapeHtml(consolidatedTooltip(g))}">⚠ ${escapeHtml(g.parent)}${countTag}${enTag}</span>`;
     });
     const customBadges = custom.slice(0, Math.max(0, MAX - badges.length)).map(c =>
-        `<span class="trigger-badge custom" title="Eigener Hinweis">✎ ${escapeHtml(c)}</span>`
+        `<span class="trigger-badge custom" title="${escapeHtml(tr('trigger_custom_note_title', 'Eigener Hinweis'))}">✎ ${escapeHtml(c)}</span>`
     );
     const shown = badges.length + customBadges.length;
     const total = groups.length + custom.length;
     const more = total > shown
-        ? `<span class="trigger-badge more" onclick="openTriggerDialog(${index})" title="Alle Trigger anzeigen">+${total - shown}</span>`
+        ? `<span class="trigger-badge more" onclick="openTriggerDialog(${index})" title="${escapeHtml(tr('trigger_show_all_title', 'Alle Trigger anzeigen'))}">+${total - shown}</span>`
         : '';
 
     return `<div class="trigger-badges">${badges.join('')}${customBadges.join('')}${more}
-        <button type="button" class="trigger-open-btn" onclick="openTriggerDialog(${index})" title="Details anzeigen">Details</button>${checked}</div>`;
+        <button type="button" class="trigger-open-btn" onclick="openTriggerDialog(${index})" title="${escapeHtml(tr('trigger_details_btn', 'Details'))}">${escapeHtml(tr('trigger_details_btn', 'Details'))}</button>${checked}</div>`;
 }
 
 // Detail-Dialog mit konsolidierten Oberkategorien und allen zugrundeliegenden Details, Stimmen & Kommentaren
 function openTriggerDialog(index) {
     const movie = movies[index];
     if (!movie) return;
+    const tr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
 
-    document.getElementById('trigger-dialog-title').textContent = `Triggerwarnungen: ${movie.title}${movie.year ? ` (${movie.year})` : ''}`;
+    const titleWithYear = `${movie.title}${movie.year ? ` (${movie.year})` : ''}`;
+    document.getElementById('trigger-dialog-title').textContent = tr('trigger_dialog_heading_movie', 'Triggerwarnungen: {title}', { title: titleWithYear });
 
     const all = movie.dtddTriggers || [];
     const meta = [];
-    meta.push(DTDD_STATUS_TEXT[movie.dtddStatus] || 'Noch nicht von DoesTheDogDie abgerufen');
-    if (movie.dtddFetchedAt) meta.push(`Stand: ${new Date(movie.dtddFetchedAt).toLocaleDateString('de-CH')}`);
-    meta.push(movie.triggersChecked ? '✓ Manuell geprüft' : 'Nicht manuell geprüft');
+    meta.push(getDtddStatusText(movie.dtddStatus) || tr('trigger_not_fetched_dtdd', 'Noch nicht von DoesTheDogDie abgerufen'));
+    if (movie.dtddFetchedAt) {
+        meta.push(tr('trigger_dialog_fetched_date', 'Stand: {date}', {
+            date: new Date(movie.dtddFetchedAt).toLocaleDateString(langLocale)
+        }));
+    }
+    meta.push(movie.triggersChecked
+        ? tr('trigger_dialog_checked_yes', '✓ Manuell geprüft')
+        : tr('trigger_dialog_checked_no', 'Nicht manuell geprüft'));
     document.getElementById('trigger-dialog-meta').textContent = meta.join(' · ');
 
     // Alle Trigger (aktiv + ausgeblendet) nach uebergeordneter Kategorie gruppieren
     const grouped = new Map();
-    for (const t of all) {
-        const disp = getTriggerDisplay(t);
+    for (const trItem of all) {
+        const disp = getTriggerDisplay(trItem);
         const parent = disp.parent || disp.de;
         if (!grouped.has(parent)) grouped.set(parent, []);
-        grouped.get(parent).push({ t, disp });
+        grouped.get(parent).push({ t: trItem, disp });
     }
 
     const sortedGroups = [...grouped.entries()].sort((a, b) => {
         const sumA = a[1].reduce((acc, x) => acc + (x.t.enabled !== false ? x.t.yesVotes : 0), 0);
         const sumB = b[1].reduce((acc, x) => acc + (x.t.enabled !== false ? x.t.yesVotes : 0), 0);
-        return sumB - sumA || a[0].localeCompare(b[0], 'de-CH');
+        return sumB - sumA || a[0].localeCompare(b[0], langLocale);
     });
 
     const items = [];
@@ -1783,32 +1822,37 @@ function openTriggerDialog(index) {
 
         items.push(`
             <li style="background:rgba(217,119,6,0.08); border-color:rgba(217,119,6,0.28);">
-                <span class="td-votes" title="Gesamtstimmen dieser Kategorie">👍 ${yesSum} · 👎 ${noSum}</span>
-                <div class="td-name">⚠ ${escapeHtml(parent)} <span class="td-en">(${activeCount} von ${sortedEntries.length} aktiv)</span></div>
+                <span class="td-votes" title="${escapeHtml(tr('trigger_dialog_total_votes_title', 'Gesamtstimmen dieser Kategorie'))}">👍 ${yesSum} · 👎 ${noSum}</span>
+                <div class="td-name">⚠ ${escapeHtml(parent)} <span class="td-en">${escapeHtml(tr('trigger_dialog_active_count', '({active} von {total} aktiv)', { active: activeCount, total: sortedEntries.length }))}</span></div>
             </li>`);
 
-        for (const { t } of sortedEntries) {
+        for (const { t: trItem } of sortedEntries) {
+            const enSubtitle = (langLocale !== 'en' && trItem.enName)
+                ? `<div class="td-en">DoesTheDogDie: „${escapeHtml(trItem.enName)}“</div>`
+                : '';
             items.push(`
-                <li class="${t.enabled === false ? 'disabled' : ''}" style="margin-left:14px;">
-                    <span class="td-votes" title="Community-Stimmen">👍 ${t.yesVotes} · 👎 ${t.noVotes}</span>
-                    <div class="td-name">${triggerLabelHtml(t)}${t.enabled === false ? ' <span class="hint">(ausgeblendet)</span>' : ''}</div>
-                    ${t.enName ? `<div class="td-en">DoesTheDogDie: „${escapeHtml(t.enName)}“</div>` : ''}
-                    ${t.comment ? `<div class="td-comment">„${escapeHtml(t.comment)}“</div>` : ''}
+                <li class="${trItem.enabled === false ? 'disabled' : ''}" style="margin-left:14px;">
+                    <span class="td-votes" title="${escapeHtml(tr('trigger_dialog_community_votes_title', 'Community-Stimmen'))}">👍 ${trItem.yesVotes} · 👎 ${trItem.noVotes}</span>
+                    <div class="td-name">${triggerLabelHtml(trItem)}${trItem.enabled === false ? ` <span class="hint">${escapeHtml(tr('trigger_dialog_hidden_tag', '(ausgeblendet)'))}</span>` : ''}</div>
+                    ${enSubtitle}
+                    ${trItem.comment ? `<div class="td-comment">„${escapeHtml(trItem.comment)}“</div>` : ''}
                 </li>`);
         }
     }
 
     for (const c of movie.customTriggers || []) {
-        items.push(`<li><div class="td-name">✎ ${escapeHtml(toSwissGerman(c))}</div><div class="td-en">Eigener Hinweis des Teams</div></li>`);
+        items.push(`<li><div class="td-name">✎ ${escapeHtml(toSwissGerman(c))}</div><div class="td-en">${escapeHtml(tr('trigger_dialog_team_note', 'Eigener Hinweis des Teams'))}</div></li>`);
     }
 
     document.getElementById('trigger-dialog-list').innerHTML = items.length
         ? items.join('')
-        : '<li>Keine bestätigten Triggerwarnungen vorhanden. Bitte ggf. direkt auf DoesTheDogDie prüfen.</li>';
+        : `<li>${escapeHtml(tr('trigger_dialog_empty', 'Keine bestätigten Triggerwarnungen vorhanden. Bitte ggf. direkt auf DoesTheDogDie prüfen.'))}</li>`;
 
     const linkEl = document.getElementById('trigger-dialog-link');
     linkEl.href = getDtddLink(movie);
-    linkEl.textContent = movie.dtddUrl ? 'Filmseite auf DoesTheDogDie öffnen ↗' : 'Auf DoesTheDogDie suchen ↗';
+    linkEl.textContent = movie.dtddUrl
+        ? tr('trigger_open_movie_page', 'Filmseite auf DoesTheDogDie öffnen ↗')
+        : tr('trigger_search_on_dtdd', 'Auf DoesTheDogDie suchen ↗');
 
     document.getElementById('trigger-dialog').showModal();
 }
@@ -1899,7 +1943,7 @@ function populateTriggerFilter() {
             const disp = getTriggerDisplay(t);
             const parent = disp.parent;
             if (!triggerAliases.has(parent)) triggerAliases.set(parent, new Set());
-            [disp.de, t.enName, t.enQuestion, t.enShort]
+            [disp.de, disp.deLabel, disp.en, disp.parentDe, t.enName, t.enQuestion, t.enShort]
                 .filter(Boolean)
                 .forEach(a => triggerAliases.get(parent).add(toSwissGerman(String(a)).toLocaleLowerCase('de-CH')));
         }
@@ -1933,33 +1977,45 @@ function renderEditTriggerList() {
     const list = document.getElementById('edit-trigger-list');
     const link = document.getElementById('edit-dtdd-link');
     if (!list || !editDtddDraft) return;
+    const tr = (k, fb, vars) => (typeof t === 'function' ? t(k, fb, vars) : fb);
+    const langLocale = typeof getAppLanguage === 'function' ? getAppLanguage() : 'de-CH';
 
     if (editDtddDraft.triggers.length === 0) {
-        list.innerHTML = `<span class="hint">${escapeHtml(editDtddDraft.reason === 'ok' ? 'Keine bestätigten Trigger auf DoesTheDogDie.' : (DTDD_STATUS_TEXT[editDtddDraft.reason] || 'Noch keine Trigger geladen.'))}</span>`;
+        const emptyText = editDtddDraft.reason === 'ok'
+            ? tr('trigger_none_confirmed', 'Keine bestätigten Trigger auf DoesTheDogDie.')
+            : (getDtddStatusText(editDtddDraft.reason) || tr('trigger_edit_none_loaded', 'Noch keine Trigger geladen.'));
+        list.innerHTML = `<span class="hint">${escapeHtml(emptyText)}</span>`;
     } else {
         const grouped = new Map();
-        editDtddDraft.triggers.forEach((t, idx) => {
-            const disp = getTriggerDisplay(t);
+        editDtddDraft.triggers.forEach((trItem, idx) => {
+            const disp = getTriggerDisplay(trItem);
             const parent = disp.parent || disp.de;
             if (!grouped.has(parent)) grouped.set(parent, []);
-            grouped.get(parent).push({ t, idx, disp });
+            grouped.get(parent).push({ t: trItem, idx, disp });
         });
 
         let html = '';
-        for (const [parent, entries] of [...grouped.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de-CH'))) {
+        for (const [parent, entries] of [...grouped.entries()].sort((a, b) => a[0].localeCompare(b[0], langLocale))) {
             html += `<div style="grid-column:1 / -1; margin-top:6px; font-weight:600; font-size:0.84rem; color:var(--text-muted); border-bottom:1px solid var(--border); padding-bottom:2px;">⚠ ${escapeHtml(parent)} (${entries.length})</div>`;
-            html += entries.map(({ t, idx }) => `
-                <label title="${escapeHtml(triggerTooltip(t) + (t.comment ? '\nKommentar: ' + t.comment : ''))}">
-                    <input type="checkbox" data-idx="${idx}" ${t.enabled !== false ? 'checked' : ''}>
-                    <span>${triggerLabelHtml(t)} <span class="en-tag">${t.yesVotes}/${t.noVotes}</span></span>
-                </label>`).join('');
+            html += entries.map(({ t: trItem, idx }) => {
+                const commentSuffix = trItem.comment
+                    ? '\n' + tr('trigger_edit_comment_prefix', 'Kommentar: {comment}', { comment: trItem.comment })
+                    : '';
+                return `
+                <label title="${escapeHtml(triggerTooltip(trItem) + commentSuffix)}">
+                    <input type="checkbox" data-idx="${idx}" ${trItem.enabled !== false ? 'checked' : ''}>
+                    <span>${triggerLabelHtml(trItem)} <span class="en-tag">${trItem.yesVotes}/${trItem.noVotes}</span></span>
+                </label>`;
+            }).join('');
         }
         list.innerHTML = html;
     }
 
     if (link) {
         link.href = editDtddDraft.url || editDtddDraft.searchUrl;
-        link.textContent = editDtddDraft.url ? 'Filmseite auf DoesTheDogDie ↗' : 'Auf DoesTheDogDie suchen ↗';
+        link.textContent = editDtddDraft.url
+            ? tr('trigger_open_movie_page', 'Filmseite auf DoesTheDogDie öffnen ↗')
+            : tr('trigger_search_on_dtdd', 'Auf DoesTheDogDie suchen ↗');
     }
 }
 
@@ -1994,7 +2050,7 @@ async function reloadTriggersForEdit() {
     btn.textContent = '🔄 Trigger von DoesTheDogDie neu laden';
     showToast(temp.dtddStatus === 'ok'
         ? `${temp.dtddTriggers.length} bestätigte Trigger geladen. Zum Übernehmen speichern.`
-        : DTDD_STATUS_TEXT[temp.dtddStatus] || 'Trigger konnten nicht geladen werden.');
+        : getDtddStatusText(temp.dtddStatus) || (typeof t === 'function' ? t('dtdd_status_error', 'Trigger konnten nicht geladen werden.') : 'Trigger konnten nicht geladen werden.'));
 }
 
 async function reloadAllTriggersImpl() {
@@ -2018,7 +2074,7 @@ async function reloadAllTriggersImpl() {
             saveMovies(movies);
             if (typeof syncOnMoviesUpserted === 'function') syncOnMoviesUpserted(updatedList);
             applyFilters();
-            showToast(`${DTDD_STATUS_TEXT[result.reason]} – Abbruch.`);
+            showToast(`${getDtddStatusText(result.reason)} – Abbruch.`);
             return;
         }
         applyDtddResult(movies[i], result);
@@ -2295,7 +2351,7 @@ async function lookupDtddImpl(index) {
     applyFilters();
     showToast(result.found
         ? `${result.triggers.length} bestätigte Trigger geladen.`
-        : (DTDD_STATUS_TEXT[result.reason] || 'Nicht auf DoesTheDogDie gefunden.'));
+        : (getDtddStatusText(result.reason) || (typeof t === 'function' ? t('dtdd_status_not_found', 'Nicht auf DoesTheDogDie gefunden.') : 'Nicht auf DoesTheDogDie gefunden.')));
     openTriggerDialog(index);
 }
 
@@ -2341,8 +2397,8 @@ async function checkRemainingMoviesImpl() {
     const left = Math.max(0, getDtddLimits().perMonth - getDtddUsage().count);
     const stoppedText = stopReason
         ? (typeof t === 'function'
-            ? t('dtdd_check_remaining_stopped', ' (abgebrochen: {reason})', { reason: DTDD_STATUS_TEXT[stopReason] })
-            : ` (abgebrochen: ${DTDD_STATUS_TEXT[stopReason]})`)
+            ? t('dtdd_check_remaining_stopped', ' (abgebrochen: {reason})', { reason: getDtddStatusText(stopReason) })
+            : ` (abgebrochen: ${getDtddStatusText(stopReason)})`)
         : '';
     const doneMsg = typeof t === 'function'
         ? t('dtdd_check_remaining_done', '{checked} Filme geprüft{stopped}. Verbleibend diesen Monat: {left} Anfragen.', { checked, stopped: stoppedText, left })
